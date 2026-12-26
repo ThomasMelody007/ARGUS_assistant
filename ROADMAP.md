@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [51976526531](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51976526531) passed 69 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [51977155170](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51977155170) passed 77 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -188,9 +188,9 @@ Enable ARGUS to interact with Windows safely.
 
 - [ ] Stage 1 — Application discovery.
 - [ ] Stage 2 — Application launching and closing.
-- [ ] Stage 3 — File and folder search.
+- [x] Stage 3 — File and folder search.
 - [ ] Stage 4 — Approved file management.
-- [ ] Stage 5 — Website launching.
+- [x] Stage 5 — Website launching.
 - [ ] Stage 6 — System volume controls.
 - [ ] Stage 7 — Supported Windows settings controls.
 - [ ] Stage 8 — Running process management.
@@ -223,9 +223,9 @@ Develop personal organisation capabilities.
 - [ ] Stage 7 — Reminders and alarms.
 - [x] Stage 8 — Habit tracking.
 - [ ] Stage 9 — Personal goal tracking.
-- [ ] Stage 10 — University timetable.
+- [x] Stage 10 — University timetable.
 - [ ] Stage 11 — University assignment management.
-- [ ] Stage 12 — Daily and weekly schedules.
+- [x] Stage 12 — Daily and weekly schedules.
 - [x] Stage 13 — Personal notes.
 - [ ] Stage 14 — Recurring routines.
 - [ ] Stage 15 — Automated weekly reviews.
@@ -362,16 +362,16 @@ Develop the investment monitoring platform.
 
 - [x] Stage 1 — Investment portfolio database.
 - [x] Stage 2 — Manual investment entry.
-- [ ] Stage 3 — Stock and ETF support.
-- [ ] Stage 4 — Fund and cryptocurrency support.
+- [x] Stage 3 — Stock and ETF support.
+- [x] Stage 4 — Fund and cryptocurrency support.
 - [ ] Stage 5 — Market data provider integration.
 - [ ] Stage 6 — Live and delayed price indicators.
 - [x] Stage 7 — Portfolio valuation.
 - [x] Stage 8 — Profit and loss calculations.
 - [ ] Stage 9 — Historical performance tracking.
-- [ ] Stage 10 — Dividend tracking.
+- [x] Stage 10 — Dividend tracking.
 - [ ] Stage 11 — Portfolio allocation charts.
-- [ ] Stage 12 — Investment watchlists.
+- [x] Stage 12 — Investment watchlists.
 - [x] Stage 13 — Adjustable investment growth projections.
 - [ ] Stage 14 — Supported investment platform integrations.
 - [ ] Stage 15 — Combined net worth tracking.
@@ -608,10 +608,10 @@ Prepare ARGUS Assistant for stable distribution.
 - [ ] Stage 12 — Comprehensive regression testing.
 - [ ] Stage 13 — End-to-end application testing.
 - [x] Stage 14 — Windows executable packaging.
-- [ ] Stage 15 — Windows installer.
-- [ ] Stage 16 — Portable application distribution.
+- [x] Stage 15 — Windows installer.
+- [x] Stage 16 — Portable application distribution.
 - [ ] Stage 17 — Secure automatic updates.
-- [ ] Stage 18 — Installation and uninstall testing.
+- [x] Stage 18 — Installation and uninstall testing.
 - [ ] Stage 19 — Update and rollback testing.
 - [ ] Stage 20 — Clean Windows environment testing.
 - [ ] Stage 21 — Final user documentation.

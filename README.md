@@ -30,31 +30,31 @@ The build also includes optional user-level PowerShell installation/removal scri
 | --- | --- |
 | AI Chat | Local Ollama model discovery, streaming, session history, cancellation; optional single-prompt cloud tab |
 | Voice | Optional Vosk WAV transcription/recording, Windows SAPI speech and manual handoff |
-| Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA detection where available; approved Windows utilities and process listing |
+| Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA detection where available; approved Windows utilities, process listing and scoped file search |
 | Calendar/Tasks | Encrypted events, weekly timetable, tasks, notes, daily habits and opt-in task reminders |
 | Daily Briefing | Local calendar, timetable, due tasks and system summary; approved recent weather and manual finance summaries; daily generation while app stays open |
 | Memory | Encrypted user-managed records, keyword search, edit, export and deletion |
-| Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets and saving goals |
+| Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets, saving goals and estimated recurring outflows |
 | Investments | Manual holdings and prices, valuations, P&L, watchlists, dividends, manual price history, allocations and mathematical projections |
 | Research/Coding | Selected-file extraction, cited comparison reports, read-only project inventory and review prompt preparation |
 | Global Intelligence | OSIRIS aggregate API adapter, observation history, external map link and historical CSV forecast benchmark |
 | Integrations | ARGUS System telemetry export import; proposed aggregate schemas for other ARGUS products |
 | Agents/Automations | Fixed local summaries, individual sensitive-action consent, allowlisted daily system summary |
 | Skills Marketplace | Local declarative manifest installation/removal; no downloaded executable extensions |
-| Settings | Theme, card visibility, local activity, private database backup export |
+| Settings | Theme, card visibility, provider privacy gate, local activity and private backup export/verification |
 
 ## Optional services
 
 - **Ollama:** install Ollama separately, disable its cloud features and install a
   local model suited to your detected hardware. See [Local AI](docs/local-ai.md).
 - **Cloud OpenAI:** supply your own supported API credentials and model ID.
-  Every prompt requires explicit approval. API usage may incur separate costs.
+  Enable optional external providers in Settings first. Every prompt requires explicit approval. API usage may incur separate costs.
   See [Cloud AI](docs/cloud-ai.md).
 - **Voice:** optional dependencies and an offline Vosk model are required for
   recording/transcription. Real audio devices and speech recognition accuracy
   need physical-device verification.
 - **OSIRIS:** the preview consumes aggregate API responses and opens the external
-  map. Live service access, data licensing and coverage are not verified.
+  map. Hosted requests require optional external providers to be enabled. Live service access, data licensing and coverage are not verified.
 - **Banking/brokerage:** no live bank or broker accounts are connected. All
   financial calculations are based on manual/imported data. No trades or
   transactions are executed.

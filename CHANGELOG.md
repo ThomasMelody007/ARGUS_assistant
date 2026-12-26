@@ -119,3 +119,5 @@
 - Added default-off external provider privacy mode across cloud AI, hosted OSIRIS and weather requests. Explicit per-request approvals remain; loopback services and requests already started are not forcibly interrupted.
 
 - Added a separate Windows dependency vulnerability scan workflow using pip-audit, with a retained JSON report and unsuppressed scan failure.
+
+- Recorded successful 77-test Windows build including user-level installation and removal, and documented the provider privacy control and newer local feature coverage.

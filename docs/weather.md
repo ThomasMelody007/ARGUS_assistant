@@ -11,3 +11,5 @@ availability is not verified. No automatic location discovery or scheduled
 external lookups are enabled.
 
 Source: https://open-meteo.com/en/docs
+
+Enable optional external providers in Settings before making a manual lookup.
