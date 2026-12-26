@@ -28,3 +28,22 @@ def test_manual_account_and_transaction(tmp_path):
         assert "8.00" in page.accounts.currentText()
     finally:
         page.close()
+
+
+def test_category_opt_in(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    ledger = Ledger(tmp_path/"finance.db", Vault())
+    account = ledger.add_account("Cash")
+    ledger.add_transaction(account,"2000-01-01","Coffee","-2","Food")
+    page=FinancePage(None,ledger)
+    try:
+        page.refresh()
+        assert not page.auto_category.isChecked()
+        page.auto_category.setChecked(True)
+        page.description.setText("coffee")
+        page.amount.setText("-3")
+        page.add_tx()
+        assert page.table.item(0,2).text()=="Food (suggested)"
+        assert page.category.text()==""
+    finally:
+        page.close()

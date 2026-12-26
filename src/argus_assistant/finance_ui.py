@@ -1,7 +1,7 @@
 from datetime import date
 from PySide6.QtCore import QDate, QTimer
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox,
-    QPushButton, QDateEdit, QTableWidget, QTableWidgetItem, QFileDialog, QAbstractItemView)
+    QPushButton, QDateEdit, QTableWidget, QTableWidgetItem, QFileDialog, QAbstractItemView, QCheckBox)
 from .finance import Ledger
 from .security import Credentials
 
@@ -59,6 +59,9 @@ class FinancePage(QWidget):
         self.import_button.clicked.connect(self.import_csv)
         controls.addWidget(self.import_button)
         layout.addLayout(controls)
+        self.auto_category = QCheckBox("Fill blank categories from matching account history")
+        self.auto_category.setToolTip("Opt-in for new transactions and CSV imports. Only unambiguous earlier manually labelled matches are used.")
+        layout.addWidget(self.auto_category)
         self.table = QTableWidget(0,4)
         self.table.setHorizontalHeaderLabels(["Date","Description","Category","Amount"])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -103,7 +106,7 @@ class FinancePage(QWidget):
             rows = self.service().transactions(ident)
             self.table.setRowCount(len(rows))
             for i,row in enumerate(rows):
-                for col,value in enumerate((row["date"],row["name"],row["category"],row["amount"])):
+                for col,value in enumerate((row["date"],row["name"],row["category"] + (" (suggested)" if row.get("auto_category") else ""),row["amount"])):
                     self.table.setItem(i,col,QTableWidgetItem(str(value)))
         except Exception:
             self.status.setText("Could not load transactions.")
@@ -122,9 +125,11 @@ class FinancePage(QWidget):
             return
         try:
             self.service().add_transaction(self.accounts.currentData(),self.day.date().toString("yyyy-MM-dd"),
-                                           self.description.text(),self.amount.text(),self.category.text())
+                                           self.description.text(),self.amount.text(),self.category.text(),
+                                           auto_category=self.auto_category.isChecked())
             self.description.clear()
             self.amount.clear()
+            self.category.clear()
             self.refresh()
         except Exception:
             self.status.setText("Transaction could not be saved. Check the date and signed amount.")
@@ -138,7 +143,7 @@ class FinancePage(QWidget):
             return
         self.import_button.setEnabled(False)
         self.status.setText("Importing statement. Required columns: date, description, amount.")
-        self.future = self.runtime.tasks.submit(self.service().import_csv,ident,path)
+        self.future = self.runtime.tasks.submit(self.service().import_csv,ident,path,auto_category=self.auto_category.isChecked())
 
     def poll(self):
         if self.future is not None and self.future.done():

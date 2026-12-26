@@ -48,18 +48,49 @@ class Ledger:
         fp = hashlib.sha256(json.dumps(identity).encode()).hexdigest()
         return description.strip(), {"account":account_id,"date":parsed,"amount":amount,"category":category,"fingerprint":fp}
 
-    def add_transaction(self, account_id, day, description, amount, category="", external_id=""):
+    def _category_history(self, account_id):
+        """Only use previously recorded, explicitly named categories on this account."""
+        history = {}
+        for row in self.transactions(account_id):
+            category = row["category"].strip()
+            if row.get("auto_category") or not category or category.casefold() == "uncategorised":
+                continue
+            key = (" ".join(row["name"].casefold().split()), money(row["amount"]) < 0)
+            choices = history.setdefault(key, {})
+            label = category.casefold()
+            if label not in choices or row["date"] < choices[label][0]:
+                choices[label] = (row["date"], category)
+        return history
+
+    @staticmethod
+    def _suggest(history, day, description, amount):
+        key = (" ".join(description.casefold().split()), money(amount) < 0)
+        eligible = [label for first_day, label in history.get(key, {}).values() if first_day < day]
+        return eligible[0] if len(eligible) == 1 else None
+
+    def suggest_category(self, account_id, day, description, amount):
+        day = date.fromisoformat(day).isoformat()
+        return self._suggest(self._category_history(account_id), day, description, amount)
+
+    def add_transaction(self, account_id, day, description, amount, category="", external_id="", *, auto_category=False):
         if account_id not in {a["id"] for a in self.accounts()}:
             raise ValueError("Account does not exist")
+        suggested = None
+        if auto_category and not category.strip():
+            suggested = self.suggest_category(account_id, day, description, amount)
+            category = suggested or ""
         title, record = self._validated(account_id, day, description, amount, category, external_id)
+        if suggested:
+            record["auto_category"] = True
         return self.store.save(title, json.dumps(record), "transaction")
 
-    def import_csv(self, account_id, path):
+    def import_csv(self, account_id, path, *, auto_category=False):
         if account_id not in {a["id"] for a in self.accounts()}:
             raise ValueError("Account does not exist")
         path = Path(path)
         if path.stat().st_size > 5*1024*1024:
             raise ValueError("CSV exceeds 5 MiB")
+        history = self._category_history(account_id) if auto_category else {}
         prepared = []
         with path.open(encoding="utf-8-sig", newline="") as f:
             reader = csv.DictReader(f)
@@ -68,8 +99,17 @@ class Ledger:
             for i, row in enumerate(reader):
                 if i >= 5000:
                     raise ValueError("CSV exceeds 5,000 rows")
-                prepared.append(self._validated(account_id, row["date"], row["description"], row["amount"],
-                                                row.get("category") or "", row.get("id") or ""))
+                category = row.get("category") or ""
+                suggested = None
+                if auto_category and not category.strip():
+                    day = date.fromisoformat(row["date"]).isoformat()
+                    suggested = self._suggest(history, day, row["description"], row["amount"])
+                    category = suggested or ""
+                title, record = self._validated(account_id, row["date"], row["description"], row["amount"],
+                                                category, row.get("id") or "")
+                if suggested:
+                    record["auto_category"] = True
+                prepared.append((title, record))
         def fingerprint(row):
             if row["category"] != "transaction":
                 return None

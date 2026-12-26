@@ -237,3 +237,4 @@
 - Fixed modern Python install manager false-positive interpreter detection: require exact zero exit code and a Python-generated sentinel, skip unavailable runtimes, try other installed versions, preserve unsuccessful environment attempts, and explain the `py install 3.11` remedy.
 
 - Verified the corrected runtime probe on Windows, including simulated negative missing-runtime status, zero-without-Python response, fallback to installed Python 3.12, and no-runtime installation guidance.
+- Introduce optional local transaction categorisation from consistent prior manual labels; preserve explicit categories and flag inferred ones in the finance table.

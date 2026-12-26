@@ -66,3 +66,39 @@ class FinanceTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 ledger.import_csv(account,csvfile)
             self.assertEqual(ledger.transactions(account),[])
+
+    def test_opt_in_categories_use_only_earlier_consistent_manual_history(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger = Ledger(Path(tmp)/"finance.db", Vault())
+            a = ledger.add_account("Current")
+            b = ledger.add_account("Other")
+            ledger.add_transaction(a,"2026-12-01","Coffee shop","-3","Food")
+            ledger.add_transaction(a,"2026-12-02","COFFEE  SHOP","-4",auto_category=True)
+            ledger.add_transaction(a,"2026-12-03","Coffee shop","-5")
+            ledger.add_transaction(b,"2026-12-03","Coffee shop","-5",auto_category=True)
+            ledger.add_transaction(a,"2026-12-03","Coffee shop","5",auto_category=True)
+            ledger.add_transaction(a,"2026-12-04","Coffee shop","-5","Work",auto_category=True)
+            ledger.add_transaction(a,"2026-12-05","Coffee shop","-5",auto_category=True)
+            rows=ledger.transactions(a)
+            self.assertEqual(rows[0]["category"],"Uncategorised")
+            self.assertEqual(rows[1]["category"],"Work")
+            suggested=[r for r in rows if r.get("auto_category")]
+            self.assertEqual(len(suggested),1)
+            self.assertEqual(suggested[0]["category"],"Food")
+            self.assertEqual(ledger.transactions(b)[0]["category"],"Uncategorised")
+            self.assertIsNone(ledger.suggest_category(a,"2026-12-01","Coffee shop","-1"))
+            self.assertEqual(ledger.suggest_category(a,"2026-12-03","coffee shop","-1"),"Food")
+            self.assertEqual(len([r for r in rows if r["category"]=="Uncategorised"]),3)
+
+    def test_csv_opt_in_preserves_explicit_and_ambiguous_categories(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            ledger=Ledger(root/"finance.db",Vault())
+            a=ledger.add_account("Current")
+            ledger.add_transaction(a,"2026-12-01","Coffee","-3","Food")
+            csvfile=root/"bank.csv"
+            csvfile.write_text("date,description,amount,category\n2026-12-02,Coffee,-2,\n2026-12-03,Coffee,-4,Work\n2026-12-03,Other,-2,\n",encoding="utf-8")
+            self.assertEqual(ledger.import_csv(a,csvfile,auto_category=True),(3,0))
+            self.assertEqual(ledger.import_csv(a,csvfile,auto_category=True),(0,3))
+            self.assertEqual([(r["category"],r.get("auto_category",False)) for r in ledger.transactions(a) if r["date"]=="2026-12-02"],[("Food",True)])
+            self.assertTrue(any(r["category"]=="Work" and not r.get("auto_category") for r in ledger.transactions(a)))
