@@ -85,3 +85,5 @@ Agent foundation: four fixed local specialist actions (system, briefing, finance
 - OpenAI cloud transport verified against protocol fixtures only; no live API key or request. Cloud UI and secure key configuration next.
 
 - Optional OpenAI UI wired to secure key storage and individual prompt approval. Local Ollama remains default; actual cloud generation requires user-owned key and live verification.
+
+- Budget and savings-goal backend unit-tested; desktop controls next. Spending is gross recorded outflow, not adjusted for positive refunds.

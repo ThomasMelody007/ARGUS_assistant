@@ -59,3 +59,5 @@
 - Added the optional cloud tab with native vault key management, per-request confirmation, streaming and cancellation; no local chat history is passed to cloud.
 
 - Added Windows regression coverage for cloud request denial, explicit approval and prompt-only transmission.
+
+- Added encrypted category budgets and manual savings goals with separate currencies, month-specific expenditure and exact Decimal calculations.

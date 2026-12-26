@@ -102,3 +102,38 @@ class Ledger:
             else:
                 totals["spending"] -= amount
         return result
+
+    def set_budget(self,month,currency,category,limit):
+        date.fromisoformat(month+"-01")
+        if currency not in CURRENCIES or not category.strip() or len(category.strip())>80 or money(limit)<0:
+            raise ValueError("Invalid budget details")
+        category=category.strip()
+        existing=next((r for r in self._rows("budget") if (r["month"],r["currency"],r["name"].casefold())==(month,currency,category.casefold())),None)
+        return self.store.save(category,json.dumps({"month":month,"currency":currency,"limit":str(money(limit))}),"budget",existing["id"] if existing else None)
+
+    def budget_status(self,month):
+        date.fromisoformat(month+"-01")
+        accounts={a["id"]:a["currency"] for a in self.accounts()}
+        spending={}
+        for t in self.transactions():
+            amount=money(t["amount"])
+            if t["date"].startswith(month+"-") and amount<0 and t["account"] in accounts:
+                key=(accounts[t["account"]],t["category"].casefold())
+                spending[key]=spending.get(key,Decimal("0"))-amount
+        return [{**r,"spent":spending.get((r["currency"],r["name"].casefold()),Decimal("0")),
+                 "remaining":money(r["limit"])-spending.get((r["currency"],r["name"].casefold()),Decimal("0"))}
+                for r in self._rows("budget") if r["month"]==month]
+
+    def add_goal(self,name,currency,target,saved="0"):
+        if currency not in CURRENCIES or money(target)<=0 or money(saved)<0:
+            raise ValueError("Invalid savings goal")
+        return self.store.save(name,json.dumps({"currency":currency,"target":str(money(target)),"saved":str(money(saved))}),"goal")
+
+    def update_goal(self,ident,saved):
+        row=next((g for g in self._rows("goal") if g["id"]==ident),None)
+        if row is None or money(saved)<0:
+            raise ValueError("Invalid savings goal")
+        return self.store.save(row["name"],json.dumps({"currency":row["currency"],"target":row["target"],"saved":str(money(saved))}),"goal",ident)
+
+    def goals(self):
+        return [{**r,"remaining":max(Decimal("0"),money(r["target"])-money(r["saved"]))} for r in self._rows("goal")]
