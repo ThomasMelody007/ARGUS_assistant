@@ -127,3 +127,5 @@
 - Added local chat archive controls with explicit save, list, restore confirmation and delete. Restoring never triggers inference or cloud requests.
 
 - Added CI dependency-audit package/version and fix-version summary to make failed checks actionable without suppressing them.
+
+- Responded to first dependency audit findings by upgrading bootstrap pip and setuptools to the reported fixed version floors and moving pytest to the patched 9.x line. Full regression and vulnerability rescan pending.

@@ -105,3 +105,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Local conversation archive UI now available; full Windows CI pending.
 
 - First vulnerability audit run 51977447462 correctly failed: 23 known vulnerabilities in 3 packages. Report retained; affected package/version and fixed-version summary added to CI logs for triage. No findings have been suppressed.
+
+- Audit artifact 17923616355 identified pip 24.0, pytest 8.4.2, and setuptools 65.5.0. Updated install/update bootstrap floors to pip 26.2 and setuptools 84.1, plus pytest 9.0.3. These are the reported fixed versions; confirm package resolution, regression tests and second scan before considering remediation validated.
