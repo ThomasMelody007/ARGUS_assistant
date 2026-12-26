@@ -31,11 +31,15 @@ class Planner:
             items.append({"id": record["id"], "kind": record["category"], "title": record["title"], **payload})
         return sorted(items, key=lambda item: (item["done"], item["when"] is None, item["when"] or "", item["title"].casefold()))
 
-    def set_done(self, ident, done=True):
+    def set_done(self, ident, done=True, now=None):
         item = next((row for row in self.list() if row["kind"] in ("task", "assignment") and row["id"] == ident), None)
         if item is None:
             raise ValueError("Task not found")
-        payload = {"when": item["when"], "notes": item["notes"], "done": bool(done)}
+        now = now or datetime.now(timezone.utc)
+        if now.tzinfo is None or now.utcoffset() is None:
+            raise ValueError("Completion timestamp must be timezone aware")
+        completed = (item.get("completed_at") if item["done"] else now.astimezone(timezone.utc).isoformat()) if done else None
+        payload = {"when": item["when"], "notes": item["notes"], "done": bool(done), "completed_at": completed}
         if item["kind"] == "assignment":
             payload["module"] = item["module"]
         self.store.save(item["title"], json.dumps(payload), item["kind"], ident)

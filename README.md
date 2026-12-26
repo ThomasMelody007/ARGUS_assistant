@@ -32,7 +32,7 @@ The build also includes optional user-level PowerShell installation/removal scri
 | Voice | Optional Vosk WAV transcription/recording, Windows SAPI speech and manual handoff |
 | Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA detection where available; approved Windows utilities, process listing and scoped file search |
 | Calendar/Tasks | Encrypted events, weekly timetable, tasks, university assignments, personal goals, notes, daily habits and opt-in task reminders |
-| Daily Briefing | Local calendar, timetable, due tasks/assignments and system summary; approved recent weather and manual finance summaries; daily generation while app stays open; explicitly saved encrypted history |
+| Daily Briefing | Local calendar, timetable, due tasks/assignments and system summary; approved recent weather and manual finance summaries; daily generation while app stays open; explicitly saved encrypted history; local weekly review with opt-in Sunday evening schedule |
 | Memory | Encrypted user-managed records, keyword search, optional local embeddings, edit, export and deletion |
 | Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets, saving goals and estimated recurring outflows |
 | Investments | Manual holdings and prices, valuations, P&L, watchlists, dividends, manual price history, allocations and mathematical projections |

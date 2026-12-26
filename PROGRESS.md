@@ -64,3 +64,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added separately encrypted personal goals with editable manual progress, notes, target date and status; included in backups. Backend tests passed; Windows UI CI pending.
 
 - Added encrypted briefing history, requiring explicit approval before storing each generated report. Backend passed; Windows UI consent verification pending.
+
+- Added weekly review with opt-in Sunday scheduling while running, explicit unknown historical completion dates, local habit and manual goal summaries. Backend tests passed; full Windows CI pending.
