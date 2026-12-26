@@ -378,11 +378,15 @@ Develop the investment monitoring platform.
 - [x] Stage 12 — Investment watchlists.
 - [x] Stage 13 — Adjustable investment growth projections.
 - [ ] Stage 14 — Supported investment platform integrations.
-- [ ] Stage 15 — Combined net worth tracking.
+- [x] Stage 15 — Combined net worth tracking.
 - [ ] Stage 16 — Personalised investment news.
 - [ ] Stage 17 — Conversational investment assistant.
 - [ ] Stage 18 — Investment morning briefing integration.
 - [ ] Stage 19 — Financial calculation and integration testing.
+
+### Verification notes
+
+Windows run 52009934876 (144 tests) verified combined manually recorded valuation snapshots by currency. Unpriced/unrecorded assets, debts, live quotes and exchange rates are excluded.
 
 ### Completion requirements
 
@@ -414,8 +418,12 @@ Integrate global situational awareness into ARGUS Assistant.
 - [ ] Stage 18 — Energy and commodity intelligence.
 - [x] Stage 19 — Historical intelligence storage.
 - [ ] Stage 20 — Intelligence notifications.
-- [ ] Stage 21 — Global intelligence briefing integration.
+- [x] Stage 21 — Global intelligence briefing integration.
 - [ ] Stage 22 — Data licensing, freshness and reliability testing.
+
+### Verification notes
+
+Windows runs 52010053991 (147 tests), 52010199348 (149 tests) and 52010347323 (152 tests) verified aggregate earthquake transport, opt-in stored-intelligence briefing and provider permission/failure handling. Live public USGS/CISA smoke 52010301081 passed; live OSIRIS remains unverified. Natural-disaster and cyber-intelligence stages are partial because only seismicity and defensive catalog aggregates are implemented.
 
 ### Completion requirements
 

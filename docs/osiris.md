@@ -7,3 +7,26 @@ The public platform documentation at https://www.osirisai.live/docs describes th
 - /api/maritime: reported ship and port totals; individual records are discarded.
 
 Counts are observations of a feed, not verified totals for the real world. Missing counts are omitted rather than imputed, timestamps and stale data are labelled. Provider coverage, licensing and real API reachability still need live verification. Do not use the feed as a trading signal without validated historical analysis.
+
+## Independent public feeds
+
+Enable optional external provider requests in Settings and use the separate
+collection buttons. These calls send no personal data or account credentials.
+Each button is rate-limited to one request per minute; there is no background
+network collection.
+
+- USGS [GeoJSON summary format](https://earthquake.usgs.gov/earthquakes/feed/v1.0/geojson.php):
+  rolling past-day M2.5+ feed, with M2.5+ and M4.5+ earthquake counts,
+  release timestamp, stale-state validation and no individual event storage.
+- CISA [official KEV mirror](https://github.com/cisagov/kev-data):
+  known exploited vulnerability catalog size and entries added in the last
+  seven calendar days. These are catalog changes, not measured active attacks.
+  Catalog publication time is displayed and marked old after 14 days.
+- Actual public service smoke run [52010301081](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52010301081)
+  passed both endpoint checks on 26 December 2026. This is point-in-time
+  verification, not a promise of continuous availability or coverage.
+
+Observation history filters by both metric and source. The optional daily
+briefing reads the latest stored values only, including their age and provenance.
+No live requests occur during briefing generation. For physical emergencies,
+use the relevant official warning services, not this aggregate desktop view.
