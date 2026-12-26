@@ -117,3 +117,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Selected-memory local prompt preparation added. Semantic retrieval and automatic personalised context routing remain unimplemented.
 
 - Semantic ranking backend tested against fixture embeddings. Real local embedding models and performance remain unverified; desktop integration next.
+
+- Local semantic search UI implemented; requires the user's installed embedding model and verified offline Ollama configuration. No persisted index, cloud inference or automatic context injection.

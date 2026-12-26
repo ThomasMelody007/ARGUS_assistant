@@ -139,3 +139,5 @@
 - Added explicit editable local-chat context handoff from a selected memory. Excerpts are bounded and labelled as reference data; nothing is automatically transmitted.
 
 - Added bounded local Ollama embedding transport and cosine-similarity text ranking, with strict numeric vector validation and local-model checks.
+
+- Added opt-in local embedding search controls in Research and Memory with loaded-record limits, explicit local-processing confirmation and similarity-labelled results.

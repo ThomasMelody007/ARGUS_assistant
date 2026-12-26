@@ -5,6 +5,7 @@ from PySide6.QtWidgets import (
 )
 from .memory import MemoryStore, prepare_context
 from .security import Credentials
+from .semantic_ui import SemanticControl
 
 class MemoryPage(QWidget):
     def __init__(self, runtime, store=None, context_callback=None):
@@ -49,6 +50,8 @@ class MemoryPage(QWidget):
             context=QPushButton("Prepare selected memory in local chat")
             context.clicked.connect(self.prepare)
             layout.addWidget(context)
+        if runtime is not None:
+            layout.addWidget(SemanticControl(runtime,lambda:[(r["title"],r["content"]) for r in self.records.values()]))
 
     def get_store(self):
         if self.store is None:

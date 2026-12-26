@@ -2,6 +2,7 @@ from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QFileDialog
 from .research import extract, search, evidence_report, Passage
 from pathlib import Path
+from .semantic_ui import SemanticControl
 
 class ResearchPage(QWidget):
     def __init__(self, runtime):
@@ -34,6 +35,7 @@ class ResearchPage(QWidget):
         self.results = QPlainTextEdit()
         self.results.setReadOnly(True)
         layout.addWidget(self.results, 1)
+        layout.addWidget(SemanticControl(runtime,lambda:[(f"{p.source} · {p.location}",p.text) for p in self.passages]),1)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(150)
