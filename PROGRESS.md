@@ -89,3 +89,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Backup validation and same-key recovery fixture tests passed. Actual Windows vault recovery after physical reinstall remains a separate release gate.
 
 - Backup validation UI now available; full Windows CI pending.
+
+- Recurring payment heuristic unit-tested; identifies possible recurring outflows, not confirmed subscriptions or direct debits. UI next.
