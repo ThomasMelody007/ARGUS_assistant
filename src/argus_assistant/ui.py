@@ -254,7 +254,7 @@ class MainWindow(QMainWindow):
             elif section == "Integrations":
                 body.addWidget(IntegrationsPage(), 1)
             elif section == "Global Intelligence":
-                intelligence_tabs=AdaptiveTabs()
+                intelligence_tabs=QTabWidget()
                 intelligence_tabs.addTab(IntelligencePage(runtime),"Public feeds")
                 intelligence_tabs.addTab(IntelligenceHistoryPage(runtime),"Observation history")
                 intelligence_tabs.addTab(ForecastPage(runtime),"Historical research")
@@ -344,7 +344,7 @@ class MainWindow(QMainWindow):
                 external.setChecked(runtime.config.external_allowed())
                 external.toggled.connect(runtime.config.set_external_allowed)
                 body.addWidget(external)
-                body.addWidget(label("Off by default. New OpenAI, hosted OSIRIS and weather requests are blocked while disabled. Local services and already-started operations are unaffected."))
+                body.addWidget(label("Off by default. New OpenAI, hosted OSIRIS, weather and public intelligence requests are blocked while disabled. Local services and already-started operations are unaffected."))
                 body.addWidget(label("Microphone recording requires a manual start. No camera is accessed. Local AI requires confirmation that Ollama cloud features are disabled. External OSIRIS requests require a manual start."))
                 audit = QPlainTextEdit()
                 audit.setReadOnly(True)

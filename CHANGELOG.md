@@ -249,3 +249,4 @@
 - Add separate chronological model calibration before holdout, empirical error bands and observed holdout coverage, with training/holdout feature correlation diagnostics and explicit non-guarantee language.
 - Add portfolio concentration and user-defined asset-type price shock scenarios using priced manual holdings per currency, grouping duplicate recorded symbols and explicitly excluding unknown underlying exposures.
 - Stabilise the Windows desktop test lifecycle with a shared offscreen QApplication, per-test timer shutdown and deferred native window disposal after a Qt access violation.
+- Use native Qt tab sizing for the new Global Intelligence workspace to avoid a suspected native layout callback regression; expand external-connection settings text to include public feeds.
