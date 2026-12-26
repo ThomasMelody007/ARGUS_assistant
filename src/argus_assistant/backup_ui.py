@@ -20,7 +20,7 @@ class BackupPage(QWidget):
         layout.addWidget(self.verify_button)
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(500)
+        self.timer.setInterval(500)
 
     def start(self):
         if self.future is not None:
@@ -35,6 +35,7 @@ class BackupPage(QWidget):
         self.verifying=False
         self.info.setText("Copying databases…")
         self.future=self.runtime.tasks.submit(create_backup,self.runtime.config.root,path)
+        self.timer.start()
 
     def verify(self):
         if self.future is not None:
@@ -46,6 +47,7 @@ class BackupPage(QWidget):
             self.verifying=True
             self.info.setText("Checking archive structure and database consistency…")
             self.future=self.runtime.tasks.submit(verify_backup,path)
+            self.timer.start()
 
     def poll(self):
         if self.future is None or not self.future.done():
@@ -56,5 +58,6 @@ class BackupPage(QWidget):
         except Exception:
             self.info.setText("Backup verification failed. Archive may be damaged or unsupported." if self.verifying else "Backup failed. Select a new, writable ZIP file. Existing backups are not overwritten.")
         self.future=None
+        self.timer.stop()
         self.button.setEnabled(True)
         self.verify_button.setEnabled(True)

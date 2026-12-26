@@ -31,7 +31,7 @@ class AgentsPage(QWidget):
         layout.addWidget(self.output,1)
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(150)
+        self.timer.setInterval(150)
 
     def start(self):
         if self.future is not None:
@@ -52,6 +52,7 @@ class AgentsPage(QWidget):
         self.stop.setEnabled(True)
         self.status.setText("Agent running…")
         self.future=self.runtime.tasks.submit(self.registry.execute,name,approved,self.cancel)
+        self.timer.start()
 
     def cancel_result(self):
         self.cancel.set()
@@ -71,5 +72,6 @@ class AgentsPage(QWidget):
             self.status.setText("Agent failed.")
         finally:
             self.future=None
+            self.timer.stop()
             self.run.setEnabled(True)
             self.stop.setEnabled(False)

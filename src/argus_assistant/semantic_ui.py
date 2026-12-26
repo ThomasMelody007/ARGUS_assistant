@@ -28,7 +28,7 @@ class SemanticControl(QWidget):
         layout.addWidget(self.output,1)
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(200)
+        self.timer.setInterval(200)
 
     def start(self):
         if self.future is not None:
@@ -50,6 +50,7 @@ class SemanticControl(QWidget):
                 rankings=rank_texts(LocalEmbeddings(),model,query,[text for _,text in records])
                 return [(records[index],score) for index,score in rankings]
             self.future=self.runtime.tasks.submit(work)
+            self.timer.start()
 
     def poll(self):
         if self.future is None or not self.future.done():
@@ -61,4 +62,5 @@ class SemanticControl(QWidget):
         except Exception:
             self.status.setText("Local embedding model unavailable or returned invalid vectors.")
         self.future=None
+        self.timer.stop()
         self.button.setEnabled(True)

@@ -121,3 +121,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Local semantic search UI implemented; requires the user's installed embedding model and verified offline Ollama configuration. No persisted index, cloud inference or automatic context injection.
 
 - Local semantic API now tested against an actual loopback HTTP fixture, including cloud tag rejection; real model inference remains unverified.
+
+- Idle worker polling optimisation applied. Scheduled reminders and automation timers still run as required; full Qt regression CI pending.

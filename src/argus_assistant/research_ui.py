@@ -38,7 +38,7 @@ class ResearchPage(QWidget):
         layout.addWidget(SemanticControl(runtime,lambda:[(f"{p.source} · {p.location}",p.text) for p in self.passages]),1)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(150)
+        self.timer.setInterval(150)
 
     def select(self):
         if self.future is not None:
@@ -60,6 +60,7 @@ class ResearchPage(QWidget):
                     failed += 1
             return passages, failed
         self.future = self.runtime.tasks.submit(work)
+        self.timer.start()
 
     def poll(self):
         if self.future is not None and self.future.done():
@@ -70,6 +71,7 @@ class ResearchPage(QWidget):
             except Exception:
                 self.status.setText("Document indexing failed.")
             self.future = None
+            self.timer.stop()
             self.add.setEnabled(True)
 
     def search(self):

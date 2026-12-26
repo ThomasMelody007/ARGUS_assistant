@@ -29,7 +29,7 @@ class FileSearchPage(QWidget):
         layout.addWidget(self.output,1)
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(200)
+        self.timer.setInterval(200)
 
     def choose(self):
         path=QFileDialog.getExistingDirectory(self,"Choose permitted folder")
@@ -45,6 +45,7 @@ class FileSearchPage(QWidget):
         self.search.setEnabled(False)
         self.status.setText("Searching selected folder names…")
         self.future=self.runtime.tasks.submit(search_names,self.root,self.query.text())
+        self.timer.start()
 
     def poll(self):
         if self.future is None or not self.future.done():
@@ -56,5 +57,6 @@ class FileSearchPage(QWidget):
         except Exception:
             self.status.setText("Folder search unavailable.")
         self.future=None
+        self.timer.stop()
         self.select.setEnabled(True)
         self.search.setEnabled(True)

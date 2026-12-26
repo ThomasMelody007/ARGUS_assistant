@@ -143,3 +143,5 @@
 - Added opt-in local embedding search controls in Research and Memory with loaded-record limits, explicit local-processing confirmation and similarity-labelled results.
 
 - Added loopback HTTP integration coverage for the local embedding endpoint and confirmed remote/cloud model tags cannot be used.
+
+- Reduced idle polling: chat streams, research, embeddings, agents, backups, computer process and file-search workers now activate UI polling only when work is in progress.

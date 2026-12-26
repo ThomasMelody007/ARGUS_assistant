@@ -56,7 +56,7 @@ class ChatPage(QWidget):
         layout.addWidget(QLabel("Conversation stays in this session. No automatic tools or file access."))
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(50)
+        self.timer.setInterval(50)
         self.update_buttons()
 
     def update_buttons(self, *_):
@@ -71,6 +71,7 @@ class ChatPage(QWidget):
         if self.busy:
             return
         self.busy = True
+        self.timer.start()
         self.status.setText("Checking local Ollama…")
         self.update_buttons()
         def work():
@@ -107,6 +108,7 @@ class ChatPage(QWidget):
         while context and context[0]["role"] == "assistant":
             context.pop(0)
         self.busy = True
+        self.timer.start()
         self.status.setText("Generating locally…")
         self.update_buttons()
         self.render()
@@ -154,6 +156,7 @@ class ChatPage(QWidget):
                     self.status.setText(value)
                     changed = True
                 self.busy = False
+                self.timer.stop()
                 self.update_buttons()
         if changed:
             self.render()

@@ -32,7 +32,7 @@ class ComputerPage(QWidget):
         layout.addWidget(self.output,1)
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(250)
+        self.timer.setInterval(250)
 
     def launch(self):
         name=self.apps.currentText()
@@ -58,6 +58,7 @@ class ComputerPage(QWidget):
         if self.future is None:
             self.refresh.setEnabled(False)
             self.future=self.runtime.tasks.submit(processes)
+            self.timer.start()
 
     def poll(self):
         if self.future is None or not self.future.done():
@@ -69,4 +70,5 @@ class ComputerPage(QWidget):
         except Exception:
             self.status.setText("Process discovery unavailable.")
         self.future=None
+        self.timer.stop()
         self.refresh.setEnabled(True)

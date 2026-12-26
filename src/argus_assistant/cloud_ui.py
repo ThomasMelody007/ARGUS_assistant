@@ -46,7 +46,7 @@ class CloudPage(QWidget):
         layout.addWidget(self.output,1)
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(50)
+        self.timer.setInterval(50)
         self.controls()
 
     def controls(self):
@@ -95,6 +95,7 @@ class CloudPage(QWidget):
             return
         self.cancel=Event()
         self.busy=True
+        self.timer.start()
         self.controls()
         self.output.clear()
         self.status.setText("Cloud response in progress…")
@@ -120,4 +121,5 @@ class CloudPage(QWidget):
             else:
                 self.status.setText(value)
                 self.busy=False
+                self.timer.stop()
                 self.controls()
