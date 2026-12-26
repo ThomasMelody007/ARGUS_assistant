@@ -1,7 +1,9 @@
+from datetime import datetime,timezone
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,QComboBox,
     QPushButton,QTableWidget,QTableWidgetItem,QAbstractItemView,QMessageBox,QSpinBox)
 from .investments import Portfolio, projection
 from .security import Credentials
+from .market_quote_ui import MarketQuoteDialog
 
 class InvestmentsPage(QWidget):
     def __init__(self,runtime):
@@ -48,6 +50,9 @@ class InvestmentsPage(QWidget):
         button=QPushButton("Update selected price")
         button.clicked.connect(self.update_price)
         update.addWidget(button)
+        quote=QPushButton("Public crypto price")
+        quote.clicked.connect(self.public_quote)
+        update.addWidget(quote)
         remove=QPushButton("Remove selected")
         remove.clicked.connect(self.remove)
         update.addWidget(remove)
@@ -88,14 +93,20 @@ class InvestmentsPage(QWidget):
             self.ids=[h["id"] for h in rows]
             self.table.setRowCount(len(rows))
             for index,h in enumerate(rows):
+                price_label="Missing"
+                if h["price_at"] is not None:
+                    price_label=f"{h['source']} · {h['price_at'][:19]} UTC"
+                    if h["source"]=="Coinbase Exchange":
+                        age=(datetime.now(timezone.utc)-datetime.fromisoformat(h["price_at"])).total_seconds()
+                        price_label+= " · stale / clock mismatch" if age>300 or age< -30 else " · recent snapshot"
                 values=[h["symbol"],h["kind"],h["currency"],h["quantity"],
                         "Unavailable" if h["value"] is None else f"{h['value']:,.2f}",
                         "Unavailable" if h["pnl"] is None else f"{h['pnl']:,.2f}",
-                        "Missing" if h["price_at"] is None else f"Manual · {h['price_at'][:19]} UTC"]
+                        price_label]
                 for col,value in enumerate(values):
                     self.table.setItem(index,col,QTableWidgetItem(str(value)))
             self.summary.setText(" | ".join(f"{c} priced value {v['known_value']:,.2f}; P&L {v['known_pnl']:,.2f}; {v['unpriced']} unpriced" for c,v in self.service().totals().items()) or "No holdings")
-            self.status.setText("Manual portfolio · prices are not live")
+            self.status.setText("Recorded portfolio · manual or explicitly saved public snapshots; not continuously updated")
         except Exception:
             self.status.setText("Encrypted portfolio unavailable.")
     def add(self):
@@ -116,6 +127,28 @@ class InvestmentsPage(QWidget):
                 self.refresh()
             except Exception:
                 self.status.setText("Invalid manual price.")
+    def public_quote(self):
+        ident=self.selected()
+        if not ident:
+            self.status.setText("Select a cryptocurrency holding first.")
+            return
+        if not self.runtime.config.external_allowed():
+            self.status.setText("External requests are disabled in Settings.")
+            return
+        try:
+            portfolio=self.service()
+            holding=next(h for h in portfolio.holdings() if h["id"]==ident)
+            if holding["kind"]!="Crypto":
+                self.status.setText("Public price provider supports selected cryptocurrency holdings only.")
+                return
+            dialog=MarketQuoteDialog(self.runtime,portfolio,holding,self)
+            dialog.exec()
+            dialog.timer.stop()
+            dialog.deleteLater()
+            self.refresh()
+        except Exception:
+            self.status.setText("Public price dialog unavailable.")
+
     def remove(self):
         ident=self.selected()
         if ident and QMessageBox.question(self,"Remove holding","Remove this manual holding?") == QMessageBox.StandardButton.Yes:

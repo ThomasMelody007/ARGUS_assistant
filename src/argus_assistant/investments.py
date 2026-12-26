@@ -45,12 +45,28 @@ class Portfolio:
         holding=next((h for h in self.holdings() if h["id"]==ident),None)
         if holding is None:
             raise ValueError("Holding does not exist")
+        self._save_price(holding,price,datetime.now(timezone.utc).isoformat(),"Manual entry")
+
+    def apply_quote(self,ident,quote):
+        from .market_quotes import Quote,SOURCE
+        holding=next((h for h in self.holdings() if h["id"]==ident),None)
+        if not isinstance(quote,Quote) or holding is None or holding["kind"]!="Crypto" or (holding["symbol"],holding["currency"])!=(quote.symbol,quote.currency) or not quote.fresh():
+            raise ValueError("Quote is stale, unavailable or does not match the selected cryptocurrency")
+        if holding.get("source")==SOURCE and datetime.fromisoformat(holding["price_at"])>quote.market_at:
+            raise ValueError("A newer quotation is already recorded")
+        self._save_price(holding,quote.price,quote.market_at.isoformat(),SOURCE,quote.fetched_at.isoformat())
+
+    def _save_price(self,holding,price,price_at,source,retrieved_at=None):
+        if holding is None:
+            raise ValueError("Holding does not exist")
         data={key:holding[key] for key in ("kind","currency","quantity","cost")}
         history=list(holding.get("price_history",[]))
         if holding["price"] is not None:
-            history.append({"price":holding["price"],"at":holding["price_at"]})
-        data.update(price=str(number(price)),price_at=datetime.now(timezone.utc).isoformat(),source="Manual entry",price_history=history[-100:])
-        self.store.save(holding["symbol"],json.dumps(data),"holding",ident)
+            history.append({"price":holding["price"],"at":holding["price_at"],"source":holding["source"]})
+        data.update(price=str(number(price)),price_at=price_at,source=source,price_history=history[-100:])
+        if retrieved_at is not None:
+            data["retrieved_at"]=retrieved_at
+        self.store.save(holding["symbol"],json.dumps(data),"holding",holding["id"])
 
     def remove(self,ident):
         return self.store.delete(ident)

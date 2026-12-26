@@ -70,7 +70,7 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
     if portfolio is not None:
         try:
             totals=portfolio.totals()
-            lines += ["", "Investments · manually entered prices, not live"]
+            lines += ["", "Investments · recorded prices, not continuously live"]
             lines += [f"{currency}: known value {values['known_value']:,.2f}, P&L {values['known_pnl']:,.2f}, unpriced {values['unpriced']}" for currency,values in totals.items()] or ["No recorded holdings."]
         except Exception:
             lines += ["", "Investments: encrypted records unavailable"]

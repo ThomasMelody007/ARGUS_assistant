@@ -112,3 +112,43 @@ def test_portfolio_risk_scenario(tmp_path):
         assert "concentration index 1.000" in page.output.toPlainText()
     finally:
         page.close()
+
+
+def test_public_quote_dialog_requires_external_opt_in_and_explicit_apply(tmp_path,monkeypatch):
+    from datetime import datetime,timezone
+    from decimal import Decimal
+    from argus_assistant.config import Config
+    from argus_assistant.runtime import Runtime
+    from argus_assistant.investments import Portfolio
+    from argus_assistant.market_quotes import Quote
+    from argus_assistant import market_quote_ui
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    portfolio=Portfolio(tmp_path/"portfolio.db",Vault())
+    ident=portfolio.add("BTC","Crypto","GBP","2","10","20")
+    holding=portfolio.holdings()[0]
+    calls=[]
+    def fetch(self,symbol,currency,*,approved=False):
+        assert approved and (symbol,currency)==("BTC","GBP")
+        calls.append(symbol)
+        now=datetime.now(timezone.utc)
+        return Quote(symbol,currency,Decimal("25.5"),now,now)
+    monkeypatch.setattr(market_quote_ui.MarketClient,"fetch",fetch)
+    page=market_quote_ui.MarketQuoteDialog(runtime,portfolio,holding)
+    try:
+        page.fetch()
+        assert calls==[] and page.future is None
+        runtime.config.set_external_allowed(True)
+        page.fetch()
+        page.future.result(timeout=5)
+        page.poll()
+        assert page.apply_button.isEnabled()
+        assert portfolio.holdings()[0]["price"]=="20"
+        page.apply()
+        assert portfolio.holdings()[0]["id"]==ident
+        assert portfolio.holdings()[0]["price"]=="25.5"
+        assert portfolio.holdings()[0]["source"]=="Coinbase Exchange"
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

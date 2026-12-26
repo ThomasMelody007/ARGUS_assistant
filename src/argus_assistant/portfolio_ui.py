@@ -74,10 +74,10 @@ class PortfolioTrackingPage(QWidget):
                 self.records.addItem(item)
             lines=["Priced holding allocation · within each currency"]
             lines.extend(f"{r['currency']} · {r['symbol']}  {r['percent']:.1f}%  {r['value']:,.2f}" for r in portfolio.allocation())
-            lines.append("\nRecorded manual price history")
+            lines.append("\nRecorded price history")
             for h in portfolio.holdings():
                 for previous in h.get("price_history",[])[-5:]:
-                    lines.append(f"{h['symbol']} · {previous['at']} · {h['currency']} {previous['price']}")
+                    lines.append(f"{h['symbol']} · {previous['at']} · {previous.get('source','Manual entry')} · {h['currency']} {previous['price']}")
             self.allocation.setPlainText("\n".join(lines))
             self.status.setText("Manual investment tracking records loaded.")
         except Exception:

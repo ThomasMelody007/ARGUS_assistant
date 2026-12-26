@@ -8,7 +8,7 @@ class NetWorthPage(QWidget):
         self.ledger_service=ledger_service
         self.portfolio_service=portfolio_service
         layout=QVBoxLayout(self)
-        note=QLabel("Recorded net worth only: positive account balances plus manually priced holdings minus negative account balances. No exchange-rate conversion; excludes unrecorded assets and debts. Avoid recording the same investment in both accounts and holdings. Manual prices may be stale.")
+        note=QLabel("Recorded net worth only: positive account balances plus priced holdings minus negative account balances. No exchange-rate conversion; excludes unrecorded assets and debts. Avoid recording the same investment in both accounts and holdings. Recorded prices may be stale.")
         note.setWordWrap(True)
         layout.addWidget(note)
         refresh=QPushButton("Calculate recorded net worth")
