@@ -30,3 +30,4 @@
 - Add local research workspace with explicit document selection, asynchronous extraction and source-labelled search results.
 - Add scoped read-only codebase inventory, language detection and safe source preview.
 - Add project inspection UI and user-reviewed local chat code-review handoff.
+- Implement encrypted manual banking ledger, exact decimal calculations, separate currency balances and CSV duplicate reporting.

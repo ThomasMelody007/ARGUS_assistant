@@ -47,3 +47,5 @@ Research UI supports local multi-document selection and keyword search with file
 Coding foundation: read-only source inventory and bounded file preview within an explicitly selected project, ignoring known sensitive filenames, hidden directories and symlinks. Scope tests pass locally; no execution, Git changes or autonomous file writes yet.
 
 Coding page supports approved project selection, language-labelled source preview, and explicit review prompt preparation. User must inspect and send the excerpt themselves; no terminal, Git writes or automatic execution.
+
+Finance foundation: encrypted manual accounts and transactions, GBP/USD/EUR separated balances, monthly income/spending and CSV import with duplicate reporting. Tests pass locally. No bank connections or live data. Identical transactions without provider IDs may be reported as duplicates; manual entry remains available.
