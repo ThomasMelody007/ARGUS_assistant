@@ -1,0 +1,55 @@
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QFileDialog,QTableWidget,QTableWidgetItem,QAbstractItemView
+from .forecast import load_series,evaluate
+
+class ForecastPage(QWidget):
+    def __init__(self,runtime):
+        super().__init__()
+        self.runtime=runtime
+        self.future=None
+        layout=QVBoxLayout(self)
+        self.status=QLabel("Research-only benchmark. Import chronological CSV with timestamp, feature and price. Each feature must have been available at its timestamp. No trading actions.")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.run_button=QPushButton("Evaluate historical CSV")
+        self.run_button.clicked.connect(self.run)
+        layout.addWidget(self.run_button)
+        self.metrics=QLabel("No evaluated dataset")
+        self.metrics.setWordWrap(True)
+        layout.addWidget(self.metrics)
+        self.table=QTableWidget(0,4)
+        self.table.setHorizontalHeaderLabels(["Feature time","Outcome time","Predicted return","Actual return"])
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.horizontalHeader().setStretchLastSection(True)
+        layout.addWidget(self.table,1)
+        self.timer=QTimer(self)
+        self.timer.timeout.connect(self.poll)
+        self.timer.start(200)
+
+    def run(self):
+        if self.future is not None:
+            return
+        path,_=QFileDialog.getOpenFileName(self,"Select historical research dataset","","CSV (*.csv)")
+        if path:
+            self.run_button.setEnabled(False)
+            self.status.setText("Evaluating chronological holdout locally…")
+            self.future=self.runtime.tasks.submit(lambda:evaluate(load_series(path)))
+
+    def poll(self):
+        if self.future is None or not self.future.done():
+            return
+        try:
+            report=self.future.result()
+            self.metrics.setText(f"Train: {report['train_count']} · holdout: {report['test_count']}\nModel MAE {report['mae']*100:.3f} percentage points · zero-return MAE {report['zero_return_mae']*100:.3f} · training-mean MAE {report['mean_return_mae']*100:.3f}")
+            rows=report["results"]
+            self.table.setRowCount(len(rows))
+            for index,row in enumerate(rows):
+                for col,value in enumerate((row["feature_at"],row["outcome_at"],f"{row['prediction']:.3%}",f"{row['actual']:.3%}")):
+                    self.table.setItem(index,col,QTableWidgetItem(value))
+            self.status.setText("Historical evaluation only. The app cannot verify when imported features were actually available. Results do not establish future predictive performance.")
+        except Exception:
+            self.metrics.setText("No valid evaluated dataset")
+            self.table.setRowCount(0)
+            self.status.setText("Evaluation failed. Require at least 31 unique chronological rows, finite values, valid time zones and variable training features.")
+        self.future=None
+        self.run_button.setEnabled(True)

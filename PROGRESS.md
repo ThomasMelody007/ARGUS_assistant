@@ -61,3 +61,5 @@ Investments backend: manually entered holdings/prices, timestamp-labelled valuat
 Portfolio UI supports manual holdings and prices, per-currency totals and mathematical scenarios. No live prices or autonomous trades. Windows build verification pending.
 
 Predictive research foundation: CSV-based single-feature regression with chronological holdout and purged boundary, actual outcomes and naive baselines. Tests confirm future price changes cannot alter fitted coefficients. User must supply timestamped as-of data; external dataset availability, calibration and genuine predictive usefulness remain unverified.
+
+Predictive UI exposes manual dated dataset evaluation and every holdout prediction versus actual return. No automated market predictions, no paper or real trades; live OSIRIS-to-market feature alignment remains outstanding.
