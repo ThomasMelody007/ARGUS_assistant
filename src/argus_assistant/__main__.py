@@ -22,8 +22,8 @@ def main():
         if smoke:
             QTimer.singleShot(200, app.quit)
         return app.exec()
-    except Exception:
-        logging.getLogger(__name__).exception("Desktop startup or execution failed")
+    except Exception as exc:
+        logging.getLogger("argus").error("Desktop startup or execution failed (%s)", type(exc).__name__)
         traceback.print_exc()
         if not smoke:
             QMessageBox.critical(None, "ARGUS Assistant", "The desktop could not start. Check application.log or .argus-logs/run.log in the source folder.")

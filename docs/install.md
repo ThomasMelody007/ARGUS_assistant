@@ -20,3 +20,18 @@ automated testing. CI now exercises installation, launch and removal in its
 temporary directory. This is not an MSI or signed installer, and execution
 policy, Windows version, antivirus and real-world shortcut behaviour still
 require physical-device testing. Do not bypass organisational security policy.
+
+## Source installation troubleshooting
+
+Extract the complete repository ZIP into a writable local directory. Running a
+single batch file directly from the Windows ZIP preview cannot find the other
+source files. INSTALL.bat locates 64-bit Python 3.11–3.14 via PATH or the Python
+launcher; 3.11 is recommended. It preserves an incomplete `.venv` under a new
+`.venv-broken-*` directory, and RUN.bat automatically installs/repairs an
+incomplete source environment. It may need internet access for dependencies.
+
+Double-clicked batch files pause on failure. Install diagnostics are in
+`.argus-logs/install.log`; desktop startup output is in `.argus-logs/run.log`.
+The application also writes its metadata log in the local ARGUS data directory.
+Logs may contain private machine paths; redact these before sharing. No local
+ARGUS database or vault key is removed during environment repair.

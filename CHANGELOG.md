@@ -229,3 +229,5 @@
 - Recorded verified Windows run 52006855165 (129 tests), including upcoming deadlines and approved recorded finance summary.
 
 - Fixed silent double-click install/run failures: detect compatible 64-bit Python via PATH or launcher, preserve and repair incomplete environments, automatic repair on Run, visible errors, pip checks and local diagnostic logs. Build likewise prompts on failure.
+
+- Documented source ZIP extraction and local startup diagnostics; packaged desktop failures now record their exception type in the actual ARGUS application logger without recording private content.
