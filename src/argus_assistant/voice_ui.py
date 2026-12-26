@@ -15,6 +15,7 @@ class VoicePage(QWidget):
         self.send_to_chat = send_to_chat
         self.speaker = None
         self.workspace_locked=False
+        self.ptt_active=False
         self.model_dir = None
         self.future = None
         self.discovery = None
@@ -43,6 +44,11 @@ class VoicePage(QWidget):
         self.record = QPushButton("Record (max 15 seconds)")
         self.record.clicked.connect(self.start_recording)
         controls.addWidget(self.record)
+        self.ptt=QPushButton("Hold to talk")
+        self.ptt.setAutoRepeat(False)
+        self.ptt.pressed.connect(self.start_push_to_talk)
+        self.ptt.released.connect(self.release_push_to_talk)
+        controls.addWidget(self.ptt)
         self.stop = QPushButton("Stop recording")
         self.stop.clicked.connect(self.stop_recording)
         controls.addWidget(self.stop)
@@ -92,6 +98,7 @@ class VoicePage(QWidget):
         index=self.microphone.currentIndex()
         supported=not self.input_rows or (0<=index<len(self.input_rows) and self.input_rows[index]["supported"])
         self.record.setEnabled(ready and supported)
+        self.ptt.setEnabled(not self.workspace_locked and (self.ptt_active or (ready and supported)))
         self.file.setEnabled(ready)
         self.stop.setEnabled(self.future is not None)
         self.detect.setEnabled(not self.workspace_locked and self.future is None and self.discovery is None)
@@ -111,10 +118,22 @@ class VoicePage(QWidget):
         self.discovery=self.runtime.tasks.submit(input_devices)
         self.buttons()
 
+    def start_push_to_talk(self):
+        if not self.record.isEnabled():
+            return
+        self.ptt_active=True
+        self.start_recording()
+
+    def release_push_to_talk(self):
+        if self.ptt_active:
+            self.stop_recording()
+
     def stop_recording(self):
+        self.ptt_active=False
         self.cancel.set()
         if self.future is not None:
             self.status.setText("Stopping local recognition…")
+        self.buttons()
 
     def start_recording(self):
         if not self.record.isEnabled():
@@ -169,6 +188,7 @@ class VoicePage(QWidget):
             except Exception:
                 self.status.setText("Microphone off · recognition unavailable. Check voice dependencies, model and input device.")
             self.future = None
+            self.ptt_active=False
             self.buttons()
 
     def enable_speech(self):

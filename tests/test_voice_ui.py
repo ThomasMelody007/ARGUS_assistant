@@ -70,3 +70,32 @@ def test_voice_privacy_stops_and_prevents_audio(tmp_path):
         page.timer.stop()
         page.close()
         runtime.close()
+
+
+def test_hold_to_talk_releases_and_never_restarts(tmp_path,monkeypatch):
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    calls=[]
+    def record(model_dir,cancel,device=None,notify=None):
+        calls.append("started")
+        assert cancel.wait(5)
+        return ""
+    monkeypatch.setattr(voice_ui,"record_and_transcribe",record)
+    page=voice_ui.VoicePage(runtime,lambda _:None)
+    try:
+        page.model_dir=str(tmp_path)
+        page.buttons()
+        assert page.ptt.isEnabled()
+        page.start_push_to_talk()
+        assert page.ptt_active and page.ptt.isEnabled() and not page.record.isEnabled()
+        page.release_push_to_talk()
+        assert page.cancel.is_set()
+        page.future.result(timeout=6)
+        page.poll()
+        assert calls==["started"]
+        assert not page.ptt_active and page.ptt.isEnabled()
+    finally:
+        page.timer.stop()
+        page.cancel.set()
+        page.close()
+        runtime.close()
