@@ -64,7 +64,7 @@ def test_history_view_filters_source(tmp_path):
     try:
         page.refresh()
         assert page.metric.count()==2
-        i=next(i for i in range(page.metric.count()) if page.metric.itemData(i)[1]=="B")
+        i=next(i for i,source in enumerate(page.sources) if source[1]=="B")
         assert i>=0
         page.metric.setCurrentIndex(i)
         assert page.table.rowCount()==1

@@ -6,6 +6,7 @@ class IntelligenceHistoryPage(QWidget):
     def __init__(self,runtime):
         super().__init__()
         self.store=ObservationStore(runtime.config.root/"osiris.db")
+        self.sources=[]
         layout=QVBoxLayout(self)
         self.status=QLabel("Browse locally stored aggregate snapshots by source. No external requests; observations are not continuous coverage or real-time alerts.")
         self.status.setWordWrap(True)
@@ -25,11 +26,13 @@ class IntelligenceHistoryPage(QWidget):
     def refresh(self):
         self.metric.blockSignals(True)
         self.metric.clear()
+        self.sources=[]
         self.table.setRowCount(0)
         try:
             rows=self.store.latest(100)
             for row in rows:
-                self.metric.addItem(f"{row.metric} · {row.source}",(row.metric,row.source))
+                self.sources.append((row.metric,row.source))
+                self.metric.addItem(f"{row.metric} · {row.source}")
             self.status.setText("Choose a stored metric and source; showing up to 100 recent observations." if rows else "No stored observations. Collect public intelligence data first.")
         except Exception:
             self.status.setText("Stored intelligence history unavailable.")
@@ -39,9 +42,10 @@ class IntelligenceHistoryPage(QWidget):
 
     def show_history(self,*_):
         self.table.setRowCount(0)
-        selected=self.metric.currentData()
-        if not selected:
+        index=self.metric.currentIndex()
+        if not 0<=index<len(self.sources):
             return
+        selected=self.sources[index]
         try:
             rows=self.store.history(selected[0],source=selected[1])
             self.table.setRowCount(len(rows))

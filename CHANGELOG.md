@@ -252,3 +252,4 @@
 - Use native Qt tab sizing for the new Global Intelligence workspace to avoid a suspected native layout callback regression; expand external-connection settings text to include public feeds.
 - Document verified public-feed access, recorded finance workflows and outstanding provider limitations; record successful Windows verification IDs for net worth and stored-intelligence briefing.
 - Retain the previously verified Global Intelligence window structure and open the new stored-history viewer on demand, after the native-tab workaround failed to resolve the Qt crash.
+- Keep observation-source selector data in Python-owned storage and add fresh-process privacy-window diagnostics when full Windows tests fail.

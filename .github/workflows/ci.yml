@@ -15,6 +15,11 @@ jobs:
         run: INSTALL.bat
       - name: Automated tests
         run: .venv/Scripts/python.exe -m pytest -q
+      - name: Diagnose privacy window in clean process if automated tests failed
+        if: failure()
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: .venv/Scripts/python.exe -m pytest -q -s tests/test_privacy_archive_ui.py::test_workspace_lock_hides_and_restores_with_pin
       - name: Desktop smoke test
         env:
           QT_QPA_PLATFORM: offscreen
