@@ -20,6 +20,8 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
         run: .venv/Scripts/python.exe -m pytest -q -s tests/test_privacy_archive_ui.py::test_workspace_lock_hides_and_restores_with_pin
+      - name: Report actual Windows Core Audio availability (read only)
+        run: .venv/Scripts/python.exe -m pytest -q -s tests/test_windows_volume.py::VolumeTests::test_real_core_audio_read_or_explicit_unavailability
       - name: Desktop smoke test
         env:
           QT_QPA_PLATFORM: offscreen
@@ -44,6 +46,12 @@ jobs:
           $proc = Start-Process -FilePath "dist/ARGUS-Assistant/ARGUS-Assistant.exe" -ArgumentList "--smoke-test" -PassThru
           if (-not $proc.WaitForExit(30000)) { $proc.Kill(); throw "Packaged application timed out" }
           if ($proc.ExitCode -ne 0) { throw "Packaged application failed: $($proc.ExitCode)" }
+      - name: Packaged audio dependency and read-only endpoint smoke
+        shell: pwsh
+        run: |
+          $proc = Start-Process -FilePath "dist/ARGUS-Assistant/ARGUS-Assistant.exe" -ArgumentList "--audio-smoke-test" -PassThru
+          if (-not $proc.WaitForExit(30000)) { $proc.Kill(); throw "Packaged audio probe timed out" }
+          if ($proc.ExitCode -ne 0) { throw "Packaged audio dependency failed: $($proc.ExitCode)" }
       - name: User-level install and uninstall smoke
         env:
           QT_QPA_PLATFORM: offscreen

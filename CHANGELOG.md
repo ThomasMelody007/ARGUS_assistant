@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicit read-only Core Audio diagnostic in Windows CI and packaged executable smoke mode. Verify dependency import separately from physical endpoint availability; no device setting is changed. Windows UI/build passed 194 tests, dependency audit passed separately.
+
 - Add real Windows native-window closure regression: create a separate temporary Qt test process, post a normal close request only to its visible window, and verify clean child exit. No personal applications are touched.
 
 - Add a normal-close request for a tracked Windows utility launched by ARGUS. Verify the exact child remains alive and owns the visible top-level window before posting WM_CLOSE; no forced termination, arbitrary PID targeting or automatic saving. Apps that delegate to another process must be closed manually. Windows testing pending.

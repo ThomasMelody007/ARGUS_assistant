@@ -7,6 +7,22 @@ from .runtime import Runtime
 from .ui import MainWindow
 
 def main():
+    # Packaged read-only probe: a missing audio dependency is a build failure,
+    # while a machine without default speakers is a supported unavailable state.
+    if "--audio-smoke-test" in sys.argv:
+        from .windows_volume import read_volume,VolumeUnavailable
+        try:
+            from pycaw.pycaw import AudioUtilities
+            import comtypes
+            if not callable(AudioUtilities.GetSpeakers):
+                return 1
+        except Exception:
+            return 1
+        try:
+            read_volume()
+        except VolumeUnavailable:
+            pass
+        return 0
     smoke = "--smoke-test" in sys.argv
     app = QApplication([arg for arg in sys.argv if arg != "--smoke-test"])
     try:
