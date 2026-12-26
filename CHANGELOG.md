@@ -117,3 +117,5 @@
 - Added explicit plaintext export of a hardware and system utilisation snapshot; unavailable GPU data stays unavailable rather than simulated.
 
 - Added default-off external provider privacy mode across cloud AI, hosted OSIRIS and weather requests. Explicit per-request approvals remain; loopback services and requests already started are not forcibly interrupted.
+
+- Added a separate Windows dependency vulnerability scan workflow using pip-audit, with a retained JSON report and unsuppressed scan failure.

@@ -36,3 +36,11 @@ recovery tests, isolated extension execution, dependency vulnerability scans,
 hardware profiling, and full end-to-end human accessibility and physical-device
 testing remain incomplete. Automated tests do not constitute an independent
 security audit. Do not use the preview as the only copy of important information.
+
+The repository also includes a dependency-audit workflow using PyPA pip-audit.
+It scans installed Windows Python dependencies when dependency configuration
+changes or when manually dispatched. Findings or service failures are not
+suppressed. This is a known-vulnerability check, not an independent audit of
+custom application code or native components.
+
+Reference: https://github.com/pypa/pip-audit

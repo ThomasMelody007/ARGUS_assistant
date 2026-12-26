@@ -1,0 +1,35 @@
+name: Dependency vulnerability audit
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - pyproject.toml
+      - .github/workflows/dependency-audit.yml
+  pull_request:
+    paths:
+      - pyproject.toml
+      - .github/workflows/dependency-audit.yml
+permissions:
+  contents: read
+jobs:
+  dependency-audit:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install application and audit tool
+        shell: cmd
+        run: |
+          call INSTALL.bat || exit /b 1
+          .venv\Scripts\python.exe -m pip install "pip-audit>=2.9,<3"
+      - name: Audit installed dependencies
+        run: .venv/Scripts/python.exe -m pip_audit --skip-editable --format json --output dependency-audit.json
+      - name: Upload scan report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dependency-audit
+          path: dependency-audit.json
+          if-no-files-found: warn
