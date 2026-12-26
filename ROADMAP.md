@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [51979140813](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979140813) passed 91 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [51979955495](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979955495) passed 95 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -58,14 +58,14 @@ Establish a reliable foundation for the entire application.
 - [x] Stage 8 — Implement application logging and error handling.
 - [x] Stage 9 — Implement permission and authorisation foundations.
 - [x] Stage 10 — Implement asynchronous background task framework.
-- [ ] Stage 11 — Create INSTALL.bat, RUN.bat, BUILD.bat and UPDATE.bat.
+- [x] Stage 11 — Create INSTALL.bat, RUN.bat, BUILD.bat and UPDATE.bat.
 - [x] Stage 12 — Configure automated testing and GitHub Actions.
 - [x] Stage 13 — Create initial Windows build.
 - [x] Stage 14 — Complete architecture review and documentation.
 
 ### Verification notes
 
-Windows CI run 51972793060 passed the runtime smoke test, credential-vault roundtrip, configuration and migration tests. Batch script execution and update verification remain pending.
+Windows CI run 51972793060 passed the runtime smoke test, credential-vault roundtrip, configuration and migration tests. Windows runs 51979955495 and 51980077010 verified install, run, build, dirty-update refusal and isolated fast-forward update. Signed production updates and rollback remain open.
 
 ### Completion requirements
 

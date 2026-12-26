@@ -31,10 +31,11 @@ def test_navigation_and_theme(tmp_path):
         app.processEvents()
         send=window.chat_page.send
         assert send.isVisible()
-        assert send.mapTo(window,QPoint(0,0)).y()+send.height() <= window.height()
+        viewport=window.stack.currentWidget().viewport()
+        assert send.mapTo(viewport,QPoint(0,0)).y()+send.height() <= viewport.height()
         window.resize(950,650)
         app.processEvents()
-        assert send.mapTo(window,QPoint(0,0)).y()+send.height() <= window.height()
+        assert send.mapTo(viewport,QPoint(0,0)).y()+send.height() <= viewport.height()
     finally:
         window.close()
         runtime.close()

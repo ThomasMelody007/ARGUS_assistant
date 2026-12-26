@@ -1,9 +1,9 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [51979140813](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979140813), commit `47a0bd2` — **91 tests passed**, installation, source/run smoke, five rendered desktop screenshots, packaged executable smoke, isolated user-level installation and removal all succeeded. Subsequent light/compact previews and manual calendar import are in CI.
-**Latest verified dependency scan:** [51978954936](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51978954936) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. New calendar dependency scan pending.
-**Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light/compact coverage is pending. This is offscreen UI validation, not physical accessibility certification.
+**Last verified Windows run:** [51979955495](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979955495), commit `253da7c` — **95 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
+**Latest verified dependency scan:** [51979413480](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979413480) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. Calendar dependency scan also passed.
+**Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; new CI pending. This is offscreen UI validation, not physical accessibility certification.
 
 Full chronological implementation and verification records: [docs/progress-history.md](docs/progress-history.md).
 
@@ -33,7 +33,7 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Resume next
 
-1. Check current Windows CI and new calendar parser/dependency scan; resolve any regressions without suppressing findings.
+1. Check current Windows CI and compact scroll-viewport regression; resolve any regressions without suppressing findings.
 2. Continue remaining local roadmap features, especially accessibility and upgrade/recovery.
 3. Verify Ollama and physical audio/hardware, then authorised commercial provider access when available.
 4. Implement remaining external integrations with official scoped authentication and consent.
@@ -56,3 +56,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added markup rejection/plaintext display protections for untrusted local manifest names, URLs, notes and hardware metadata; unit tests passed.
 
 - Source update workflow now checks refusal of dirty tracked changes, real local fast-forward update and updated application startup. First Windows update-job result pending; this is not a signed production updater.
+
+- Windows source-update workflow [51980077010](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51980077010) passed dirty-change refusal, isolated fast-forward and updated startup.

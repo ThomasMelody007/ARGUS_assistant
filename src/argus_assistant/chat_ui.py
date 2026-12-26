@@ -1,6 +1,6 @@
 from queue import Queue, Empty
 from threading import Event
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPlainTextEdit, QComboBox,
     QPushButton, QCheckBox, QSizePolicy,
@@ -21,6 +21,8 @@ class ChatPage(QWidget):
         layout = QVBoxLayout(self)
         self.status = QLabel("Connect to local Ollama to discover installed models.")
         self.status.setWordWrap(True)
+        self.status.setTextFormat(Qt.TextFormat.PlainText)
+        self.status.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         layout.addWidget(self.status)
         controls = QHBoxLayout()
         self.models = QComboBox()
@@ -57,7 +59,11 @@ class ChatPage(QWidget):
         self.clear.clicked.connect(self.reset)
         actions.addWidget(self.clear)
         layout.addLayout(actions)
-        layout.addWidget(QLabel("Conversation stays in this session. No automatic tools or file access."))
+        footer = QLabel("Conversation stays in this session. No automatic tools or file access.")
+        footer.setWordWrap(True)
+        footer.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+        layout.addWidget(footer)
+        layout.addStretch()
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.setInterval(50)
