@@ -24,3 +24,14 @@ class HistoryTests(unittest.TestCase):
             self.assertEqual(history.list(),[])
             with self.assertRaises(ValueError): history.save(' ')
             with self.assertRaises(ValueError): history.save('x'*20001)
+
+    def test_research_archive_separate_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d); vault=Vault()
+            history=BriefingHistory(root/'research.db',vault,kind='research')
+            history.save('Evidence with source line 2')
+            self.assertIn('research-encryption-key',vault.keys)
+            self.assertNotIn('briefing-encryption-key',vault.keys)
+            self.assertEqual(history.list()[0]['category'],'research')
+            self.assertEqual(create_backup(root,root/'backup.zip'),1)
+            self.assertEqual(verify_backup(root/'backup.zip'),1)

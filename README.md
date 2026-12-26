@@ -37,7 +37,7 @@ The build also includes optional user-level PowerShell installation/removal scri
 | Memory | Encrypted user-managed records, keyword search, optional local embeddings, edit, export and deletion |
 | Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets, saving goals and estimated recurring outflows |
 | Investments | Manual holdings and prices, valuations, P&L, watchlists, dividends, manual price history, allocations and mathematical projections |
-| Research/Coding | Selected-file extraction, cited evidence reports, local embeddings, optional public web research; read-only source inventory and Git status |
+| Research/Coding | Selected-file extraction, cited evidence reports and explicitly saved encrypted local evidence history, local embeddings, optional public web research; read-only source inventory and Git status |
 | Global Intelligence | OSIRIS aggregate API adapter, observation history, external map link and historical CSV forecast benchmark |
 | Integrations | ARGUS System telemetry export import; proposed aggregate schemas for other ARGUS products |
 | Agents/Automations | Fixed local summaries, deterministic specialist suggestions, individual sensitive-action consent, allowlisted daily system summary |

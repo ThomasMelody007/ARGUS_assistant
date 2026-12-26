@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [51980465214](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51980465214) passed 97 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [52005329080](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52005329080) passed 102 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -222,7 +222,7 @@ Develop personal organisation capabilities.
 - [x] Stage 6 — Task management.
 - [ ] Stage 7 — Reminders and alarms.
 - [x] Stage 8 — Habit tracking.
-- [ ] Stage 9 — Personal goal tracking.
+- [x] Stage 9 — Personal goal tracking.
 - [x] Stage 10 — University timetable.
 - [x] Stage 11 — University assignment management.
 - [x] Stage 12 — Daily and weekly schedules.
@@ -255,7 +255,7 @@ Develop the personalised daily intelligence briefing.
 - [ ] Stage 11 — Customisable briefing contents.
 - [x] Stage 12 — Written briefing generation.
 - [ ] Stage 13 — Spoken briefing generation.
-- [ ] Stage 14 — Briefing history.
+- [x] Stage 14 — Briefing history.
 - [ ] Stage 15 — Source links and freshness indicators.
 - [x] Stage 16 — Scheduling and reliability testing.
 

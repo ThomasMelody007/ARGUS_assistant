@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [51980465214](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51980465214), commit `c56acc7` — **97 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
+**Last verified Windows run:** [52005329080](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52005329080), commit `b010c85` — **102 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
 **Latest verified dependency scan:** [51979413480](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979413480) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. Calendar dependency scan also passed.
 **Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; run 51980465214 passed and the rendered compact screenshot was visually checked. This is offscreen UI validation, not physical accessibility certification.
 
@@ -61,10 +61,12 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Added local university assignment tracking (module, deadline, notes and completion), included in due reminders and briefing. Backend and Windows UI verified in run 51980465214.
 
-- Added separately encrypted personal goals with editable manual progress, notes, target date and status; included in backups. Backend tests passed; Windows UI CI pending.
+- Added separately encrypted personal goals with editable manual progress, notes, target date and status; included in backups. Backend and Windows UI passed in run 52005251797.
 
-- Added encrypted briefing history, requiring explicit approval before storing each generated report. Backend passed; Windows UI consent verification pending.
+- Added encrypted briefing history, requiring explicit approval before storing each generated report. Backend and Windows UI consent verification passed in run 52005329080.
 
 - Added weekly review with opt-in Sunday scheduling while running, explicit unknown historical completion dates, local habit and manual goal summaries. Backend tests passed; full Windows CI pending.
 
 - Added local email draft editing and encrypted storage with explicit local chat handoff; no recipient field included in AI prompt. Backend passed; Windows UI pending. Actual mailbox access and sending remain unavailable.
+
+- Added explicitly saved local research evidence history with separate encryption key and backup support; backend passed, desktop build pending. Web research history remains open.

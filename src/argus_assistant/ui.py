@@ -265,8 +265,10 @@ class MainWindow(QMainWindow):
                 body.addWidget(coding_tabs,1)
             elif section == "Research":
                 research_tabs=AdaptiveTabs()
-                research_tabs.addTab(ResearchPage(runtime),"Local documents")
+                local_research = ResearchPage(runtime)
+                research_tabs.addTab(local_research,"Local documents")
                 research_tabs.addTab(WebResearchPage(runtime),"Optional web research")
+                research_tabs.addTab(BriefingHistoryPage(runtime, local_research.results.toPlainText, kind="research"), "Local evidence history")
                 body.addWidget(research_tabs,1)
             elif section == "Daily Briefing":
                 briefing_tabs = AdaptiveTabs()

@@ -195,3 +195,5 @@
 - Added manually generated and opt-in Sunday weekly reviews of recorded task/assignment completion times, habit completion days and current personal goal progress. Old records without completion dates are explicitly excluded from dated counts; no automatic report persistence.
 
 - Added encrypted local email drafting workspace, editable draft records, explicit clipboard copying and reviewable local AI prompt handoff omitting the recipient field. No email connection or sending.
+
+- Added separately encrypted local research evidence history by reusing the reviewed report archive. Explicit saves preserve displayed source references; public web research results are not archived automatically.
