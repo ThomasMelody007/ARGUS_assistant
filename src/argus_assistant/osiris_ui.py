@@ -1,8 +1,9 @@
 import time
 from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView, QDialog
 from .osiris import Osiris, ObservationStore
+from .forecast_ui import ForecastPage
 from .earthquakes import EarthquakeClient
 from .cyber_catalog import CyberCatalogClient
 
@@ -41,9 +42,26 @@ class IntelligencePage(QWidget):
         link = QPushButton("Open OSIRIS interactive map in browser")
         link.clicked.connect(self.open_map)
         layout.addWidget(link)
+        history=QPushButton("Open stored observation history")
+        history.clicked.connect(self.open_history)
+        layout.addWidget(history)
+        layout.addWidget(QLabel("Historical financial research"))
+        layout.addWidget(ForecastPage(runtime), 1)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
+
+    def open_history(self):
+        from .intelligence_history_ui import IntelligenceHistoryPage
+        dialog=QDialog(self)
+        dialog.setWindowTitle("ARGUS · Stored intelligence observations")
+        dialog.resize(850,500)
+        layout=QVBoxLayout(dialog)
+        page=IntelligenceHistoryPage(self.runtime)
+        layout.addWidget(page)
+        page.refresh()
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_map(self):
         if not self.runtime.config.external_allowed():

@@ -251,3 +251,4 @@
 - Stabilise the Windows desktop test lifecycle with a shared offscreen QApplication, per-test timer shutdown and deferred native window disposal after a Qt access violation.
 - Use native Qt tab sizing for the new Global Intelligence workspace to avoid a suspected native layout callback regression; expand external-connection settings text to include public feeds.
 - Document verified public-feed access, recorded finance workflows and outstanding provider limitations; record successful Windows verification IDs for net worth and stored-intelligence briefing.
+- Retain the previously verified Global Intelligence window structure and open the new stored-history viewer on demand, after the native-tab workaround failed to resolve the Qt crash.

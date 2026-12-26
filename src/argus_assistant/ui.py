@@ -42,8 +42,6 @@ from .net_worth_ui import NetWorthPage
 from .investments import Portfolio
 from .security import Credentials
 from .osiris_ui import IntelligencePage
-from .intelligence_history_ui import IntelligenceHistoryPage
-from .forecast_ui import ForecastPage
 from .investments_ui import InvestmentsPage
 from .portfolio_ui import PortfolioTrackingPage
 from .portfolio_risk_ui import PortfolioRiskPage
@@ -254,11 +252,7 @@ class MainWindow(QMainWindow):
             elif section == "Integrations":
                 body.addWidget(IntegrationsPage(), 1)
             elif section == "Global Intelligence":
-                intelligence_tabs=QTabWidget()
-                intelligence_tabs.addTab(IntelligencePage(runtime),"Public feeds")
-                intelligence_tabs.addTab(IntelligenceHistoryPage(runtime),"Observation history")
-                intelligence_tabs.addTab(ForecastPage(runtime),"Historical research")
-                body.addWidget(intelligence_tabs,1)
+                body.addWidget(IntelligencePage(runtime), 1)
             elif section == "Investments":
                 invest_tabs = AdaptiveTabs()
                 invest_page = InvestmentsPage(runtime)
