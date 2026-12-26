@@ -63,3 +63,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Weather UI now allows manual lookup and inclusion in briefings for 30 minutes. Weather protocol fixture tests pass; live source unavailable for verification.
 
 - Local evidence reports now group cited matching passages by document and explicitly label non-matches; no automated factual conclusions. Backend unit test passes.
+
+- Manual finance and investment summaries integrated into explicit individual briefing requests; automated schedules remain financial-data-free.

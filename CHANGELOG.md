@@ -79,3 +79,5 @@
 - Added explicit approximate-location weather lookup to the briefing interface; recently fetched forecasts can be included in local briefings, without automatic external requests.
 
 - Added per-document extractive evidence comparisons, disambiguated source labels and explicit plaintext research-report export.
+
+- Added per-run opt-in encrypted manual finance and investment summaries in daily briefings; scheduled briefings never automatically include financial records.

@@ -6,6 +6,8 @@ from .planner import Planner
 from .security import Credentials
 from .storage import get_setting, set_setting
 from .weather import WeatherClient, coordinates
+from .finance import Ledger
+from .investments import Portfolio
 
 class BriefingPage(QWidget):
     def __init__(self, runtime, speak_callback):
@@ -37,6 +39,8 @@ class BriefingPage(QWidget):
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output, 1)
+        self.include_finance = QCheckBox("Include my manual finance and investment summaries for this run only")
+        layout.addWidget(self.include_finance)
         self.generate = QPushButton("Generate briefing")
         self.generate.clicked.connect(self.start)
         layout.addWidget(self.generate)
@@ -79,6 +83,10 @@ class BriefingPage(QWidget):
         if self.future is not None:
             return
         self.scheduled = scheduled
+        include_finance = not scheduled and self.include_finance.isChecked()
+        if include_finance:
+            self.include_finance.setChecked(False)
+            include_finance = QMessageBox.question(self,"Approve personal financial summary","Include local financial and investment records in this briefing only?") == QMessageBox.StandardButton.Yes
         self.generate.setEnabled(False)
         self.info.setText("Collecting local information…")
         weather=self.weather
@@ -89,7 +97,14 @@ class BriefingPage(QWidget):
                 planner = Planner(self.runtime.config.root / "planner.db", Credentials())
             except Exception:
                 planner = None
-            return build_briefing(planner,weather=weather)
+            ledger=portfolio=None
+            if include_finance:
+                try:
+                    ledger=Ledger(self.runtime.config.root/"finance.db",Credentials())
+                    portfolio=Portfolio(self.runtime.config.root/"investments.db",Credentials())
+                except Exception:
+                    pass
+            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio)
         self.future = self.runtime.tasks.submit(work)
 
     def poll(self):

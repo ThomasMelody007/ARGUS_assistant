@@ -21,3 +21,18 @@ class BriefingTests(unittest.TestCase):
         self.assertTrue(should_run(now,7,30,""))
         self.assertFalse(should_run(now,8,30,""))
         self.assertFalse(should_run(now,7,30,"2026-12-26"))
+
+class FinanceBriefingTests(unittest.TestCase):
+    def test_manual_finance_is_explicitly_included(self):
+        from decimal import Decimal
+        class Ledger:
+            def month(self,month):
+                return {"GBP":{"income":Decimal("2"),"spending":Decimal("1")}}
+        class Portfolio:
+            def totals(self):
+                return {"GBP":{"known_value":Decimal("30"),"known_pnl":Decimal("2"),"unpriced":0}}
+        text=build_briefing(ledger=Ledger(),portfolio=Portfolio())
+        self.assertIn("Finance · manual records only",text)
+        self.assertIn("gross spending 1.00",text)
+        self.assertIn("known value 30.00",text)
+        self.assertNotIn("known value",build_briefing())

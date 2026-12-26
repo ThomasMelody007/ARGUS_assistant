@@ -3,7 +3,7 @@ from .system_monitor import Sampler
 
 EXTERNAL_SECTIONS = ("Weather", "Email", "News", "Travel", "Banking", "Investments", "Fitness", "Global intelligence")
 
-def build_briefing(planner=None, sampler=None, now=None, weather=None):
+def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None):
     now = now or datetime.now().astimezone()
     lines = [f"Daily briefing · {now.strftime('%A, %d %B %Y %H:%M %Z')}"]
     if planner is None:
@@ -27,8 +27,22 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None):
         lines += ["", "System: readings unavailable"]
     if weather is not None:
         lines += ["", weather.summary()]
+    if ledger is not None:
+        try:
+            amounts=ledger.month(now.strftime("%Y-%m"))
+            lines += ["", "Finance · manual records only"]
+            lines += [f"{currency}: income {values['income']:,.2f}, gross spending {values['spending']:,.2f}" for currency,values in amounts.items()] or ["No recorded transactions this month."]
+        except Exception:
+            lines += ["", "Finance: encrypted records unavailable"]
+    if portfolio is not None:
+        try:
+            totals=portfolio.totals()
+            lines += ["", "Investments · manually entered prices, not live"]
+            lines += [f"{currency}: known value {values['known_value']:,.2f}, P&L {values['known_pnl']:,.2f}, unpriced {values['unpriced']}" for currency,values in totals.items()] or ["No recorded holdings."]
+        except Exception:
+            lines += ["", "Investments: encrypted records unavailable"]
     lines += ["", "Not connected or implemented in this build:"]
-    lines += [f"• {section}" for section in EXTERNAL_SECTIONS if section != "Weather" or weather is None]
+    lines += [f"• {section}" for section in EXTERNAL_SECTIONS if (section != "Weather" or weather is None) and (section != "Banking" or ledger is None) and (section != "Investments" or portfolio is None)]
     return "\n".join(lines)
 
 def should_run(now, scheduled_hour, scheduled_minute, last_date):
