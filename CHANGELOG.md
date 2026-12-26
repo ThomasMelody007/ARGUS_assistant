@@ -103,3 +103,5 @@
 - Added bounded local file/folder name search within an explicitly selected directory, with modification ordering and no content reads.
 
 - Added the System file-search tab with explicit directory selection and recent name matches; no automatic file content reads.
+
+- Hardened local name search directory traversal against linked folders and out-of-scope resolved paths.

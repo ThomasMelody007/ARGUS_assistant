@@ -17,3 +17,13 @@ class FileSearchTests(unittest.TestCase):
             self.assertEqual(len(rows),1)
             self.assertTrue(truncated)
             with self.assertRaises(ValueError):search_names(root,"")
+    def test_skip_external_symlink(self):
+        with tempfile.TemporaryDirectory() as d,tempfile.TemporaryDirectory() as outside:
+            root=Path(d)
+            (Path(outside)/"secret assignment").write_text("private")
+            try:
+                (root/"linked").symlink_to(outside,target_is_directory=True)
+            except OSError:
+                self.skipTest("Directory symlinks unavailable")
+            rows,truncated=search_names(root,"assignment")
+            self.assertEqual(rows,[])

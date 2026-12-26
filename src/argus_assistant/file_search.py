@@ -20,7 +20,19 @@ def search_names(root,query,limit=100,scan_limit=25000):
     scanned=0
     truncated=False
     for base,dirs,files in os.walk(root,followlinks=False):
-        dirs[:]=[d for d in dirs if not d.startswith(".") and d.casefold() not in ("node_modules",".git","__pycache__",".venv","venv") and not (Path(base)/d).is_symlink()]
+        safe_dirs=[]
+        for name in dirs:
+            candidate=Path(base)/name
+            try:
+                if (name.startswith(".") or name.casefold() in ("node_modules",".git","__pycache__",".venv","venv")
+                    or candidate.is_symlink() or not candidate.resolve().is_relative_to(root)):
+                    continue
+                if getattr(candidate,"is_junction",lambda:False)():
+                    continue
+                safe_dirs.append(name)
+            except OSError:
+                continue
+        dirs[:]=safe_dirs
         for name,kind in [(n,"folder") for n in dirs]+[(n,"file") for n in files if not n.startswith(".")]:
             scanned+=1
             if scanned>scan_limit:
