@@ -55,3 +55,5 @@ Finance UI wired to encrypted ledger. Manual account balances and transaction to
 OSIRIS docs and upstream response shapes verified; implemented hosted/loopback read-only aggregate adapter, stale indicators and historical storage. Fixture tests passed locally. Live endpoint reachability, coverage/licensing and map remain unverified.
 
 OSIRIS dashboard connected to documented aggregate adapters; user explicitly requests collection, rate-limited to one request batch per minute. Full map opens externally; integrated map and live data verification remain outstanding.
+
+Investments backend: manually entered holdings/prices, timestamp-labelled valuations and P&L, separate currency totals, missing-price counts and mathematical projections. Unit tests pass locally. No live securities prices, broker connections, or trading.

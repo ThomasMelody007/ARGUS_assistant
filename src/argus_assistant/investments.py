@@ -1,0 +1,74 @@
+from datetime import datetime, timezone
+from decimal import Decimal, InvalidOperation
+import json
+from .memory import MemoryStore
+from .finance import CURRENCIES
+
+def number(value, decimals=8):
+    try:
+        d = Decimal(str(value))
+        if not d.is_finite() or d < 0 or d > Decimal("100000000000") or d != d.quantize(Decimal(1).scaleb(-decimals)):
+            raise ValueError("Invalid non-negative decimal value")
+        return d
+    except InvalidOperation as e:
+        raise ValueError("Invalid decimal value") from e
+
+class Portfolio:
+    def __init__(self,path,credentials):
+        self.store = MemoryStore(path,credentials,key_name="investments-encryption-key")
+
+    def add(self,symbol,kind,currency,quantity,cost,price=None):
+        if kind not in ("Stock","ETF","Fund","Crypto") or currency not in CURRENCIES:
+            raise ValueError("Unsupported investment type or currency")
+        quantity,cost = number(quantity),number(cost)
+        if quantity <= 0:
+            raise ValueError("Quantity must be positive")
+        data = {"kind":kind,"currency":currency,"quantity":str(quantity),"cost":str(cost),"price":None,
+                "price_at":None,"source":None}
+        if price is not None and str(price).strip():
+            data.update(price=str(number(price)),price_at=datetime.now(timezone.utc).isoformat(),source="Manual entry")
+        return self.store.save(symbol.strip().upper(),json.dumps(data),"holding")
+
+    def holdings(self):
+        result = []
+        for item in self.store.list():
+            if item["category"]!="holding":
+                continue
+            data=json.loads(item["content"])
+            quantity, cost = number(data["quantity"]), number(data["cost"])
+            value = None if data["price"] is None else quantity*number(data["price"])
+            result.append({"id":item["id"],"symbol":item["title"],**data,
+                           "value":value,"cost_basis":quantity*cost,"pnl":None if value is None else value-quantity*cost})
+        return result
+
+    def update_price(self,ident,price):
+        holding=next((h for h in self.holdings() if h["id"]==ident),None)
+        if holding is None:
+            raise ValueError("Holding does not exist")
+        data={key:holding[key] for key in ("kind","currency","quantity","cost")}
+        data.update(price=str(number(price)),price_at=datetime.now(timezone.utc).isoformat(),source="Manual entry")
+        self.store.save(holding["symbol"],json.dumps(data),"holding",ident)
+
+    def remove(self,ident):
+        return self.store.delete(ident)
+
+    def totals(self):
+        result={}
+        for item in self.holdings():
+            totals=result.setdefault(item["currency"],{"known_value":Decimal(0),"known_pnl":Decimal(0),"unpriced":0})
+            if item["value"] is None:
+                totals["unpriced"]+=1
+            else:
+                totals["known_value"]+=item["value"]
+                totals["known_pnl"]+=item["pnl"]
+        return result
+
+def projection(initial,monthly,annual_rate,years):
+    initial,monthly=number(initial,2),number(monthly,2)
+    rate=Decimal(str(annual_rate))
+    if not rate.is_finite() or not Decimal("-0.99")<=rate<=Decimal("1") or type(years) is not int or not 0<=years<=65:
+        raise ValueError("Invalid scenario assumptions")
+    monthly_rate=(1+rate)**(Decimal(1)/Decimal(12))-1
+    for _ in range(years*12):
+        initial=initial*(1+monthly_rate)+monthly
+    return initial.quantize(Decimal("0.01"))
