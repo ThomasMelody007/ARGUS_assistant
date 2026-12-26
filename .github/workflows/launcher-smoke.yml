@@ -13,6 +13,7 @@ jobs:
   launcher:
     runs-on: windows-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ['3.11', '3.12']
     steps:
@@ -55,7 +56,11 @@ jobs:
           Copy-Item INSTALL.bat,RUN.bat -Destination $root
           Push-Location $root
           $output = cmd /c "INSTALL.bat --no-pause" 2>&1 | Out-String
-          if ($LASTEXITCODE -eq 0 -or $output -notmatch 'source folder is incomplete') { throw "Missing-source diagnostic not found: $output" }
+          if ($LASTEXITCODE -ne 1 -or $output -notmatch 'source folder is incomplete') { throw "Missing-source diagnostic not found: $output" }
+          Write-Host $output
           $output = cmd /c "RUN.bat --no-pause" 2>&1 | Out-String
-          if ($LASTEXITCODE -eq 0 -or $output -notmatch 'Extract the complete repository ZIP') { throw "Missing-source run diagnostic not found: $output" }
+          if ($LASTEXITCODE -ne 1 -or $output -notmatch 'Extract the complete repository ZIP') { throw "Missing-source run diagnostic not found: $output" }
+          Write-Host $output
           Pop-Location
+          # The preceding native commands intentionally returned 1; assertions checked both.
+          exit 0

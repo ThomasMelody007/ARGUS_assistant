@@ -102,3 +102,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Current roadmap checkpoint: 139 checked of 370 checklist items (including verified local preview scope); 231 remain open. Continue with unresolved requirements, and never treat this ratio as a production-readiness measure.
 
 - User reported source INSTALL/RUN would not launch. Existing scripts required the Python 3.11 launcher and silently closed on failures. Added compatible interpreter detection, non-destructive environment repair, automatic installation from Run, persistent local diagnostics and visible failure prompts. Awaiting Windows regression validation; user-specific root cause not yet confirmed.
+
+- Launcher run 52007937705 passed the actual clean-folder automatic repair and second launch on Python 3.11/3.12, but the deliberate missing-source failure left PowerShell LASTEXITCODE=1 after the assertions. Fixed regression harness to check exact nonzero codes/messages then explicitly exit 0; rerun pending. Source update run 52007937656 passed.
