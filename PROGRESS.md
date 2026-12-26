@@ -79,3 +79,5 @@ Agent foundation: four fixed local specialist actions (system, briefing, finance
 - Settings now exposes recent metadata-only application activity; this is a local diagnostics log, not tamper-proof audit evidence. Automation UI regression test added to CI.
 
 - SQLite backup foundation passes local backup-content tests; automatic recovery and vault-key portability not implemented.
+
+- Backup export is now available through Settings with an explicit warning and confirmation; Windows smoke verification pending.

@@ -21,6 +21,7 @@ from .integration_ui import IntegrationsPage
 from .agents_ui import AgentsPage
 from .automation_ui import AutomationPage, SkillPage
 from .audit import recent_activity
+from .backup_ui import BackupPage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -202,6 +203,7 @@ class MainWindow(QMainWindow):
                 refresh_audit.clicked.connect(load_audit)
                 body.addWidget(refresh_audit)
                 body.addWidget(audit)
+                body.addWidget(BackupPage(runtime))
             else:
                 body.addWidget(panel("Availability", "Planned", "This feature is not implemented in this build."))
             body.addStretch(1)
