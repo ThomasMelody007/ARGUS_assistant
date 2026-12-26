@@ -23,3 +23,5 @@ Local AI transport implemented: Ollama loopback model discovery, cloud tag filte
 Local AI chat UI now connects to installed Ollama models, streams responses, maintains session-only context and supports cancellation. Requires explicit confirmation cloud features were disabled; real Ollama inference and GUI test pending. Persistent conversation storage deferred until encrypted storage is ready.
 
 Verified: Windows CI 51972723147 and 51972793060 passed, including native vault, migration regression and desktop UI tests. Roadmap checks updated. CI now also runs INSTALL/RUN/BUILD batch scripts and packaged executable smoke test; verification pending.
+
+Memory foundation: encrypted records in a separate SQLite database, with key stored through native credentials, explicit CRUD and keyword search. Local encryption roundtrip and missing-key preservation tests passed using a test credential backend. Semantic retrieval, GUI and live vault-backed memory verification remain outstanding.

@@ -18,3 +18,4 @@
 - Add local-only Ollama model discovery and streaming chat transport with protocol tests and setup documentation.
 - Add local chat interface with model selection, streaming, cancellation, session context and clear unavailable states.
 - Verify Windows batch scripts and packaged executable in CI; mark verified foundation/UI roadmap tasks.
+- Add encrypted user-managed memory storage with native-vault key handling, search, editing, deletion and export.
