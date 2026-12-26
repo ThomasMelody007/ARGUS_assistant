@@ -1,0 +1,126 @@
+from datetime import datetime, timezone
+from PySide6.QtCore import QDateTime, Qt
+from PySide6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QListWidget, QListWidgetItem,
+    QLineEdit, QPlainTextEdit, QDateTimeEdit, QCheckBox, QMessageBox, QComboBox,
+)
+from .planner import Planner
+from .security import Credentials
+
+class PlannerPage(QWidget):
+    def __init__(self, runtime, kind, planner=None):
+        super().__init__()
+        self.runtime = runtime
+        self.kind = kind
+        self.planner = planner
+        self.records = {}
+        layout = QVBoxLayout(self)
+        self.status = QLabel("Load your encrypted local planner.")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        refresh = QPushButton("Load / refresh")
+        refresh.clicked.connect(self.refresh)
+        layout.addWidget(refresh)
+        self.items = QListWidget()
+        self.items.setAccessibleName("Planner entries")
+        self.items.currentItemChanged.connect(self.select)
+        layout.addWidget(self.items, 1)
+        self.description = QLabel("")
+        self.description.setWordWrap(True)
+        layout.addWidget(self.description)
+        self.title = QLineEdit()
+        self.title.setPlaceholderText("New entry title")
+        layout.addWidget(self.title)
+        self.notes = QPlainTextEdit()
+        self.notes.setPlaceholderText("Notes")
+        self.notes.setMaximumHeight(100)
+        layout.addWidget(self.notes)
+        self.has_date = QCheckBox("Set deadline")
+        self.when = QDateTimeEdit(QDateTime.currentDateTime())
+        self.when.setCalendarPopup(True)
+        self.when.setDisplayFormat("ddd d MMM yyyy HH:mm")
+        if kind == "event":
+            self.has_date.setChecked(True)
+            self.has_date.setVisible(False)
+        else:
+            self.has_date.toggled.connect(self.when.setEnabled)
+            self.when.setEnabled(False)
+        if kind == "note":
+            self.when.setVisible(False)
+            self.has_date.setVisible(False)
+        else:
+            layout.addWidget(self.has_date)
+            layout.addWidget(self.when)
+        buttons = QHBoxLayout()
+        add = QPushButton("Add")
+        add.clicked.connect(self.add)
+        buttons.addWidget(add)
+        if kind == "task":
+            done = QPushButton("Toggle complete")
+            done.clicked.connect(self.toggle)
+            buttons.addWidget(done)
+        delete = QPushButton("Delete selected")
+        delete.clicked.connect(self.remove)
+        buttons.addWidget(delete)
+        layout.addLayout(buttons)
+
+    def service(self):
+        if self.planner is None:
+            self.planner = Planner(self.runtime.config.root / "planner.db", Credentials())
+        return self.planner
+
+    def refresh(self):
+        try:
+            rows = self.service().list(self.kind)
+        except Exception:
+            self.status.setText("Could not open encrypted planner.")
+            return
+        self.records = {row["id"]:row for row in rows}
+        self.items.clear()
+        for row in rows:
+            when = datetime.fromisoformat(row["when"]).astimezone().strftime("%d %b %Y · %H:%M") if row["when"] else "No deadline"
+            prefix = "Completed · " if row["done"] else ""
+            item = QListWidgetItem(prefix + row["title"] + " · " + when)
+            item.setData(Qt.ItemDataRole.UserRole, row["id"])
+            self.items.addItem(item)
+        self.status.setText(f"{len(rows)} entries")
+        self.description.clear()
+
+    def select(self, current, previous=None):
+        if current:
+            row = self.records.get(current.data(Qt.ItemDataRole.UserRole))
+            self.description.setText(row["notes"] if row else "")
+
+    def selected_id(self):
+        item = self.items.currentItem()
+        return item.data(Qt.ItemDataRole.UserRole) if item is not None else None
+
+    def add(self):
+        try:
+            when = datetime.fromtimestamp(self.when.dateTime().toSecsSinceEpoch(), timezone.utc) if self.has_date.isChecked() else None
+            self.service().add(self.kind, self.title.text(), when, self.notes.toPlainText())
+            self.title.clear()
+            self.notes.clear()
+            self.refresh()
+        except ValueError:
+            self.status.setText("Enter a valid title and date.")
+        except Exception:
+            self.status.setText("Could not save entry securely.")
+
+    def toggle(self):
+        ident = self.selected_id()
+        if ident:
+            try:
+                self.service().set_done(ident, not self.records[ident]["done"])
+                self.refresh()
+            except Exception:
+                self.status.setText("Could not update task.")
+
+    def remove(self):
+        ident = self.selected_id()
+        if ident and QMessageBox.question(self, "Delete entry", "Delete the selected entry?") == QMessageBox.StandardButton.Yes:
+            try:
+                self.service().remove(ident)
+                self.refresh()
+            except Exception:
+                self.status.setText("Could not delete entry.")

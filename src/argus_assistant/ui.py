@@ -10,6 +10,7 @@ from .chat_ui import ChatPage
 from .memory_ui import MemoryPage
 from .system_ui import SystemPage
 from .voice_ui import VoicePage
+from .planner_ui import PlannerPage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -133,6 +134,8 @@ class MainWindow(QMainWindow):
             elif section == "Voice Assistant":
                 self.voice_page = VoicePage(runtime, self.use_voice_text)
                 body.addWidget(self.voice_page, 1)
+            elif section in ("Calendar", "Tasks"):
+                body.addWidget(PlannerPage(runtime, "event" if section == "Calendar" else "task"), 1)
             elif section == "System":
                 body.addWidget(SystemPage(runtime))
             elif section == "Memory":

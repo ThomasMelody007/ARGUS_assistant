@@ -35,3 +35,5 @@ Voice foundation: offline WAV transcription and bounded microphone capture via o
 Voice interface wired; microphone is off by default and recording is bounded. SAPI speech is opt-in. No actual audio or wake word verification yet.
 
 Local productivity foundation: encrypted planner store supports tasks, events and notes, UTC-normalised deadlines, completion status and due-task queries. Tests passed locally; calendar/email integrations and reminders UI not yet implemented.
+
+Tasks and calendar are wired to the encrypted planner; Windows UI verification pending. External calendar, email, repeating reminders and habit tracking are not yet connected.
