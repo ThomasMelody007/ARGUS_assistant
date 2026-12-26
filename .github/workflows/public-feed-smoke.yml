@@ -5,6 +5,7 @@ on:
     paths:
       - 'src/argus_assistant/earthquakes.py'
       - 'src/argus_assistant/cyber_catalog.py'
+      - 'src/argus_assistant/osiris.py'
       - '.github/workflows/public-feed-smoke.yml'
 permissions:
   contents: read
@@ -46,4 +47,33 @@ jobs:
           rows = CyberCatalogClient().fetch(approved=True)
           assert len(rows) == 2 and rows[0].count >= rows[1].count >= 0
           print("CISA live catalog passed schema validation")
+          PY
+
+  osiris:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate hosted aggregate OSIRIS endpoints
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.osiris import Osiris
+          client=Osiris(timeout=15)
+          checked=[]
+          for label,fetch in (("stats",client.stats),("commercial",client.commercial),("maritime",client.maritime)):
+              try:
+                  rows=fetch()
+                  if not rows or not all(type(row.count) is int and row.count>=0 for row in rows):
+                      raise ValueError("No valid aggregate count")
+                  print(f"{label}: returned {len(rows)} valid aggregate metrics")
+                  checked.append(label)
+              except Exception as exc:
+                  print(f"{label}: unavailable ({type(exc).__name__})")
+          if len(checked)!=3:
+              raise SystemExit("One or more hosted OSIRIS endpoints were unavailable.")
           PY
