@@ -111,3 +111,5 @@
 - Added non-destructive backup verification in Settings, with clear separation between archive consistency and credential-key recovery.
 
 - Added conservative recurring-outflow analysis from manual transaction history, with same-account matching, interval and amount checks, and labelled next-date estimates.
+
+- Added Finance recurring-payment analysis view with manual-record evidence, currency and explicitly estimated future date.

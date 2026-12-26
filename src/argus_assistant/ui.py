@@ -24,6 +24,7 @@ from .research_ui import ResearchPage
 from .coding_ui import CodingPage
 from .finance_ui import FinancePage
 from .budget_ui import BudgetPage
+from .recurring_ui import RecurringPage
 from .osiris_ui import IntelligencePage
 from .investments_ui import InvestmentsPage
 from .portfolio_ui import PortfolioTrackingPage
@@ -183,6 +184,7 @@ class MainWindow(QMainWindow):
                 finance_page = FinancePage(runtime)
                 finance_tabs.addTab(finance_page, "Accounts & transactions")
                 finance_tabs.addTab(BudgetPage(finance_page.service), "Budgets & goals")
+                finance_tabs.addTab(RecurringPage(finance_page.service), "Recurring payments")
                 body.addWidget(finance_tabs, 1)
             elif section == "Coding":
                 body.addWidget(CodingPage(runtime, self.use_voice_text), 1)
