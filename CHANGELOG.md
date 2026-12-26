@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicitly approved Windows same-volume file moves and filename changes; reject existing destinations, invalid/reserved names, reparse paths and cross-volume moves. Backend and confirmation regression tests added; Windows CI is the first execution because the local executor disconnected.
+
 - Add explicit opt-in local task-based model routing with coding, concise and general response heuristics, conservative hardware headroom and manual override. No automatic downloads or provider changes.
 
 - Verify actual local Ollama streaming and model switching in a network-isolated CI environment using two preloaded models.

@@ -1,6 +1,6 @@
 from PySide6.QtCore import QTimer,Qt
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QFileDialog,QMessageBox,QInputDialog
-from .file_management import copy_file,create_folder
+from .file_management import copy_file,create_folder,move_file,rename_file
 
 
 class FileManagementPage(QWidget):
@@ -9,7 +9,7 @@ class FileManagementPage(QWidget):
         self.runtime=runtime
         self.future=None
         layout=QVBoxLayout(self)
-        self.status=QLabel('Approved local file actions only. Existing files are never overwritten; source files are not deleted.')
+        self.status=QLabel('Approved local file actions only. Existing files are never overwritten. Move and rename change the original path; no deletion action is offered.')
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
@@ -19,6 +19,12 @@ class FileManagementPage(QWidget):
         self.folder=QPushButton('Create a new folder')
         self.folder.clicked.connect(self.start_folder)
         layout.addWidget(self.folder)
+        self.move=QPushButton('Move a selected file (same volume)')
+        self.move.clicked.connect(self.start_move)
+        layout.addWidget(self.move)
+        self.rename=QPushButton('Rename a selected file')
+        self.rename.clicked.connect(self.start_rename)
+        layout.addWidget(self.rename)
         layout.addStretch(1)
         self.timer=QTimer(self)
         self.timer.setInterval(150)
@@ -41,6 +47,22 @@ class FileManagementPage(QWidget):
         if ok:
             self.confirm_and_start('Create new folder',f'Parent: {parent}\nName: {name}\n\nExisting folders will not be overwritten.',create_folder,parent,name)
 
+    def start_move(self):
+        if self.future is not None: return
+        source,_=QFileDialog.getOpenFileName(self,'Select file to move')
+        if not source: return
+        folder=QFileDialog.getExistingDirectory(self,'Select destination folder')
+        if not folder: return
+        self.confirm_and_start('Move selected file',f'Source: {source}\nDestination folder: {folder}\n\nThe file will no longer be at its original path. Existing files will not be overwritten.',move_file,source,folder)
+
+    def start_rename(self):
+        if self.future is not None: return
+        source,_=QFileDialog.getOpenFileName(self,'Select file to rename')
+        if not source: return
+        name,ok=QInputDialog.getText(self,'Rename selected file','New filename (including extension)')
+        if ok:
+            self.confirm_and_start('Rename selected file',f'Source: {source}\nNew filename: {name}\n\nThe original path will change. Existing files will not be overwritten.',rename_file,source,name)
+
     def confirm_and_start(self,title,description,action,*args):
         box=QMessageBox(self)
         box.setWindowTitle(title)
@@ -51,6 +73,8 @@ class FileManagementPage(QWidget):
         if box.exec()!=QMessageBox.StandardButton.Yes: return
         self.copy.setEnabled(False)
         self.folder.setEnabled(False)
+        self.move.setEnabled(False)
+        self.rename.setEnabled(False)
         self.status.setText('Running approved file action…')
         self.future=self.runtime.tasks.submit(action,*args,approved=True)
         self.timer.start()
@@ -67,3 +91,5 @@ class FileManagementPage(QWidget):
         self.timer.stop()
         self.copy.setEnabled(True)
         self.folder.setEnabled(True)
+        self.move.setEnabled(True)
+        self.rename.setEnabled(True)

@@ -1,4 +1,4 @@
-"""Explicit single-file copy and folder creation; no rename/delete/overwrite."""
+"""Explicit approved local file actions; no deletion or overwrite."""
 from pathlib import Path
 import os
 import stat
@@ -74,3 +74,33 @@ def create_folder(parent,name,approved=False):
     path=parent/name
     path.mkdir(exist_ok=False)
     return path
+
+
+def _move_windows(source,target):
+    """Move on Windows only; os.rename refuses existing destinations on Windows."""
+    if os.name!="nt":
+        raise RuntimeError("Move and rename are supported only on Windows.")
+    if os.path.lexists(target):
+        raise FileExistsError("Destination already exists.")
+    if source.stat().st_dev!=target.parent.stat().st_dev:
+        raise ValueError("Cross-volume moves are not supported; use Copy instead.")
+    os.rename(source,target)
+    return target
+
+
+def move_file(source,destination_folder,approved=False):
+    _approved("Move a selected file without overwrite",approved)
+    source=_regular_path(source)
+    folder=_regular_path(destination_folder,True)
+    return _move_windows(source,folder/source.name)
+
+
+def rename_file(source,new_name,approved=False):
+    _approved("Rename a selected file without overwrite",approved)
+    source=_regular_path(source)
+    if not isinstance(new_name,str) or not new_name.strip() or new_name!=new_name.strip() or new_name in (".","..") or len(new_name)>200 or any(c in new_name for c in '/\\:<>"|?*\x00') or new_name.endswith("."):
+        raise ValueError("Enter a valid single filename.")
+    stem=new_name.split(".")[0].rstrip().upper()
+    if stem in {"CON","PRN","AUX","NUL","CONIN$","CONOUT$",*(f"COM{i}" for i in "123456789¹²³"),*(f"LPT{i}" for i in "123456789¹²³")} or any(ord(c)<32 for c in new_name):
+        raise ValueError("Reserved or invalid filename.")
+    return _move_windows(source,source.parent/new_name)
