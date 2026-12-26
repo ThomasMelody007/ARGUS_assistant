@@ -73,3 +73,5 @@ Agent foundation: four fixed local specialist actions (system, briefing, finance
 - Specialist agent desktop page wired to trusted registry; local backend tests and syntax checks passed, Windows UI integration queued.
 
 - Declarative skill manifest parsing, read-only execution validation and daily scheduling policy implemented with unit tests; catalogue and automation UI next.
+
+- Local skill and automation pages implemented. Only system monitoring may be scheduled; arbitrary executable extensions and community marketplace are not implemented. Windows UI tests pending.

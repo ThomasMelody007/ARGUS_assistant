@@ -19,6 +19,7 @@ from .osiris_ui import IntelligencePage
 from .investments_ui import InvestmentsPage
 from .integration_ui import IntegrationsPage
 from .agents_ui import AgentsPage
+from .automation_ui import AutomationPage, SkillPage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -142,6 +143,11 @@ class MainWindow(QMainWindow):
             elif section == "Voice Assistant":
                 self.voice_page = VoicePage(runtime, self.use_voice_text)
                 body.addWidget(self.voice_page, 1)
+            elif section == "Automations":
+                self.automation_page = AutomationPage(runtime)
+                body.addWidget(self.automation_page, 1)
+            elif section == "Skills Marketplace":
+                body.addWidget(SkillPage(runtime, self.automation_page.refresh), 1)
             elif section == "Agents":
                 self.agents_page = AgentsPage(runtime)
                 body.addWidget(self.agents_page, 1)
@@ -263,6 +269,7 @@ class MainWindow(QMainWindow):
 
     def closeEvent(self, event):
         self.agents_page.cancel.set()
+        self.automation_page.cancel.set()
         if self.voice_page is not None:
             self.voice_page.cancel.set()
             self.voice_page.stop_speech()

@@ -45,3 +45,5 @@
 - Added a specialist-agent desktop interface with per-run approval for personal summaries and result cancellation.
 
 - Added a strictly allowlisted, versioned declarative skill format and schedule evaluation; no downloaded executable code.
+
+- Added local skill installation/removal and an opt-in daily automation desktop page; schedules run only while the app is open.
