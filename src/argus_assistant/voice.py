@@ -1,0 +1,65 @@
+"""Opt-in offline speech recognition using a user-installed Vosk model."""
+import json
+from pathlib import Path
+from threading import Event
+import wave
+
+class VoiceUnavailable(RuntimeError):
+    pass
+
+def validate_wav(path):
+    with wave.open(str(path), "rb") as source:
+        if source.getnchannels() != 1 or source.getsampwidth() != 2 or source.getframerate() != 16000:
+            raise ValueError("Use 16 kHz, mono, 16-bit PCM WAV audio")
+        if source.getnframes() > 16000 * 120:
+            raise ValueError("Audio must not exceed two minutes")
+
+def recognizer(model_dir):
+    if not Path(model_dir).is_dir():
+        raise VoiceUnavailable("Select an installed local Vosk model directory")
+    try:
+        from vosk import Model, KaldiRecognizer
+    except ImportError as exc:
+        raise VoiceUnavailable("Install the optional voice dependencies") from exc
+    return KaldiRecognizer(Model(str(model_dir)), 16000)
+
+def _consume(rec, chunks, cancel):
+    phrases = []
+    for chunk in chunks:
+        if cancel.is_set():
+            break
+        if rec.AcceptWaveform(chunk):
+            text = json.loads(rec.Result()).get("text", "")
+            if text:
+                phrases.append(text)
+    text = json.loads(rec.FinalResult()).get("text", "")
+    if text:
+        phrases.append(text)
+    return " ".join(phrases)
+
+def transcribe_wav(path, model_dir, cancel=None):
+    validate_wav(path)
+    rec = recognizer(model_dir)
+    with wave.open(str(path), "rb") as source:
+        return _consume(rec, iter(lambda: source.readframes(4000), b""), cancel or Event())
+
+def record_and_transcribe(model_dir, cancel, device=None, seconds=15):
+    if not 1 <= seconds <= 30:
+        raise ValueError("Recording length is limited to 30 seconds")
+    try:
+        import sounddevice as sd
+    except ImportError as exc:
+        raise VoiceUnavailable("Install the optional voice dependencies") from exc
+    rec = recognizer(model_dir)
+    if cancel.is_set():
+        return ""
+    with sd.RawInputStream(samplerate=16000, blocksize=4000, device=device, dtype="int16", channels=1) as stream:
+        def chunks():
+            for _ in range(seconds * 4):
+                if cancel.is_set():
+                    return
+                data, overflow = stream.read(4000)
+                if overflow:
+                    raise VoiceUnavailable("Microphone input overflowed")
+                yield bytes(data)
+        return _consume(rec, chunks(), Event())

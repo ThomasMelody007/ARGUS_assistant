@@ -21,3 +21,4 @@
 - Add encrypted user-managed memory storage with native-vault key handling, search, editing, deletion and export.
 - Add encrypted memory manager interface with search, editing, deletion confirmation and explicit plaintext export warning.
 - Add live system monitoring with CPU, memory, storage and network statistics, plus hardware model guidance.
+- Implement optional offline Vosk audio transcription and bounded opt-in microphone capture.

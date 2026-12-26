@@ -29,3 +29,5 @@ Memory foundation: encrypted records in a separate SQLite database, with key sto
 Memory UI wired to encrypted store. Editing, search, export and deletion are explicit user actions; offscreen test pending.
 
 Windows CI runs 51972878418, 51972955685 and 51973035647 passed hardware, local protocol and chat UI tests. System page now displays actual CPU, RAM, storage and network throughput with on-demand hardware detection; tests pending latest CI.
+
+Voice foundation: offline WAV transcription and bounded microphone capture via optional Vosk/sounddevice dependencies. WAV validation and transcript aggregation tested locally using fixtures. No model/microphone available to verify real recognition.

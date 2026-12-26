@@ -26,9 +26,9 @@ class SystemPage(QWidget):
         self.refresh.clicked.connect(self.detect)
         layout.addWidget(self.refresh)
         self.timer = QTimer(self)
-        self.timer.timeout.connect(self.update)
+        self.timer.timeout.connect(self.refresh_sample)
         self.timer.start(1000)
-        self.update()
+        self.refresh_sample()
 
     def detect(self):
         if self.future is not None:
@@ -37,7 +37,7 @@ class SystemPage(QWidget):
         self.hardware.setText("Detecting hardware…")
         self.future = self.runtime.tasks.submit(detect_hardware)
 
-    def update(self):
+    def refresh_sample(self):
         try:
             sample = self.sampler.sample()
             for bar, value in [(self.cpu,sample.cpu_percent),(self.ram,sample.memory_percent),(self.disk,sample.disk_percent)]:
