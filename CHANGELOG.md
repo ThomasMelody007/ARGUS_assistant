@@ -71,3 +71,5 @@
 - Hardened encrypted CSV statement imports: validate the complete batch, deduplicate inside the database write transaction and roll back all rows on error.
 
 - Added bounded read-only process discovery and explicit allowlisted Windows utility launch/HTTPS website validation. No arbitrary shell execution.
+
+- Added a System computer utilities tab with explicit confirmation for known Windows utilities and browser opening, plus read-only process list.

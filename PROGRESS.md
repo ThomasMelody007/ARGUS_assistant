@@ -55,3 +55,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Finance import now commits atomically under one SQLite write transaction, with rollback regression coverage. Windows CI pending.
 
 - System utility and process discovery foundations unit tested. Native OS launch requires desktop confirmation and physical verification; arbitrary command execution remains unavailable.
+
+- Computer utilities UI wired to bounded actions. Actual physical Windows utility launch is not yet verified; no process termination or arbitrary script execution.

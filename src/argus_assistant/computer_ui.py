@@ -1,0 +1,72 @@
+from PySide6.QtCore import QTimer,QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QComboBox,QLineEdit,QPushButton,QPlainTextEdit,QMessageBox
+from .computer import APPS,launch_utility,website_url,processes
+
+class ComputerPage(QWidget):
+    def __init__(self,runtime):
+        super().__init__()
+        self.runtime=runtime
+        self.future=None
+        layout=QVBoxLayout(self)
+        self.status=QLabel("Explicit Windows utilities and read-only process information. No shell commands.")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.apps=QComboBox()
+        self.apps.addItems(list(APPS))
+        layout.addWidget(self.apps)
+        launch=QPushButton("Open selected Windows utility")
+        launch.clicked.connect(self.launch)
+        layout.addWidget(launch)
+        self.url=QLineEdit()
+        self.url.setPlaceholderText("https://example.com")
+        layout.addWidget(self.url)
+        website=QPushButton("Open website in default browser")
+        website.clicked.connect(self.website)
+        layout.addWidget(website)
+        self.refresh=QPushButton("List running processes")
+        self.refresh.clicked.connect(self.start)
+        layout.addWidget(self.refresh)
+        self.output=QPlainTextEdit()
+        self.output.setReadOnly(True)
+        layout.addWidget(self.output,1)
+        self.timer=QTimer(self)
+        self.timer.timeout.connect(self.poll)
+        self.timer.start(250)
+
+    def launch(self):
+        name=self.apps.currentText()
+        if QMessageBox.question(self,"Open application",f"Open the Windows {name} utility?")!=QMessageBox.StandardButton.Yes:
+            return
+        try:
+            launch_utility(name,approved=True)
+            self.status.setText("Launch requested.")
+        except Exception:
+            self.status.setText("Windows utility could not be opened.")
+
+    def website(self):
+        try:
+            value=website_url(self.url.text().strip())
+        except ValueError:
+            self.status.setText("Enter a valid HTTPS website without credentials.")
+            return
+        if QMessageBox.question(self,"Open external website",f"Open {value} in the default browser?")!=QMessageBox.StandardButton.Yes:
+            return
+        self.status.setText("Browser launch requested." if QDesktopServices.openUrl(QUrl(value)) else "Browser launch unavailable.")
+
+    def start(self):
+        if self.future is None:
+            self.refresh.setEnabled(False)
+            self.future=self.runtime.tasks.submit(processes)
+
+    def poll(self):
+        if self.future is None or not self.future.done():
+            return
+        try:
+            rows=self.future.result()
+            self.output.setPlainText("\n".join(f"{r['pid']:>6}  {r['name']}  {r['rss']/1048576:.1f} MiB" if r["rss"] is not None else f"{r['pid']:>6}  {r['name']}  memory unavailable" for r in rows))
+            self.status.setText(f"{len(rows)} process(es) sampled · no command lines or environment data.")
+        except Exception:
+            self.status.setText("Process discovery unavailable.")
+        self.future=None
+        self.refresh.setEnabled(True)

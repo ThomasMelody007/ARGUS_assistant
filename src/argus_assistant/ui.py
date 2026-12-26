@@ -10,6 +10,7 @@ from .chat_ui import ChatPage
 from .cloud_ui import CloudPage
 from .memory_ui import MemoryPage
 from .system_ui import SystemPage
+from .computer_ui import ComputerPage
 from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
 from .reminders_ui import RemindersPage
@@ -190,7 +191,10 @@ class MainWindow(QMainWindow):
                 planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify), "Reminders")
                 body.addWidget(planner_tabs, 1)
             elif section == "System":
-                body.addWidget(SystemPage(runtime))
+                system_tabs = QTabWidget()
+                system_tabs.addTab(SystemPage(runtime), "Monitoring")
+                system_tabs.addTab(ComputerPage(runtime), "Computer utilities")
+                body.addWidget(system_tabs, 1)
             elif section == "Memory":
                 body.addWidget(MemoryPage(runtime), 1)
             elif section == "Settings":
