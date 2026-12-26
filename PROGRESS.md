@@ -66,3 +66,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added encrypted briefing history, requiring explicit approval before storing each generated report. Backend passed; Windows UI consent verification pending.
 
 - Added weekly review with opt-in Sunday scheduling while running, explicit unknown historical completion dates, local habit and manual goal summaries. Backend tests passed; full Windows CI pending.
+
+- Added local email draft editing and encrypted storage with explicit local chat handoff; no recipient field included in AI prompt. Backend passed; Windows UI pending. Actual mailbox access and sending remain unavailable.

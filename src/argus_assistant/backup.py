@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import json,sqlite3,zipfile
 
-DATABASES=("settings.db","memory.db","planner.db","finance.db","investments.db","osiris.db","habits.db","timetable.db","chat.db","goals.db","briefing.db")
+DATABASES=("settings.db","memory.db","planner.db","finance.db","investments.db","osiris.db","habits.db","timetable.db","chat.db","goals.db","briefing.db","email-drafts.db")
 
 def create_backup(root,target):
     root,target=Path(root).resolve(),Path(target).resolve()

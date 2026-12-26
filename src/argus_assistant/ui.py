@@ -17,6 +17,7 @@ from .computer_ui import ComputerPage
 from .file_search_ui import FileSearchPage
 from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
+from .email_drafts_ui import EmailDraftPage
 from .reminders_ui import RemindersPage
 from .habits_ui import HabitsPage
 from .goals_ui import GoalsPage
@@ -55,6 +56,7 @@ SECTIONS = {
     "Research": "Documents and source-grounded research",
     "Coding": "Project and development tools",
     "Calendar": "Events and timetable",
+    "Email drafts": "Local drafting workspace",
     "Tasks": "Reminders and priorities",
     "System": "Hardware and system monitoring",
     "Automations": "Approved workflows",
@@ -273,6 +275,8 @@ class MainWindow(QMainWindow):
                 briefing_tabs.addTab(BriefingHistoryPage(runtime, briefing_page.output.toPlainText), "Local history")
                 briefing_tabs.addTab(WeeklyReviewPage(runtime), "Weekly review")
                 body.addWidget(briefing_tabs, 1)
+            elif section == "Email drafts":
+                body.addWidget(EmailDraftPage(runtime, self.use_voice_text), 1)
             elif section == "Calendar":
                 calendar_tabs = AdaptiveTabs()
                 calendar_tabs.addTab(PlannerPage(runtime, "event"), "Calendar")

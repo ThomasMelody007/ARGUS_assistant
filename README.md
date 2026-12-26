@@ -31,6 +31,7 @@ The build also includes optional user-level PowerShell installation/removal scri
 | AI Chat | Local Ollama discovery/streaming, encrypted local archives, optional single-prompt cloud and explicit local context |
 | Voice | Optional Vosk WAV transcription/recording, Windows SAPI speech and manual handoff |
 | Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA detection where available; approved Windows utilities, process listing and scoped file search |
+| Email drafts | Encrypted local draft editor and optional local AI prompt handoff; no mailbox or sending |
 | Calendar/Tasks | Encrypted events, weekly timetable, tasks, university assignments, personal goals, notes, daily habits and opt-in task reminders |
 | Daily Briefing | Local calendar, timetable, due tasks/assignments and system summary; approved recent weather and manual finance summaries; daily generation while app stays open; explicitly saved encrypted history; local weekly review with opt-in Sunday evening schedule |
 | Memory | Encrypted user-managed records, keyword search, optional local embeddings, edit, export and deletion |
