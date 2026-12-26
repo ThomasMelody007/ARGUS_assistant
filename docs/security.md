@@ -44,3 +44,9 @@ suppressed. This is a known-vulnerability check, not an independent audit of
 custom application code or native components.
 
 Reference: https://github.com/pypa/pip-audit
+
+Workspace privacy PIN: optional, stored as a salted scrypt-derived value in the
+native vault; startup/manual lock hides the workspace and rate-limits failed
+attempts. It is a privacy screen, not cryptographic protection of in-memory
+data, Windows Hello, or protection from a person with control of the same OS
+account. Background work may continue while the screen is locked.

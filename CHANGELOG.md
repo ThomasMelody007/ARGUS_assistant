@@ -131,3 +131,5 @@
 - Responded to first dependency audit findings by upgrading bootstrap pip and setuptools to the reported fixed version floors and moving pytest to the patched 9.x line. Full regression and vulnerability rescan pending.
 
 - Added a salted scrypt-based workspace privacy PIN record in the native credential vault, with authenticated PIN changes and removal. This is a local screen privacy feature, not OS account authentication.
+
+- Added optional startup/manual workspace privacy PIN screen, per-attempt backoff, and authenticated disable/change controls. Explicitly limited to screen privacy.

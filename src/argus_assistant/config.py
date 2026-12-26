@@ -38,3 +38,11 @@ class Config:
         if type(enabled) is not bool:
             raise ValueError("Invalid external connection preference")
         set_setting(self.database,"external_allowed","true" if enabled else "false")
+
+    def privacy_lock_enabled(self):
+        return get_setting(self.database,"privacy_lock_enabled","false")=="true"
+
+    def set_privacy_lock_enabled(self,enabled):
+        if type(enabled) is not bool:
+            raise ValueError("Invalid privacy lock preference")
+        set_setting(self.database,"privacy_lock_enabled","true" if enabled else "false")

@@ -34,6 +34,7 @@ from .agents_ui import AgentsPage
 from .automation_ui import AutomationPage, SkillPage
 from .audit import recent_activity
 from .backup_ui import BackupPage
+from .lock_ui import LockDialog, configure_pin, disable_pin
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -101,6 +102,8 @@ class MainWindow(QMainWindow):
     def __init__(self, runtime):
         super().__init__()
         self.runtime = runtime
+        self._locked = False
+        self._lock_dialog = None
         self.setWindowTitle("ARGUS Assistant")
         self.resize(1180, 760)
         self.setMinimumSize(760, 500)
@@ -250,6 +253,15 @@ class MainWindow(QMainWindow):
                 body.addWidget(refresh_audit)
                 body.addWidget(audit)
                 body.addWidget(BackupPage(runtime))
+                privacy_pin=QPushButton("Set or change workspace privacy PIN")
+                privacy_pin.clicked.connect(lambda:configure_pin(self,runtime.config))
+                body.addWidget(privacy_pin)
+                lock_now=QPushButton("Lock workspace")
+                lock_now.clicked.connect(self.lock_workspace)
+                body.addWidget(lock_now)
+                remove_pin=QPushButton("Disable workspace privacy PIN")
+                remove_pin.clicked.connect(lambda:disable_pin(self,runtime.config))
+                body.addWidget(remove_pin)
             else:
                 body.addWidget(panel("Availability", "Planned", "This feature is not implemented in this build."))
             body.addStretch(1)
@@ -271,6 +283,9 @@ class MainWindow(QMainWindow):
             shortcut.activated.connect(callback)
             self._shortcuts.append(shortcut)
         self.setup_tray()
+        if runtime.config.privacy_lock_enabled():
+            self.centralWidget().hide()
+            QTimer.singleShot(0,self.lock_workspace)
 
     def notify(self, message):
         self.statusBar().showMessage(message, 15000)
@@ -295,12 +310,39 @@ class MainWindow(QMainWindow):
         self._tray.activated.connect(lambda reason: self.restore_window() if reason == QSystemTrayIcon.ActivationReason.DoubleClick else None)
         self._tray.show()
 
+    def lock_workspace(self):
+        if self._locked:
+            if self._lock_dialog:
+                self._lock_dialog.raise_()
+            return
+        if not self.runtime.config.privacy_lock_enabled():
+            self.statusBar().showMessage("Configure a privacy PIN first.",4000)
+            self.centralWidget().show()
+            return
+        self._locked=True
+        if self._quick is not None:
+            self._quick.hide()
+        self.centralWidget().hide()
+        self._lock_dialog=LockDialog(self)
+        self._lock_dialog.accepted.connect(self.unlock_workspace)
+        self._lock_dialog.open()
+
+    def unlock_workspace(self):
+        self._locked=False
+        self.centralWidget().show()
+        self._lock_dialog=None
+
     def restore_window(self):
         self.showNormal()
         self.raise_()
         self.activateWindow()
+        if self._locked and self._lock_dialog:
+            self._lock_dialog.raise_()
 
     def show_quick(self):
+        if self._locked:
+            self.restore_window()
+            return
         if self._quick is None:
             self._quick = QDialog(self, Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
             self._quick.setWindowTitle("ARGUS · Quick access")
@@ -316,6 +358,8 @@ class MainWindow(QMainWindow):
 
     def open_section(self, name):
         self.restore_window()
+        if self._locked:
+            return
         self.nav.setCurrentRow(list(SECTIONS).index(name))
         if self._quick is not None:
             self._quick.hide()
@@ -337,6 +381,8 @@ class MainWindow(QMainWindow):
             self.open_section("AI Chat")
 
     def closeEvent(self, event):
+        if self._lock_dialog is not None:
+            self._lock_dialog.done(QDialog.DialogCode.Rejected)
         self.cloud_page.cancel.set()
         self.agents_page.cancel.set()
         self.automation_page.cancel.set()
