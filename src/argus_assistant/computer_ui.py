@@ -1,6 +1,7 @@
 from PySide6.QtCore import QTimer,QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QLineEdit,QPushButton,QPlainTextEdit,QMessageBox
+from .volume_ui import VolumeDialog
 from .computer import APPS,launch_utility,website_url,processes,SETTINGS_PAGES,open_settings
 
 class ComputerPage(QWidget):
@@ -27,6 +28,9 @@ class ComputerPage(QWidget):
         settings.clicked.connect(self.settings)
         settings_row.addWidget(settings)
         layout.addLayout(settings_row)
+        volume=QPushButton('Control default output volume')
+        volume.clicked.connect(self.volume)
+        layout.addWidget(volume)
         self.url=QLineEdit()
         self.url.setPlaceholderText("https://example.com")
         layout.addWidget(self.url)
@@ -52,6 +56,11 @@ class ComputerPage(QWidget):
             self.status.setText("Launch requested.")
         except Exception:
             self.status.setText("Windows utility could not be opened.")
+
+    def volume(self):
+        dialog=VolumeDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def settings(self):
         name=self.settings_pages.currentText()

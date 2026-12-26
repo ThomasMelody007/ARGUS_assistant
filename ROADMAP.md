@@ -193,7 +193,7 @@ Enable ARGUS to interact with Windows safely.
 - [x] Stage 1 — Application discovery.
 - [ ] Stage 2 — Application launching and closing.
 - [x] Stage 3 — File and folder search.
-- [ ] Stage 4 — Approved file management.
+- [x] Stage 4 — Approved file management.
 - [x] Stage 5 — Website launching.
 - [ ] Stage 6 — System volume controls.
 - [ ] Stage 7 — Supported Windows settings controls.
