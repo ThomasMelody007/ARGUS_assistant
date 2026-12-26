@@ -265,3 +265,4 @@
 - Verify actual public completed hourly price history and add separate live Open-Meteo forecast schema check using non-personal fixed sample coordinates.
 - Add explicitly requested GDACS multi-hazard counts by returned unique event type and orange/red alert category; include official attribution, provider time or unavailable state and bounded feed coverage.
 - Record verified public GDACS and weather access, update provider documentation and development/test conventions, extend desktop consent and retention test to GDACS.
+- Add on-demand microphone enumeration without opening streams, 16 kHz mono capability checks, input-device selection, genuine local recording indication after stream opening and explicit stopping feedback.

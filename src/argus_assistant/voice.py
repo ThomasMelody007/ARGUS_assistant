@@ -43,7 +43,31 @@ def transcribe_wav(path, model_dir, cancel=None):
     with wave.open(str(path), "rb") as source:
         return _consume(rec, iter(lambda: source.readframes(4000), b""), cancel or Event())
 
-def record_and_transcribe(model_dir, cancel, device=None, seconds=15):
+def input_devices():
+    """Enumerate input-capable devices without opening a recording stream."""
+    try:
+        import sounddevice as sd
+    except ImportError as exc:
+        raise VoiceUnavailable("Install the optional voice dependencies") from exc
+    result=[]
+    try:
+        devices=sd.query_devices()
+        default=sd.default.device[0]
+        for index,row in enumerate(devices):
+            if int(row.get("max_input_channels",0))<1:
+                continue
+            try:
+                sd.check_input_settings(device=index,channels=1,dtype="int16",samplerate=16000)
+                supported=True
+            except Exception:
+                supported=False
+            result.append({"index":index,"name":str(row.get("name","Unknown microphone"))[:200],
+                           "default":index==default,"supported":supported})
+    except Exception as exc:
+        raise VoiceUnavailable("Microphone enumeration unavailable") from exc
+    return result
+
+def record_and_transcribe(model_dir, cancel, device=None, seconds=15, notify=None):
     if not 1 <= seconds <= 30:
         raise ValueError("Recording length is limited to 30 seconds")
     try:
@@ -54,6 +78,8 @@ def record_and_transcribe(model_dir, cancel, device=None, seconds=15):
     if cancel.is_set():
         return ""
     with sd.RawInputStream(samplerate=16000, blocksize=4000, device=device, dtype="int16", channels=1) as stream:
+        if notify is not None:
+            notify("Recording microphone locally")
         def chunks():
             for _ in range(seconds * 4):
                 if cancel.is_set():

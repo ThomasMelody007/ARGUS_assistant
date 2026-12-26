@@ -1,11 +1,12 @@
 from threading import Event
+from queue import SimpleQueue,Empty
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
     QFileDialog, QSlider, QComboBox,
 )
 from PySide6.QtCore import Qt
-from .voice import record_and_transcribe, transcribe_wav
+from .voice import record_and_transcribe, transcribe_wav, input_devices
 
 class VoicePage(QWidget):
     def __init__(self, runtime, send_to_chat):
@@ -15,6 +16,9 @@ class VoicePage(QWidget):
         self.speaker = None
         self.model_dir = None
         self.future = None
+        self.discovery = None
+        self.input_rows=[]
+        self.states=SimpleQueue()
         self.cancel = Event()
         layout = QVBoxLayout(self)
         self.status = QLabel("Microphone off. Select a local speech model to enable recognition.")
@@ -26,12 +30,20 @@ class VoicePage(QWidget):
         select = QPushButton("Select local Vosk model")
         select.clicked.connect(self.choose_model)
         layout.addWidget(select)
+        self.detect=QPushButton("Detect microphone devices")
+        self.detect.clicked.connect(self.discover)
+        layout.addWidget(self.detect)
+        self.microphone=QComboBox()
+        self.microphone.setAccessibleName("Input microphone")
+        self.microphone.addItem("System default (not yet checked)")
+        layout.addWidget(self.microphone)
+        self.microphone.currentIndexChanged.connect(lambda *_:self.buttons())
         controls = QHBoxLayout()
         self.record = QPushButton("Record (max 15 seconds)")
         self.record.clicked.connect(self.start_recording)
         controls.addWidget(self.record)
         self.stop = QPushButton("Stop recording")
-        self.stop.clicked.connect(self.cancel.set)
+        self.stop.clicked.connect(self.stop_recording)
         controls.addWidget(self.stop)
         self.file = QPushButton("Transcribe WAV")
         self.file.clicked.connect(self.transcribe_file)
@@ -72,10 +84,14 @@ class VoicePage(QWidget):
         self.buttons()
 
     def buttons(self):
-        ready = self.model_dir is not None and self.future is None
-        self.record.setEnabled(ready)
+        ready = self.model_dir is not None and self.future is None and self.discovery is None
+        index=self.microphone.currentIndex()
+        supported=not self.input_rows or (0<=index<len(self.input_rows) and self.input_rows[index]["supported"])
+        self.record.setEnabled(ready and supported)
         self.file.setEnabled(ready)
         self.stop.setEnabled(self.future is not None)
+        self.detect.setEnabled(self.future is None and self.discovery is None)
+        self.microphone.setEnabled(self.future is None and self.discovery is None)
 
     def choose_model(self):
         directory = QFileDialog.getExistingDirectory(self, "Select extracted Vosk model")
@@ -84,12 +100,26 @@ class VoicePage(QWidget):
             self.model_label.setText(directory)
             self.buttons()
 
+    def discover(self):
+        if self.discovery is not None or self.future is not None:
+            return
+        self.status.setText("Detecting microphones without opening an audio stream…")
+        self.discovery=self.runtime.tasks.submit(input_devices)
+        self.buttons()
+
+    def stop_recording(self):
+        self.cancel.set()
+        if self.future is not None:
+            self.status.setText("Stopping local recognition…")
+
     def start_recording(self):
-        if self.future is not None or self.model_dir is None:
+        if not self.record.isEnabled():
             return
         self.cancel = Event()
         self.status.setText("Microphone requested — recording may begin after model loading. Stop at any time.")
-        self.future = self.runtime.tasks.submit(record_and_transcribe, self.model_dir, self.cancel)
+        index=self.microphone.currentIndex()
+        device=self.input_rows[index]["index"] if self.input_rows and 0<=index<len(self.input_rows) else None
+        self.future = self.runtime.tasks.submit(record_and_transcribe, self.model_dir, self.cancel, device=device, notify=self.states.put)
         self.buttons()
 
     def transcribe_file(self):
@@ -103,6 +133,30 @@ class VoicePage(QWidget):
             self.buttons()
 
     def poll(self):
+        if self.discovery is not None and self.discovery.done():
+            self.microphone.blockSignals(True)
+            self.microphone.clear()
+            try:
+                rows=self.discovery.result()
+                self.input_rows=[{"index":None,"name":"System default","default":True,"supported":any(r["default"] and r["supported"] for r in rows)}]+rows
+                for row in self.input_rows:
+                    self.microphone.addItem(row["name"] + (" · 16 kHz mono unavailable" if not row["supported"] else ""))
+                self.status.setText(f"{len(rows)} input device(s) detected; microphone off.")
+            except Exception:
+                self.input_rows=[]
+                self.microphone.addItem("System default (not checked)")
+                self.status.setText("Microphone detection unavailable. Install optional voice dependencies.")
+            finally:
+                self.microphone.blockSignals(False)
+                self.discovery=None
+                self.buttons()
+        while True:
+            try:
+                state=self.states.get_nowait()
+                if self.future is not None and not self.cancel.is_set():
+                    self.status.setText(state)
+            except Empty:
+                break
         if self.future is not None and self.future.done():
             try:
                 result = self.future.result()
