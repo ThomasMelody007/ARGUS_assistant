@@ -245,3 +245,4 @@
 - Include opt-in last-stored global intelligence counts, collection age and attribution in daily briefings without making automatic network requests.
 - Add opt-in defensive CISA Known Exploited Vulnerabilities catalog aggregate counts and seven-calendar-day additions, with release timestamps and no exploit details or individual network targeting.
 - Cover public intelligence permissions, throttling, stored aggregates and provider failure behavior with a desktop regression test.
+- Expose local intelligence observation history with source-specific filtering, count, collection timestamp and provider quality; separate public feeds and historical research into functional tabs.

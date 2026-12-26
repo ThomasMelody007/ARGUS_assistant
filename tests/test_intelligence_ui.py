@@ -51,3 +51,24 @@ def test_public_intelligence_permissions_history_and_failure(tmp_path,monkeypatc
         page.timer.stop()
         page.close()
         runtime.close()
+
+
+def test_history_view_filters_source(tmp_path):
+    from argus_assistant.intelligence_history_ui import IntelligenceHistoryPage
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    stamp=datetime.now(timezone.utc).isoformat()
+    ObservationStore(tmp_path/"osiris.db").append([Observation("Count",2,stamp,stamp,"A","reported"),
+                                                   Observation("Count",3,stamp,stamp,"B","reported")])
+    page=IntelligenceHistoryPage(runtime)
+    try:
+        page.refresh()
+        assert page.metric.count()==2
+        i=next(i for i in range(page.metric.count()) if page.metric.itemData(i)[1]=="B")
+        assert i>=0
+        page.metric.setCurrentIndex(i)
+        assert page.table.rowCount()==1
+        assert page.table.item(0,1).text()=="3"
+    finally:
+        page.close()
+        runtime.close()

@@ -29,3 +29,14 @@ class OsirisTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 Osiris(bad)
         self.assertEqual(Osiris("http://localhost:3000").origin,"http://127.0.0.1:3000")
+
+    def test_history_keeps_sources_distinct(self):
+        from argus_assistant.osiris import Observation
+        with tempfile.TemporaryDirectory() as tmp:
+            store=ObservationStore(Path(tmp)/"intel.db")
+            store.append([Observation("Count",1,"2026-12-25T00:00:00+00:00",None,"A","reported"),
+                          Observation("Count",2,"2026-12-26T00:00:00+00:00",None,"B","reported"),
+                          Observation("Count",3,"2026-12-26T00:00:00+00:00",None,"A","reported")])
+            self.assertEqual([r.count for r in store.history("Count",source="A")],[3,1])
+            self.assertEqual([r.count for r in store.history("Count",source="B")],[2])
+            self.assertEqual({r.source:r.count for r in store.latest()},{"A":3,"B":2})

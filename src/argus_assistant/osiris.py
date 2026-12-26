@@ -112,12 +112,16 @@ class ObservationStore:
                                 [(o.metric,o.count,o.retrieved_at,o.provider_at,o.source,o.quality) for o in observations])
         finally:
             con.close()
-    def history(self,metric,limit=100):
+    def history(self,metric,limit=100,source=None):
         if not self.path.exists():
             return []
         con = sqlite3.connect(self.path)
         try:
-            rows = con.execute("SELECT metric,count,retrieved_at,provider_at,source,quality FROM observations WHERE metric=? ORDER BY retrieved_at DESC LIMIT ?",(metric,min(max(int(limit),1),10000))).fetchall()
+            limit=min(max(int(limit),1),10000)
+            if source is None:
+                rows=con.execute("SELECT metric,count,retrieved_at,provider_at,source,quality FROM observations WHERE metric=? ORDER BY retrieved_at DESC,rowid DESC LIMIT ?",(metric,limit)).fetchall()
+            else:
+                rows=con.execute("SELECT metric,count,retrieved_at,provider_at,source,quality FROM observations WHERE metric=? AND source=? ORDER BY retrieved_at DESC,rowid DESC LIMIT ?",(metric,source,limit)).fetchall()
             return [Observation(*row) for row in rows]
         finally:
             con.close()
