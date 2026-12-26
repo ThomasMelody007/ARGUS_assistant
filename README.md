@@ -2,4 +2,4 @@
 
 Your personal intelligence system.
 
-Windows desktop AI assistant under development. See [specification](SPECIFICATION.md), [roadmap](ROADMAP.md), and [progress](PROGRESS.md). Not yet ready for installation.
+Early development build. Requires Windows and Python 3.11. Run INSTALL.bat then RUN.bat. BUILD.bat creates a development executable. See SPECIFICATION.md, ROADMAP.md and PROGRESS.md. Advanced features are not implemented yet. Do not store sensitive data in this build.
