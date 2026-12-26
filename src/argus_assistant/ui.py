@@ -16,6 +16,7 @@ from .research_ui import ResearchPage
 from .coding_ui import CodingPage
 from .finance_ui import FinancePage
 from .osiris_ui import IntelligencePage
+from .investments_ui import InvestmentsPage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -141,6 +142,8 @@ class MainWindow(QMainWindow):
                 body.addWidget(self.voice_page, 1)
             elif section == "Global Intelligence":
                 body.addWidget(IntelligencePage(runtime), 1)
+            elif section == "Investments":
+                body.addWidget(InvestmentsPage(runtime), 1)
             elif section == "Finance":
                 body.addWidget(FinancePage(runtime), 1)
             elif section == "Coding":

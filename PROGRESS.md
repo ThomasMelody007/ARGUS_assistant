@@ -57,3 +57,5 @@ OSIRIS docs and upstream response shapes verified; implemented hosted/loopback r
 OSIRIS dashboard connected to documented aggregate adapters; user explicitly requests collection, rate-limited to one request batch per minute. Full map opens externally; integrated map and live data verification remain outstanding.
 
 Investments backend: manually entered holdings/prices, timestamp-labelled valuations and P&L, separate currency totals, missing-price counts and mathematical projections. Unit tests pass locally. No live securities prices, broker connections, or trading.
+
+Portfolio UI supports manual holdings and prices, per-currency totals and mathematical scenarios. No live prices or autonomous trades. Windows build verification pending.

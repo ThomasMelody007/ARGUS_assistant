@@ -35,3 +35,4 @@
 - Add documented OSIRIS aggregate statistics, aviation and maritime adapters and timestamped observation database.
 - Add OSIRIS aggregate intelligence dashboard with explicit collection, freshness indicators and external map link.
 - Add encrypted manual investment holdings, fractional quantities, price provenance, per-currency valuation and adjustable mathematical scenarios.
+- Add manual portfolio dashboard with transparent price source, missing values, P&L and scenario calculator.
