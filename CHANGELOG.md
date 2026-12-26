@@ -53,3 +53,5 @@
 - Added consistent SQLite backup export excluding vault credentials and logs, with documented same-account recovery limitations.
 
 - Added an explicit private database backup action in Settings, running on a background worker.
+
+- Implemented optional fixed-endpoint OpenAI Responses API streaming transport with explicit consent, bounded input/output, no tools and server-side storage disabled in the request.

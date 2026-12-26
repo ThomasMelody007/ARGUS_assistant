@@ -81,3 +81,5 @@ Agent foundation: four fixed local specialist actions (system, briefing, finance
 - SQLite backup foundation passes local backup-content tests; automatic recovery and vault-key portability not implemented.
 
 - Backup export is now available through Settings with an explicit warning and confirmation; Windows smoke verification pending.
+
+- OpenAI cloud transport verified against protocol fixtures only; no live API key or request. Cloud UI and secure key configuration next.
