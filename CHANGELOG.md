@@ -11,3 +11,4 @@
 - Wire runtime services into application startup and cleanup; add desktop smoke test.
 - Document architecture and validate migration preservation and rollback.
 - Add branded desktop navigation, dashboard, persistent theme settings and explicit unavailable states.
+- Restrict default credential storage to Windows Credential Manager; verify roundtrip in Windows CI and add a trusted action registry.

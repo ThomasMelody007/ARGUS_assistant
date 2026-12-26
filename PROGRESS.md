@@ -9,3 +9,5 @@ Architecture reference: docs/architecture.md. Migration compatibility and rollba
 Windows CI run 51972063646 passed for configuration and migrations. Windows batch scripts exist but have not been executed end to end.
 
 Desktop interface milestone started: branded shell, navigation, dashboard and theme selector implemented. Qt UI execution and appearance need Windows CI verification; unsupported sections display Planned.
+
+Credential adapter now explicitly uses Windows Credential Manager (no plaintext fallback). CI exercises a disposable test credential; real vault test pending. Action registry verifies trusted action risk independently of model output; wiring will occur as actions are implemented.
