@@ -10,3 +10,4 @@
 - Add validated configuration, versioned SQLite migrations and rotating application logging.
 - Wire runtime services into application startup and cleanup; add desktop smoke test.
 - Document architecture and validate migration preservation and rollback.
+- Add branded desktop navigation, dashboard, persistent theme settings and explicit unavailable states.

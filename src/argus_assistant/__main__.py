@@ -1,7 +1,8 @@
 import sys
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication, QMainWindow, QLabel, QMessageBox
+from PySide6.QtWidgets import QApplication, QMessageBox
 from .runtime import Runtime
+from .ui import MainWindow
 
 def main():
     smoke = "--smoke-test" in sys.argv
@@ -13,10 +14,7 @@ def main():
             QMessageBox.critical(None, "ARGUS Assistant", "Could not start local storage. Check application.log and available disk space.")
         return 1
     try:
-        window = QMainWindow()
-        window.setWindowTitle("ARGUS Assistant — Development build")
-        window.setCentralWidget(QLabel("ARGUS Assistant\nYour personal intelligence system.\nFoundation build — advanced features not yet available."))
-        window.resize(960, 640)
+        window = MainWindow(runtime)
         window.show()
         if smoke:
             QTimer.singleShot(200, app.quit)

@@ -7,3 +7,5 @@ Windows CI run 51972016347 passed for security/background tasks. Runtime now ope
 Architecture reference: docs/architecture.md. Migration compatibility and rollback checks added and passed locally. Initial CI built the Windows artifact. Foundation stage 7 (live OS vault) and stage 8 (full error paths) remain open; UI work may proceed in parallel with those checks.
 
 Windows CI run 51972063646 passed for configuration and migrations. Windows batch scripts exist but have not been executed end to end.
+
+Desktop interface milestone started: branded shell, navigation, dashboard and theme selector implemented. Qt UI execution and appearance need Windows CI verification; unsupported sections display Planned.
