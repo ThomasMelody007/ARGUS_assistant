@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 from . import __version__
 from .fonts import apply_application_font
+from .notifications import NotificationCenter
 from .chat_ui import ChatPage
 from .archive_ui import ArchivePage
 from .cloud_ui import CloudPage
@@ -163,6 +164,7 @@ class MainWindow(QMainWindow):
         self.runtime = runtime
         self._locked = False
         self._lock_dialog = None
+        self.notifications=NotificationCenter()
         self.setWindowTitle("ARGUS Assistant")
         self.icon=QIcon(str(Path(__file__).parent/"assets"/"argus-icon.png"))
         self.setWindowIcon(self.icon)
@@ -228,6 +230,9 @@ class MainWindow(QMainWindow):
                     button.clicked.connect(lambda checked=False,name=name:self.open_section(name))
                     shortcuts.addWidget(button,i//3,i%3)
                 body.addLayout(shortcuts)
+                notification_button=QPushButton("Session notifications")
+                notification_button.clicked.connect(self.show_notifications)
+                body.addWidget(notification_button)
                 self.dashboard_sampler=Sampler()
             elif section == "AI Chat":
                 self.chat_page = ChatPage(runtime)
@@ -388,9 +393,32 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0,self.lock_workspace)
 
     def notify(self, message):
+        self.notifications.add(message)
+        if self._locked:
+            return
         self.statusBar().showMessage(message, 15000)
         if self._tray is not None and QSystemTrayIcon.supportsMessages():
             self._tray.showMessage("ARGUS Assistant", message)
+
+    def show_notifications(self):
+        if self._locked:
+            return
+        dialog=QDialog(self)
+        dialog.setWindowTitle("ARGUS · Session notifications")
+        dialog.resize(600,350)
+        layout=QVBoxLayout(dialog)
+        layout.addWidget(label("Notifications are retained only until ARGUS closes."))
+        output=QPlainTextEdit()
+        output.setReadOnly(True)
+        def refresh():
+            output.setPlainText("\n\n".join(f"{at} · {message}" for at,message in self.notifications.items()) or "No notifications this session.")
+        refresh()
+        layout.addWidget(output,1)
+        clear=QPushButton("Clear session notifications")
+        clear.clicked.connect(lambda: (self.notifications.clear(),refresh()))
+        layout.addWidget(clear)
+        dialog.exec()
+        dialog.deleteLater()
 
     def setup_tray(self):
         if not QSystemTrayIcon.isSystemTrayAvailable():
@@ -420,6 +448,7 @@ class MainWindow(QMainWindow):
             self.centralWidget().show()
             return
         self._locked=True
+        self.statusBar().clearMessage()
         if self._quick is not None:
             self._quick.hide()
         self.centralWidget().hide()

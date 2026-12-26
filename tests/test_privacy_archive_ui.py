@@ -26,6 +26,10 @@ def test_workspace_lock_hides_and_restores_with_pin(tmp_path):
         runtime.config.set_privacy_lock_enabled(True)
         window.lock_workspace()
         assert window._locked and window.centralWidget().isHidden()
+        window.notify("Private task notification")
+        assert "Private task" not in window.statusBar().currentMessage()
+        assert window.notifications.items()[0][1]=="Private task notification"
+        window.show_notifications()  # cannot open a modal history dialog while locked
         dialog=window._lock_dialog
         dialog.vault_factory=lambda:vault
         dialog.reject()
@@ -38,6 +42,8 @@ def test_workspace_lock_hides_and_restores_with_pin(tmp_path):
         dialog.unlock()
         app.processEvents()
         assert not window._locked and not window.centralWidget().isHidden()
+        window.notify("Unlocked notification")
+        assert "Unlocked notification" in window.statusBar().currentMessage()
     finally:
         window.close()
         runtime.close()
