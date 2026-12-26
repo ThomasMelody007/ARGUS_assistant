@@ -257,3 +257,4 @@
 - Test actual self-hosted loopback HTTP transport with an isolated fixture server, including malformed and unavailable feeds.
 - Add a bounded, session-only notification history, accessible from the dashboard, with clear action and suppression of status/tray notifications while the privacy lock is active.
 - Record successful 160-test Windows packaged release smoke and verified live hosted OSIRIS endpoint results; distinguish completed local calibrations and scenarios from still-open full risk and coverage requirements.
+- Add local timestamp alignment of recorded aggregate intelligence with user-supplied historical price CSVs; bound collection lag, reject future/conflicting observations, retain provenance and export new forecast-ready CSV without overwriting files.

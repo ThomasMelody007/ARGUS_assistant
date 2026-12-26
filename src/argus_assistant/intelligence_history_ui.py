@@ -1,5 +1,6 @@
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QComboBox,QTableWidget,QTableWidgetItem,QAbstractItemView
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QComboBox,QTableWidget,QTableWidgetItem,QAbstractItemView,QSpinBox,QFileDialog
 from .osiris import ObservationStore
+from .research_alignment import load_prices,align_prices,export_aligned
 
 
 class IntelligenceHistoryPage(QWidget):
@@ -22,6 +23,15 @@ class IntelligenceHistoryPage(QWidget):
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(self.table,1)
+        layout.addWidget(QLabel("Create historical research CSV from supplied timestamp/price data; only counts already collected by each price timestamp are matched."))
+        self.lag=QSpinBox()
+        self.lag.setRange(1,1440)
+        self.lag.setValue(60)
+        self.lag.setSuffix(" min maximum collection lag")
+        layout.addWidget(self.lag)
+        export=QPushButton("Align price CSV and export research dataset")
+        export.clicked.connect(self.export)
+        layout.addWidget(export)
 
     def refresh(self):
         self.metric.blockSignals(True)
@@ -54,3 +64,30 @@ class IntelligenceHistoryPage(QWidget):
                     self.table.setItem(i,col,QTableWidgetItem(value))
         except Exception:
             self.status.setText("Stored intelligence history unavailable.")
+
+
+    def export(self):
+        index=self.metric.currentIndex()
+        if not 0<=index<len(self.sources):
+            self.status.setText("Select a recorded metric and source first.")
+            return
+        source_path,_=QFileDialog.getOpenFileName(self,"Select price CSV (timestamp, price)","","CSV (*.csv)")
+        if not source_path:
+            return
+        try:
+            prices=load_prices(source_path)
+            metric,source=self.sources[index]
+            observations=self.store.history(metric,limit=10000,source=source)
+            rows=align_prices(prices,observations,self.lag.value())
+            if not rows:
+                self.status.setText("No matching prior observations within the selected lag. Nothing exported.")
+                return
+            path,_=QFileDialog.getSaveFileName(self,"Save new research CSV (existing files not overwritten)","","CSV (*.csv)")
+            if not path:
+                return
+            export_aligned(path,rows)
+            self.status.setText(f"Exported {len(rows)} of {len(prices)} matching prices. Unmatched rows excluded. Benchmark requires at least 31 aligned rows; location/coverage and price provenance remain unverified.")
+        except FileExistsError:
+            self.status.setText("Output file already exists. Choose a new filename; original preserved.")
+        except Exception:
+            self.status.setText("Dataset alignment failed. Check timestamps, numeric prices and observation availability.")
