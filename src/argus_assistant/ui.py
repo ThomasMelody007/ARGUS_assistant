@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
 )
 from . import __version__
 from .chat_ui import ChatPage
+from .archive_ui import ArchivePage
 from .cloud_ui import CloudPage
 from .memory_ui import MemoryPage
 from .system_ui import SystemPage
@@ -156,6 +157,7 @@ class MainWindow(QMainWindow):
                 ai_tabs = QTabWidget()
                 ai_tabs.addTab(self.chat_page, "Local Ollama")
                 ai_tabs.addTab(self.cloud_page, "Optional cloud")
+                ai_tabs.addTab(ArchivePage(runtime,self.chat_page,lambda:ai_tabs.setCurrentIndex(0)), "Local archives")
                 self.ai_tabs = ai_tabs
                 body.addWidget(ai_tabs, 1)
             elif section == "Voice Assistant":

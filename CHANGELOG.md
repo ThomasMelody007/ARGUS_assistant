@@ -123,3 +123,5 @@
 - Recorded successful 77-test Windows build including user-level installation and removal, and documented the provider privacy control and newer local feature coverage.
 
 - Added an explicitly saved, encrypted local conversation archive with bounded validated message history and deletion; included in backup database list.
+
+- Added local chat archive controls with explicit save, list, restore confirmation and delete. Restoring never triggers inference or cloud requests.

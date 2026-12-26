@@ -101,3 +101,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Dependency scan workflow added; first live vulnerability report pending.
 
 - Chat archive backend passes encryption and roundtrip tests. No automatic memory retrieval/cloud sharing. Archive UI next.
+
+- Local conversation archive UI now available; full Windows CI pending.
