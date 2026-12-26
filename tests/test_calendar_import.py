@@ -1,0 +1,45 @@
+import tempfile,unittest
+from pathlib import Path
+from argus_assistant.planner import Planner
+from argus_assistant.calendar_import import import_ics
+
+class Vault:
+    def __init__(self):self.keys={}
+    def get(self,key):return self.keys.get(key)
+    def store(self,key,value):self.keys[key]=value
+
+FIXTURE="""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ARGUS fixture//EN
+BEGIN:VEVENT
+UID:one@example.com
+DTSTART:20261226T090000Z
+DTEND:20261226T100000Z
+SUMMARY:Timed meeting
+END:VEVENT
+BEGIN:VEVENT
+UID:two@example.com
+DTSTART;VALUE=DATE:20261226
+SUMMARY:All day
+END:VEVENT
+BEGIN:VEVENT
+UID:three@example.com
+DTSTART:20261226T090000Z
+RRULE:FREQ=WEEKLY
+SUMMARY:Recurring
+END:VEVENT
+END:VCALENDAR
+"""
+
+class CalendarImportTests(unittest.TestCase):
+    def test_explicit_timed_events_deduplicate_and_skip_unsupported(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            planner=Planner(root/"planner.db",Vault())
+            path=root/"calendar.ics"
+            path.write_text(FIXTURE,encoding="utf-8")
+            self.assertEqual(import_ics(planner,path),(1,0,2))
+            self.assertEqual(import_ics(planner,path),(0,1,2))
+            rows=planner.list("event")
+            self.assertEqual(rows[0]["title"],"Timed meeting")
+            self.assertEqual(rows[0]["when"],"2026-12-26T09:00:00+00:00")

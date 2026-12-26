@@ -145,3 +145,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Local Git status visible in desktop Coding page. Remote GitHub integration, repository edits, and automated command execution remain open.
 
 - Verified the adaptive-tab local chat screenshot from artifact 17924660377: prompt and send/cancel/new-chat controls are fully visible at 1280×800. Added light and compact screenshot coverage.
+
+- Calendar import uses icalendar parser for timed UTC/timezone-aware events. Recurring, all-day, floating and malformed events are skipped rather than guessed. New dependency and fixture tests require Windows CI; no live calendar sync yet.
