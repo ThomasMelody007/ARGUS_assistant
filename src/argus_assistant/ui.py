@@ -18,6 +18,7 @@ from .finance_ui import FinancePage
 from .osiris_ui import IntelligencePage
 from .investments_ui import InvestmentsPage
 from .integration_ui import IntegrationsPage
+from .agents_ui import AgentsPage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -141,6 +142,9 @@ class MainWindow(QMainWindow):
             elif section == "Voice Assistant":
                 self.voice_page = VoicePage(runtime, self.use_voice_text)
                 body.addWidget(self.voice_page, 1)
+            elif section == "Agents":
+                self.agents_page = AgentsPage(runtime)
+                body.addWidget(self.agents_page, 1)
             elif section == "Integrations":
                 body.addWidget(IntegrationsPage(), 1)
             elif section == "Global Intelligence":
@@ -258,6 +262,7 @@ class MainWindow(QMainWindow):
             self.open_section("AI Chat")
 
     def closeEvent(self, event):
+        self.agents_page.cancel.set()
         if self.voice_page is not None:
             self.voice_page.cancel.set()
             self.voice_page.stop_speech()
