@@ -137,3 +137,5 @@
 - Added Qt regression tests for the workspace privacy screen, wrong-PIN backoff and successful unlock, plus local chat archive restore without inference.
 
 - Added explicit editable local-chat context handoff from a selected memory. Excerpts are bounded and labelled as reference data; nothing is automatically transmitted.
+
+- Added bounded local Ollama embedding transport and cosine-similarity text ranking, with strict numeric vector validation and local-model checks.

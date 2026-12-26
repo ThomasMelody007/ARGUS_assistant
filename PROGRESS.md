@@ -115,3 +115,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Dependency audit remediation verified: run 51977760317 succeeded, reporting no known vulnerabilities in the scanned packages (installed pip 26.3.1, setuptools 84.2.1). Full Windows build with upgraded dependencies pending. Added workspace lock and archive UI fixture regression tests.
 
 - Selected-memory local prompt preparation added. Semantic retrieval and automatic personalised context routing remain unimplemented.
+
+- Semantic ranking backend tested against fixture embeddings. Real local embedding models and performance remain unverified; desktop integration next.
