@@ -1,0 +1,36 @@
+"""Render an empty development workspace for visual regression review."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import os
+os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+from PySide6.QtWidgets import QApplication
+from argus_assistant.config import Config
+from argus_assistant.runtime import Runtime
+from argus_assistant.ui import MainWindow
+
+def main():
+    app=QApplication([])
+    target=Path("ui-preview")
+    target.mkdir(exist_ok=True)
+    with TemporaryDirectory() as temp:
+        runtime=Runtime.start(Config(Path(temp)))
+        window=MainWindow(runtime)
+        try:
+            window.resize(1280,800)
+            window.show()
+            for section,name in [("Dashboard","dashboard"),("AI Chat","ai-chat"),("Finance","finance"),("System","system"),("Settings","settings")]:
+                window.open_section(section)
+                app.processEvents()
+                if not window.grab().save(str(target/(name+".png"))):
+                    raise RuntimeError("Failed to render "+section)
+        finally:
+            window.close()
+            runtime.close()
+            # Release the rotating log handler before removing the temporary Windows workspace.
+            import logging
+            for handler in list(logging.getLogger("argus").handlers):
+                logging.getLogger("argus").removeHandler(handler)
+                handler.close()
+
+if __name__=="__main__":
+    main()

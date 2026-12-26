@@ -123,3 +123,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Local semantic API now tested against an actual loopback HTTP fixture, including cloud tag rejection; real model inference remains unverified.
 
 - Idle worker polling optimisation applied. Scheduled reminders and automation timers still run as required; full Qt regression CI pending.
+
+- Windows UI preview artifact generation added; visual inspection of the rendered dashboard, AI, finance, system and settings screens pending.

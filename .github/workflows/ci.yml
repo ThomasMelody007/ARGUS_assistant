@@ -20,6 +20,14 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         shell: cmd
         run: RUN.bat --smoke-test
+      - name: Render empty desktop UI previews
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: .venv/Scripts/python.exe scripts/capture_ui.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ARGUS-UI-Previews
+          path: ui-preview/
       - name: Build through Windows script
         shell: cmd
         run: BUILD.bat

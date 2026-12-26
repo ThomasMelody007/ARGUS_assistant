@@ -145,3 +145,5 @@
 - Added loopback HTTP integration coverage for the local embedding endpoint and confirmed remote/cloud model tags cannot be used.
 
 - Reduced idle polling: chat streams, research, embeddings, agents, backups, computer process and file-search workers now activate UI polling only when work is in progress.
+
+- Added Windows CI rendering of an empty, isolated desktop workspace and five UI screenshots for visual review, separately from executable artifacts.
