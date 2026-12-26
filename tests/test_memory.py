@@ -34,3 +34,13 @@ class MemoryTests(unittest.TestCase):
             with self.assertRaises(MemoryUnavailable):
                 store.list()
             self.assertFalse(vault.values)
+
+class ContextTests(unittest.TestCase):
+    def test_reviewable_bounded_memory_context(self):
+        from argus_assistant.memory import prepare_context
+        prompt=prepare_context("Preference","a"*7000)
+        self.assertIn("reference only",prompt)
+        self.assertIn("truncated",prompt)
+        self.assertTrue(prompt.endswith("Question: "))
+        self.assertLess(len(prompt),8000)
+        with self.assertRaises(ValueError):prepare_context("","")

@@ -216,7 +216,7 @@ class MainWindow(QMainWindow):
                 system_tabs.addTab(FileSearchPage(runtime), "File search")
                 body.addWidget(system_tabs, 1)
             elif section == "Memory":
-                body.addWidget(MemoryPage(runtime), 1)
+                body.addWidget(MemoryPage(runtime,context_callback=self.use_voice_text), 1)
             elif section == "Settings":
                 body.addWidget(label("Appearance"))
                 self.theme = QComboBox()

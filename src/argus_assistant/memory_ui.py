@@ -3,14 +3,15 @@ from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit,
     QListWidget, QListWidgetItem, QPushButton, QFileDialog, QMessageBox,
 )
-from .memory import MemoryStore
+from .memory import MemoryStore, prepare_context
 from .security import Credentials
 
 class MemoryPage(QWidget):
-    def __init__(self, runtime, store=None):
+    def __init__(self, runtime, store=None, context_callback=None):
         super().__init__()
         self.runtime = runtime
         self.store = store
+        self.context_callback = context_callback
         self.records = {}
         self.current_id = None
         layout = QVBoxLayout(self)
@@ -44,6 +45,10 @@ class MemoryPage(QWidget):
             button.clicked.connect(callback)
             controls.addWidget(button)
         layout.addLayout(controls)
+        if context_callback is not None:
+            context=QPushButton("Prepare selected memory in local chat")
+            context.clicked.connect(self.prepare)
+            layout.addWidget(context)
 
     def get_store(self):
         if self.store is None:
@@ -115,3 +120,15 @@ class MemoryPage(QWidget):
                 self.status.setText("Memory export saved.")
             except Exception:
                 self.status.setText("Export failed. Choose a new filename.")
+
+
+    def prepare(self):
+        if self.context_callback is None:
+            return
+        try:
+            prompt=prepare_context(self.title.text(),self.content.toPlainText())
+        except ValueError:
+            self.status.setText("Choose a memory first.")
+            return
+        if QMessageBox.question(self,"Prepare local AI context","Copy this memory excerpt into the editable local AI prompt? It will not be sent until you choose Send.")==QMessageBox.StandardButton.Yes:
+            self.context_callback(prompt)

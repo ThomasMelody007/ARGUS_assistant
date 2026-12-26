@@ -135,3 +135,5 @@
 - Added optional startup/manual workspace privacy PIN screen, per-attempt backoff, and authenticated disable/change controls. Explicitly limited to screen privacy.
 
 - Added Qt regression tests for the workspace privacy screen, wrong-PIN backoff and successful unlock, plus local chat archive restore without inference.
+
+- Added explicit editable local-chat context handoff from a selected memory. Excerpts are bounded and labelled as reference data; nothing is automatically transmitted.
