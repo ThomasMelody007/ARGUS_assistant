@@ -157,3 +157,5 @@
 - Refined dashboard into a compact two-column status grid with live CPU/RAM and real provider state, plus direct navigation actions. Improved tab, input, table, progress bar and scrollbar styling.
 
 - Added productivity, habits and cached global-intelligence specialists plus explainable intent-based specialist suggestions. Suggestions never execute actions or grant approval.
+
+- Added an original ARGUS application icon for the window, system tray and Windows executable; clarified tab labels.

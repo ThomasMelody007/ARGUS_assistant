@@ -1,5 +1,6 @@
 from PySide6.QtCore import Qt, QDateTime, QTimer
-from PySide6.QtGui import QAction, QKeySequence, QShortcut
+from PySide6.QtGui import QAction, QKeySequence, QShortcut, QIcon
+from pathlib import Path
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QListWidget,
     QStackedWidget, QFrame, QPushButton, QComboBox, QScrollArea, QListWidgetItem, QGridLayout,
@@ -126,6 +127,8 @@ class MainWindow(QMainWindow):
         self._locked = False
         self._lock_dialog = None
         self.setWindowTitle("ARGUS Assistant")
+        self.icon=QIcon(str(Path(__file__).parent/"assets"/"argus-icon.png"))
+        self.setWindowIcon(self.icon)
         self.resize(1180, 760)
         self.setMinimumSize(760, 500)
         root = QWidget()
@@ -216,14 +219,14 @@ class MainWindow(QMainWindow):
             elif section == "Investments":
                 invest_tabs = QTabWidget()
                 invest_page = InvestmentsPage(runtime)
-                invest_tabs.addTab(invest_page, "Portfolio & projections")
-                invest_tabs.addTab(PortfolioTrackingPage(invest_page.service), "Watchlist & history")
+                invest_tabs.addTab(invest_page, "Portfolio and projections")
+                invest_tabs.addTab(PortfolioTrackingPage(invest_page.service), "Watchlist and history")
                 body.addWidget(invest_tabs, 1)
             elif section == "Finance":
                 finance_tabs = QTabWidget()
                 finance_page = FinancePage(runtime)
-                finance_tabs.addTab(finance_page, "Accounts & transactions")
-                finance_tabs.addTab(BudgetPage(finance_page.service), "Budgets & goals")
+                finance_tabs.addTab(finance_page, "Accounts and transactions")
+                finance_tabs.addTab(BudgetPage(finance_page.service), "Budgets and goals")
                 finance_tabs.addTab(RecurringPage(finance_page.service), "Recurring payments")
                 body.addWidget(finance_tabs, 1)
             elif section == "Coding":
@@ -333,7 +336,7 @@ class MainWindow(QMainWindow):
     def setup_tray(self):
         if not QSystemTrayIcon.isSystemTrayAvailable():
             return
-        self._tray = QSystemTrayIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon), self)
+        self._tray = QSystemTrayIcon(self.icon if not self.icon.isNull() else self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon), self)
         self._tray.setToolTip("ARGUS Assistant")
         menu = QMenu(self)
         show = menu.addAction("Open ARGUS")

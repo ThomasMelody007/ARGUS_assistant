@@ -135,3 +135,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Dashboard now shows actual local system and optional provider status rather than static placeholders. Visual re-render pending.
 
 - Expanded trusted local specialists and deterministic routing suggestions; no model-based delegation or autonomous multi-agent execution yet.
+
+- Bundled original icon assets and wired the packaged executable icon. Build and visual verification pending.
