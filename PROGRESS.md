@@ -62,3 +62,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added local university assignment tracking (module, deadline, notes and completion), included in due reminders and briefing. Backend and Windows UI verified in run 51980465214.
 
 - Added separately encrypted personal goals with editable manual progress, notes, target date and status; included in backups. Backend tests passed; Windows UI CI pending.
+
+- Added encrypted briefing history, requiring explicit approval before storing each generated report. Backend passed; Windows UI consent verification pending.

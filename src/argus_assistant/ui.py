@@ -24,6 +24,7 @@ from .timetable_ui import TimetablePage
 from .planner import Planner
 from .security import Credentials
 from .briefing_ui import BriefingPage
+from .briefing_history_ui import BriefingHistoryPage
 from .research_ui import ResearchPage
 from .web_research_ui import WebResearchPage
 from .coding_ui import CodingPage
@@ -265,7 +266,11 @@ class MainWindow(QMainWindow):
                 research_tabs.addTab(WebResearchPage(runtime),"Optional web research")
                 body.addWidget(research_tabs,1)
             elif section == "Daily Briefing":
-                body.addWidget(BriefingPage(runtime, self.open_voice_text), 1)
+                briefing_tabs = AdaptiveTabs()
+                briefing_page = BriefingPage(runtime, self.open_voice_text)
+                briefing_tabs.addTab(briefing_page, "Daily briefing")
+                briefing_tabs.addTab(BriefingHistoryPage(runtime, briefing_page.output.toPlainText), "Local history")
+                body.addWidget(briefing_tabs, 1)
             elif section == "Calendar":
                 calendar_tabs = AdaptiveTabs()
                 calendar_tabs.addTab(PlannerPage(runtime, "event"), "Calendar")

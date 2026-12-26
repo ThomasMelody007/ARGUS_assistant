@@ -189,3 +189,5 @@
 - Added encrypted university assignments with module, required deadline and notes, completion tracking, due reminders and briefing integration.
 
 - Added encrypted personal goals with manual progress, optional target dates, editable notes, completion/overdue status, and backup coverage. Clarified that due reminders include assignments.
+
+- Added explicitly approved encrypted briefing history with timestamped saves, viewing, deletion and backup support. Scheduled generation does not archive reports automatically.
