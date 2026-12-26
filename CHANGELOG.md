@@ -268,3 +268,4 @@
 - Add on-demand microphone enumeration without opening streams, 16 kHz mono capability checks, input-device selection, genuine local recording indication after stream opening and explicit stopping feedback.
 - Show speech engine speaking/idle/paused/error state separately from microphone status; privacy lock cancels local recognition, stops speech and disables audio until explicit post-unlock action.
 - Add local hold-to-talk microphone action: press starts bounded recognition, release cancels, and completion or lock never restarts capture automatically.
+- Add explicit local voice-question submission and latest local answer review for speech, with existing draft protection, Ollama local-consent and selected-model requirements, no cloud or automatic playback.

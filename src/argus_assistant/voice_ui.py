@@ -9,10 +9,12 @@ from PySide6.QtCore import Qt
 from .voice import record_and_transcribe, transcribe_wav, input_devices
 
 class VoicePage(QWidget):
-    def __init__(self, runtime, send_to_chat):
+    def __init__(self, runtime, send_to_chat, ask_local=None, latest_answer=None):
         super().__init__()
         self.runtime = runtime
         self.send_to_chat = send_to_chat
+        self.ask_local=ask_local
+        self.latest_answer=latest_answer
         self.speaker = None
         self.workspace_locked=False
         self.ptt_active=False
@@ -62,6 +64,14 @@ class VoicePage(QWidget):
         send = QPushButton("Use text in AI Chat")
         send.clicked.connect(lambda: self.send_to_chat(self.text.toPlainText()))
         layout.addWidget(send)
+        if ask_local is not None:
+            ask=QPushButton("Ask local AI with this text")
+            ask.clicked.connect(self.ask_current)
+            layout.addWidget(ask)
+        if latest_answer is not None:
+            load=QPushButton("Load latest local AI answer for speech")
+            load.clicked.connect(self.load_answer)
+            layout.addWidget(load)
         enable = QPushButton("Enable Windows speech output")
         enable.clicked.connect(self.enable_speech)
         layout.addWidget(enable)
@@ -190,6 +200,25 @@ class VoicePage(QWidget):
             self.future = None
             self.ptt_active=False
             self.buttons()
+
+    def ask_current(self):
+        if self.workspace_locked or self.ask_local is None:
+            return
+        text=self.text.toPlainText().strip()
+        if not text:
+            self.status.setText("Enter or transcribe a question first.")
+            return
+        self.status.setText(self.ask_local(text))
+
+    def load_answer(self):
+        if self.workspace_locked or self.latest_answer is None:
+            return
+        text=self.latest_answer()
+        if text:
+            self.text.setPlainText(text)
+            self.status.setText("Local AI answer loaded. Review it, then click Speak to hear it.")
+        else:
+            self.status.setText("No completed local AI response available.")
 
     def enable_speech(self):
         if self.workspace_locked or self.speaker is not None:

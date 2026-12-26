@@ -99,3 +99,25 @@ def test_hold_to_talk_releases_and_never_restarts(tmp_path,monkeypatch):
         page.cancel.set()
         page.close()
         runtime.close()
+
+
+def test_voice_local_question_and_answer_handoff_are_explicit(tmp_path):
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    calls=[]
+    page=voice_ui.VoicePage(runtime,lambda _:None,lambda text:(calls.append(text) or "Submitted"),lambda:"Local answer")
+    try:
+        page.text.setPlainText("What is on my schedule?")
+        assert calls==[]
+        page.ask_current()
+        assert calls==["What is on my schedule?"]
+        page.load_answer()
+        assert page.text.toPlainText()=="Local answer"
+        assert page.speaker is None
+        page.set_workspace_locked(True)
+        page.ask_current()
+        assert len(calls)==1
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

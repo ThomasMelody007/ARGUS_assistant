@@ -244,7 +244,7 @@ class MainWindow(QMainWindow):
                 self.ai_tabs = ai_tabs
                 body.addWidget(ai_tabs, 1)
             elif section == "Voice Assistant":
-                self.voice_page = VoicePage(runtime, self.use_voice_text)
+                self.voice_page = VoicePage(runtime, self.use_voice_text, self.ask_local_voice, self.latest_local_answer)
                 body.addWidget(self.voice_page, 1)
             elif section == "Automations":
                 self.automation_page = AutomationPage(runtime)
@@ -506,6 +506,34 @@ class MainWindow(QMainWindow):
         if self.voice_page is not None:
             self.voice_page.text.setPlainText(text)
             self.open_section("Voice Assistant")
+
+    def ask_local_voice(self,text):
+        if self._locked or self.chat_page is None:
+            return "Local AI unavailable while the workspace is locked."
+        chat=self.chat_page
+        if chat.busy:
+            return "Wait for the current local AI response to finish."
+        existing=chat.prompt.toPlainText().strip()
+        if existing and existing!=text:
+            return "An existing local AI draft is retained. Review it in AI Chat first."
+        if len(text)>8000:
+            return "Question exceeds the 8,000 character local chat limit."
+        self.ai_tabs.setCurrentIndex(0)
+        self.open_section("AI Chat")
+        if not chat.consent.isChecked() or not chat.models.currentText():
+            return "Choose a model and confirm Ollama is local in AI Chat before asking."
+        if len(chat.history)>=200:
+            return "Start a new local conversation before asking."
+        chat.prompt.setPlainText(text)
+        chat.submit()
+        return "Question submitted to the selected local AI model."
+
+    def latest_local_answer(self):
+        chat=self.chat_page
+        if self._locked or chat is None or chat.busy or not chat.history:
+            return None
+        latest=chat.history[-1]
+        return latest["content"] if latest["role"]=="assistant" else None
 
     def use_voice_text(self, text):
         if self.chat_page is not None:
