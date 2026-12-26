@@ -34,3 +34,31 @@ class EvidenceReportTests(unittest.TestCase):
         self.assertIn("No matching passage",result)
         self.assertIn("Extractive keyword matches",result)
         with self.assertRaises(ValueError):evidence_report([],"")
+
+
+class PDFResearchTests(unittest.TestCase):
+    def test_real_pdf_text_and_timestamps(self):
+        from pypdf import PdfWriter
+        from pypdf.generic import DictionaryObject, NameObject, DecodedStreamObject
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"source.pdf"
+            writer=PdfWriter()
+            page=writer.add_blank_page(width=612,height=792)
+            font=DictionaryObject({NameObject("/Type"):NameObject("/Font"),NameObject("/Subtype"):NameObject("/Type1"),NameObject("/BaseFont"):NameObject("/Helvetica")})
+            page[NameObject("/Resources")]=DictionaryObject({NameObject("/Font"):DictionaryObject({NameObject("/F1"):font})})
+            stream=DecodedStreamObject()
+            stream.set_data(b"BT /F1 12 Tf 72 700 Td (Original test evidence) Tj ET")
+            page[NameObject("/Contents")]=stream
+            writer.write(path)
+            result=search(extract(path),"evidence")
+            self.assertEqual(result[0].location,"page 1")
+            self.assertIn("Original test evidence",result[0].text)
+            self.assertTrue(result[0].modified_at)
+            self.assertTrue(result[0].extracted_at)
+            from argus_assistant.research import evidence_report
+            report=evidence_report(result,"evidence")
+            self.assertIn("filesystem timestamp, not publication date",report)
+            encrypted=Path(tmp)/"locked.pdf"
+            writer.encrypt("test-password")
+            writer.write(encrypted)
+            with self.assertRaises(ValueError): extract(encrypted)

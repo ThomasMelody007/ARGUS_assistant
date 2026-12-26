@@ -1,5 +1,6 @@
 """Bounded, read-only document extraction for explicitly selected files."""
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
 import zipfile
 
@@ -11,11 +12,15 @@ class Passage:
     source: str
     location: str
     text: str
+    modified_at: str | None = None
+    extracted_at: str | None = None
 
 def extract(path):
     path = Path(path)
     if not path.is_file() or path.stat().st_size > MAX_FILE:
         raise ValueError("Select a regular document smaller than 20 MiB")
+    modified_at = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()
+    extracted_at = datetime.now(timezone.utc).isoformat()
     suffix = path.suffix.casefold()
     if suffix in (".docx", ".xlsx"):
         with zipfile.ZipFile(path) as archive:
@@ -57,7 +62,7 @@ def extract(path):
     for location, text in rows:
         text = text.strip()[:remaining]
         if text:
-            result.append(Passage(path.name, location, text))
+            result.append(Passage(path.name, location, text, modified_at, extracted_at))
             remaining -= len(text)
         if remaining <= 0:
             break
@@ -89,6 +94,10 @@ def evidence_report(passages,query,per_source=3):
     for source,items in sources.items():
         matches=search(items,query,per_source)
         lines.extend([source,f"Extracted passages: {len(items)} · selected matches: {len(matches)}"])
+        if items[0].modified_at:
+            lines.append(f"File modified (UTC): {items[0].modified_at} (filesystem timestamp, not publication date)")
+        if items[0].extracted_at:
+            lines.append(f"Extracted (UTC): {items[0].extracted_at}")
         if not matches:
             lines.append("No matching passage in extracted text.")
         for passage in matches:

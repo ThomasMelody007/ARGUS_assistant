@@ -1,6 +1,7 @@
 from PySide6.QtCore import QTimer
+from dataclasses import replace
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QFileDialog
-from .research import extract, search, evidence_report, Passage
+from .research import extract, search, evidence_report
 from pathlib import Path
 from .semantic_ui import SemanticControl
 
@@ -55,7 +56,7 @@ class ResearchPage(QWidget):
             passages, failed = [], 0
             for index,file in enumerate(files,1):
                 try:
-                    passages.extend(Passage(f"[Document {index}] {p.source}",p.location,p.text) for p in extract(file))
+                    passages.extend(replace(p,source=f"[Document {index}] {p.source}") for p in extract(file))
                 except Exception:
                     failed += 1
             return passages, failed
@@ -76,7 +77,7 @@ class ResearchPage(QWidget):
 
     def search(self):
         results = search(self.passages, self.query.text())
-        self.results.setPlainText("\n\n".join(f"[{p.source} · {p.location}]\n{p.text[:2500]}" for p in results) or "No matches in the selected documents.")
+        self.results.setPlainText("\n\n".join(f"[{p.source} · {p.location}]\nFile modified (UTC): {p.modified_at or 'unknown'} (not publication date)\n{p.text[:2500]}" for p in results) or "No matches in the selected documents.")
 
 
     def report(self):
