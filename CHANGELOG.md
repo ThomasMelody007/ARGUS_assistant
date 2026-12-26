@@ -205,3 +205,5 @@
 - Added bounded source-labelled document summarisation prompt handoff to the local AI editor, requiring explicit confirmation and no automatic submission.
 
 - Added explicitly approved single-file copying and folder creation. Rejects existing destinations, links/reparse paths, invalid folder names and files above 256 MiB; no user-file deletion or rename.
+
+- Verified personal goals, briefing history, weekly review scheduling, email drafts and document discovery in Windows CI (up to 111 tests). Added desktop interaction coverage for file-action confirmation and document discovery.

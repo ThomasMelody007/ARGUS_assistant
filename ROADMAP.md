@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [52005329080](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52005329080) passed 102 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [52005827564](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52005827564) passed 111 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -218,7 +218,7 @@ Develop personal organisation capabilities.
 - [ ] Stage 2 — External calendar integration.
 - [ ] Stage 3 — Email provider integration.
 - [ ] Stage 4 — Email summaries.
-- [ ] Stage 5 — Email drafting.
+- [x] Stage 5 — Email drafting.
 - [x] Stage 6 — Task management.
 - [ ] Stage 7 — Reminders and alarms.
 - [x] Stage 8 — Habit tracking.
@@ -228,7 +228,7 @@ Develop personal organisation capabilities.
 - [x] Stage 12 — Daily and weekly schedules.
 - [x] Stage 13 — Personal notes.
 - [ ] Stage 14 — Recurring routines.
-- [ ] Stage 15 — Automated weekly reviews.
+- [x] Stage 15 — Automated weekly reviews.
 - [ ] Stage 16 — Unified notification management.
 - [ ] Stage 17 — Productivity integration testing.
 
@@ -275,7 +275,7 @@ Develop advanced research capabilities.
 
 - [x] Stage 1 — Internet research provider framework.
 - [x] Stage 2 — Source collection and citation system.
-- [ ] Stage 3 — Local document discovery.
+- [x] Stage 3 — Local document discovery.
 - [ ] Stage 4 — PDF document analysis.
 - [ ] Stage 5 — Word document analysis.
 - [ ] Stage 6 — Excel spreadsheet analysis.

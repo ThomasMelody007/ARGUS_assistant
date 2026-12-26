@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [52005329080](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52005329080), commit `b010c85` — **102 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
+**Last verified Windows run:** [52005827564](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52005827564), commit `04a176a` — **111 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
 **Latest verified dependency scan:** [51979413480](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979413480) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. Calendar dependency scan also passed.
 **Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; run 51980465214 passed and the rendered compact screenshot was visually checked. This is offscreen UI validation, not physical accessibility certification.
 
@@ -15,14 +15,14 @@ Full chronological implementation and verification records: [docs/progress-histo
 | UI | Branded dashboard with live CPU/RAM, themes, tabs, quick navigation, shortcuts, tray, icon, bundled fonts, actual CI screenshots | Full responsive/accessibility review and physical tray/notification behavior |
 | AI | Hardware recommendations, local Ollama streaming, isolated optional OpenAI prompt, encrypted chat archives, explicit local memory context, local embedding ranking | Live model inference and performance, AMD/Intel GPU mapping, automatic model routing, persistent vector storage |
 | Voice | Offline Vosk/WAV and bounded recording, Windows speech UI, manual handoff | Actual microphone and audio output, wake word, latency, continuous hands-free flow |
-| Productivity | Local tasks/events/notes, daily habits, weekly timetable, task reminders; timed ICS import and assignment tracking | Live calendar/email, recurrence expansion, external university integration |
-| Briefing | Date, local tasks/calendar/timetable/system, approved recent weather and manual finance/portfolio summaries | Live data feeds, personal news, travel, fitness and history |
+| Productivity | Local tasks/events/notes, daily habits, weekly timetable, task reminders; timed ICS import, assignments, goals, local email drafting and weekly reviews | Live calendar/email, recurrence expansion, external university/email integration and alarms when app closed |
+| Briefing | Date, local tasks/calendar/timetable/system, approved recent weather and manual finance/portfolio summaries, explicit encrypted history | Live data feeds, personal news, travel, fitness and history |
 | Memory | Encrypted CRUD, keyword search, explicit context handoff, on-demand local embeddings | Actual semantic inference and approved automatic retrieval |
 | Finance | Manual encrypted accounts, atomic statement import, balances, budgets, savings, estimated recurring outflows | Authorised banking, live reconciliation, auto categorisation, reports and cash-flow modelling |
 | Investments | Manual holdings, price history, valuations, P&L, allocations, dividends, watchlist and mathematical projections | Live prices, broker access, authenticated investment data and risk analysis |
-| Research | Bounded local source extraction, evidence reports, local embeddings, optional public web-search tab with validated clickable citations | Real model web research, OCR, robust source quality evaluation and persistent document index |
+| Research | Bounded local document discovery/extraction, explicit evidence history, local embeddings, optional public web-search tab with validated clickable citations | Real model web research, OCR, robust source quality evaluation and persistent document index |
 | Coding | Scoped source inventory/preview and editable local review prompt, read-only Git status | GitHub authentication, approved edits, automated testing and terminal workflows |
-| Computer | System readings and report export, explicit Windows utility launch, process list and scoped name search | Actual utility launches on physical Windows, volume/settings/approved file controls and process management |
+| Computer | System readings and report export, explicit Windows utility launch, process list, scoped name search and approved file copying/folder creation | Actual utility launches on physical Windows, volume/settings, additional file controls and process management |
 | Global intelligence | OSIRIS aggregate adapters, historical observations, external map and cached specialist | Live API verification, embedded map/layers, partner data/licensing, additional feeds |
 | Predictive research | Chronological CSV benchmark, purge boundary, naive baselines, evaluated historical outcome | Data alignment, genuine validated forecast model, calibration, exposure and paper-trading simulation |
 | ARGUS ecosystem | Actual ARGUS System export import, proposed aggregate partner schema | Live authenticated feeds from System/Sentinel/Vision/Performance/Identity and notifications |
@@ -65,16 +65,18 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Added encrypted briefing history, requiring explicit approval before storing each generated report. Backend and Windows UI consent verification passed in run 52005329080.
 
-- Added weekly review with opt-in Sunday scheduling while running, explicit unknown historical completion dates, local habit and manual goal summaries. Backend tests passed; full Windows CI pending.
+- Added weekly review with opt-in Sunday scheduling while running, explicit unknown historical completion dates, local habit and manual goal summaries. Windows scheduling and desktop tests passed in run 52005494954 (105 tests).
 
-- Added local email draft editing and encrypted storage with explicit local chat handoff; no recipient field included in AI prompt. Backend passed; Windows UI pending. Actual mailbox access and sending remain unavailable.
+- Added local email draft editing and encrypted storage with explicit local chat handoff; no recipient field included in AI prompt. Windows UI passed in run 52005622668 (108 tests). Actual mailbox access and sending remain unavailable.
 
-- Added explicitly saved local research evidence history with separate encryption key and backup support; backend passed, desktop build pending. Web research history remains open.
+- Added explicitly saved local research evidence history with separate encryption key and backup support; Windows CI passed in run 52005751940. Web research history remains open.
 
-- Added local document discovery by supported extension and modification time; bounded traversal and no symlink/junction traversal. Backend tested; Windows verification pending.
+- Added local document discovery by supported extension and modification time; bounded traversal and no symlink/junction traversal. Windows CI passed in run 52005827564.
 
 - Local research output now shows file modification/extraction provenance; PDF text extraction and encrypted-PDF rejection tested with a generated document. This is not source reliability or OCR verification.
 
 - Added reviewable local document summary prompts using selected bounded excerpts and source markers, without automatic model submission. Live local inference remains unverified.
 
 - Added approved local file copying (no overwrite, 256 MiB cap) and folder creation; no automatic model actions, deletion or rename. Backend passed; Windows verification pending.
+
+- Available local unittest suite passed 87 tests; 18 modules require absent UI/test/calendar dependencies and are covered by Windows CI. Added explicit desktop consent and discovery tests; queued.
