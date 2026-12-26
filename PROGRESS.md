@@ -74,3 +74,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added local document discovery by supported extension and modification time; bounded traversal and no symlink/junction traversal. Backend tested; Windows verification pending.
 
 - Local research output now shows file modification/extraction provenance; PDF text extraction and encrypted-PDF rejection tested with a generated document. This is not source reliability or OCR verification.
+
+- Added reviewable local document summary prompts using selected bounded excerpts and source markers, without automatic model submission. Live local inference remains unverified.

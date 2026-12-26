@@ -266,7 +266,7 @@ class MainWindow(QMainWindow):
                 body.addWidget(coding_tabs,1)
             elif section == "Research":
                 research_tabs=AdaptiveTabs()
-                local_research = ResearchPage(runtime)
+                local_research = ResearchPage(runtime, self.use_voice_text)
                 research_tabs.addTab(local_research,"Local documents")
                 research_tabs.addTab(DocumentDiscoveryPage(runtime), "Discover documents")
                 research_tabs.addTab(WebResearchPage(runtime),"Optional web research")

@@ -1,14 +1,15 @@
 from PySide6.QtCore import QTimer
 from dataclasses import replace
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QFileDialog
-from .research import extract, search, evidence_report
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QFileDialog, QMessageBox
+from .research import extract, search, evidence_report, summarisation_prompt
 from pathlib import Path
 from .semantic_ui import SemanticControl
 
 class ResearchPage(QWidget):
-    def __init__(self, runtime):
+    def __init__(self, runtime, local_chat=None):
         super().__init__()
         self.runtime = runtime
+        self.local_chat = local_chat
         self.passages = []
         self.future = None
         layout = QVBoxLayout(self)
@@ -30,6 +31,10 @@ class ResearchPage(QWidget):
         report=QPushButton("Compare documents / evidence report")
         report.clicked.connect(self.report)
         layout.addWidget(report)
+        if local_chat:
+            summary=QPushButton("Prepare local AI summary prompt")
+            summary.clicked.connect(self.summarise)
+            layout.addWidget(summary)
         export=QPushButton("Export displayed evidence as text")
         export.clicked.connect(self.export)
         layout.addWidget(export)
@@ -85,6 +90,15 @@ class ResearchPage(QWidget):
             self.results.setPlainText(evidence_report(self.passages,self.query.text()))
         except ValueError:
             self.status.setText("Enter a research query of 1–300 characters.")
+
+    def summarise(self):
+        try:
+            prompt=summarisation_prompt(self.passages,self.query.text())
+        except ValueError as exc:
+            self.status.setText(str(exc))
+            return
+        if QMessageBox.question(self,"Prepare local document summary","Put bounded excerpts and source labels into the local chat editor? Nothing is submitted automatically; review the text first.")==QMessageBox.StandardButton.Yes:
+            self.local_chat(prompt)
 
     def export(self):
         if not self.results.toPlainText():

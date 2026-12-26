@@ -201,3 +201,5 @@
 - Added bounded, selected-folder document discovery with supported extensions, modification times, result caps and symlink/junction exclusion. The discovery step does not read document content.
 
 - Added document modification and extraction timestamps to local search/evidence reports, distinguishing filesystem modification time from publication date. Added a real multi-object PDF text extraction fixture and encrypted-PDF rejection test.
+
+- Added bounded source-labelled document summarisation prompt handoff to the local AI editor, requiring explicit confirmation and no automatic submission.
