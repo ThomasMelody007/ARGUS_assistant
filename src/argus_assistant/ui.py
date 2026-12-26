@@ -12,6 +12,9 @@ from .memory_ui import MemoryPage
 from .system_ui import SystemPage
 from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
+from .reminders_ui import RemindersPage
+from .planner import Planner
+from .security import Credentials
 from .briefing_ui import BriefingPage
 from .research_ui import ResearchPage
 from .coding_ui import CodingPage
@@ -178,8 +181,14 @@ class MainWindow(QMainWindow):
                 body.addWidget(ResearchPage(runtime), 1)
             elif section == "Daily Briefing":
                 body.addWidget(BriefingPage(runtime, self.open_voice_text), 1)
-            elif section in ("Calendar", "Tasks"):
-                body.addWidget(PlannerPage(runtime, "event" if section == "Calendar" else "task"), 1)
+            elif section == "Calendar":
+                body.addWidget(PlannerPage(runtime, "event"), 1)
+            elif section == "Tasks":
+                planner_tabs = QTabWidget()
+                planner_tabs.addTab(PlannerPage(runtime, "task"), "Tasks")
+                planner_tabs.addTab(PlannerPage(runtime, "note"), "Personal notes")
+                planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify), "Reminders")
+                body.addWidget(planner_tabs, 1)
             elif section == "System":
                 body.addWidget(SystemPage(runtime))
             elif section == "Memory":
@@ -236,6 +245,11 @@ class MainWindow(QMainWindow):
             shortcut.activated.connect(callback)
             self._shortcuts.append(shortcut)
         self.setup_tray()
+
+    def notify(self, message):
+        self.statusBar().showMessage(message, 15000)
+        if self._tray is not None and QSystemTrayIcon.supportsMessages():
+            self._tray.showMessage("ARGUS Assistant", message)
 
     def setup_tray(self):
         if not QSystemTrayIcon.isSystemTrayAvailable():

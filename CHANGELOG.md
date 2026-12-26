@@ -63,3 +63,5 @@
 - Added encrypted category budgets and manual savings goals with separate currencies, month-specific expenditure and exact Decimal calculations.
 
 - Added the Finance budgets and goals tab for category limits, month selection, manual savings progress and currency-labelled values.
+
+- Added personal notes and optional local due-task reminders with session deduplication and generic privacy-preserving notifications.

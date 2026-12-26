@@ -78,9 +78,9 @@ class PlannerPage(QWidget):
         self.records = {row["id"]:row for row in rows}
         self.items.clear()
         for row in rows:
-            when = datetime.fromisoformat(row["when"]).astimezone().strftime("%d %b %Y · %H:%M") if row["when"] else "No deadline"
+            when = datetime.fromisoformat(row["when"]).astimezone().strftime("%d %b %Y · %H:%M") if row["when"] else ("" if self.kind == "note" else "No deadline")
             prefix = "Completed · " if row["done"] else ""
-            item = QListWidgetItem(prefix + row["title"] + " · " + when)
+            item = QListWidgetItem(prefix + row["title"] + (" · " + when if when else ""))
             item.setData(Qt.ItemDataRole.UserRole, row["id"])
             self.items.addItem(item)
         self.status.setText(f"{len(rows)} entries")

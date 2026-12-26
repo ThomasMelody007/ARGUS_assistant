@@ -89,3 +89,5 @@ Agent foundation: four fixed local specialist actions (system, briefing, finance
 - Budget and savings-goal backend unit-tested; desktop controls next. Spending is gross recorded outflow, not adjusted for positive refunds.
 
 - Monthly budget and savings goal controls added to Finance. Backend calculations tested locally; Windows UI smoke verification pending.
+
+- Added notes and opt-in task alerts while application runs; reminder tracking unit tests pass, actual Windows tray delivery remains unverified.
