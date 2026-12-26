@@ -3,7 +3,7 @@ from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QListWidget,
     QStackedWidget, QFrame, QPushButton, QComboBox, QScrollArea, QListWidgetItem,
-    QSystemTrayIcon, QMenu, QStyle, QDialog, QCheckBox,
+    QSystemTrayIcon, QMenu, QStyle, QDialog, QCheckBox, QPlainTextEdit,
 )
 from . import __version__
 from .chat_ui import ChatPage
@@ -20,6 +20,7 @@ from .investments_ui import InvestmentsPage
 from .integration_ui import IntegrationsPage
 from .agents_ui import AgentsPage
 from .automation_ui import AutomationPage, SkillPage
+from .audit import recent_activity
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -187,6 +188,20 @@ class MainWindow(QMainWindow):
                     body.addWidget(toggle)
                 body.addWidget(label("Local data directory", "muted"))
                 body.addWidget(label(str(runtime.config.root)))
+                body.addWidget(label("Privacy and local activity"))
+                body.addWidget(label("Microphone recording requires a manual start. No camera is accessed. Local AI requires confirmation that Ollama cloud features are disabled. External OSIRIS requests require a manual start."))
+                audit = QPlainTextEdit()
+                audit.setReadOnly(True)
+                audit.setPlaceholderText("No activity loaded")
+                refresh_audit = QPushButton("Load recent application activity")
+                def load_audit():
+                    try:
+                        audit.setPlainText("\n".join(recent_activity(runtime.config.root)) or "No activity recorded")
+                    except OSError:
+                        audit.setPlainText("Activity unavailable")
+                refresh_audit.clicked.connect(load_audit)
+                body.addWidget(refresh_audit)
+                body.addWidget(audit)
             else:
                 body.addWidget(panel("Availability", "Planned", "This feature is not implemented in this build."))
             body.addStretch(1)
