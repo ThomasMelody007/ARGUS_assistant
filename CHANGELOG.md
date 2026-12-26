@@ -57,3 +57,5 @@
 - Implemented optional fixed-endpoint OpenAI Responses API streaming transport with explicit consent, bounded input/output, no tools and server-side storage disabled in the request.
 
 - Added the optional cloud tab with native vault key management, per-request confirmation, streaming and cancellation; no local chat history is passed to cloud.
+
+- Added Windows regression coverage for cloud request denial, explicit approval and prompt-only transmission.
