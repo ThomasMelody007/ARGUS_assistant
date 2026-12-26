@@ -129,3 +129,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Web research citation parsing and no-request-before-approval tests pass. Actual model web search requires an authorized OpenAI API key and supported model; not live-tested.
 
 - Public research UI added; real web search requires user-owned OpenAI API access and remains unverified. Cited results are escaped and displayed with safe HTTPS links.
+
+- Actual Windows offscreen screenshots revealed missing glyphs; added licensed bundled Open Sans fonts, explicit registration and package-data collection. Re-render and visual validation pending.

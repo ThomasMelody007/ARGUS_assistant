@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QSystemTrayIcon, QMenu, QStyle, QDialog, QCheckBox, QPlainTextEdit, QTabWidget,
 )
 from . import __version__
+from .fonts import apply_application_font
 from .chat_ui import ChatPage
 from .archive_ui import ArchivePage
 from .cloud_ui import CloudPage
@@ -58,14 +59,14 @@ SECTIONS = {
     "Settings": "Application preferences",
 }
 
-def stylesheet(theme):
+def stylesheet(theme, font_family="Open Sans"):
     dark = theme == "dark"
     bg, surface, fg, muted, border = (
         ("#10141c", "#18212c", "#edf4f8", "#9baebd", "#2a3845") if dark
         else ("#f2f5f7", "#ffffff", "#15232d", "#516675", "#cbd7dd")
     )
     return f"""
-    QWidget {{ background: {bg}; color: {fg}; font-family: 'Segoe UI'; font-size: 13px; }}
+    QWidget {{ background: {bg}; color: {fg}; font-family: '{font_family}'; font-size: 13px; }}
     QFrame#panel, QListWidget, QComboBox {{ background: {surface}; border: 1px solid {border}; border-radius: 10px; }}
     QLabel {{ background: transparent; }}
     QLabel#title {{ font-size: 28px; font-weight: 700; }}
@@ -102,6 +103,7 @@ def panel(title, value, detail):
 class MainWindow(QMainWindow):
     def __init__(self, runtime):
         super().__init__()
+        self.font_family = apply_application_font()
         self.runtime = runtime
         self._locked = False
         self._lock_dialog = None
@@ -121,6 +123,8 @@ class MainWindow(QMainWindow):
         nav_layout.addWidget(label("ASSISTANT", "muted"))
         self.nav = QListWidget()
         self.nav.setAccessibleName("Main navigation")
+        self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.nav.setTextElideMode(Qt.TextElideMode.ElideRight)
         for section in SECTIONS:
             self.nav.addItem(QListWidgetItem(section))
         nav_layout.addWidget(self.nav, 1)
@@ -273,7 +277,7 @@ class MainWindow(QMainWindow):
             self.stack.addWidget(scroll)
         self.nav.currentRowChanged.connect(self.stack.setCurrentIndex)
         self.nav.setCurrentRow(0)
-        self.setStyleSheet(stylesheet(runtime.config.theme()))
+        self.setStyleSheet(stylesheet(runtime.config.theme(),self.font_family))
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.update_clock)
         self.timer.start(1000)
@@ -406,5 +410,5 @@ class MainWindow(QMainWindow):
 
     def change_theme(self, theme):
         self.runtime.config.set_theme(theme)
-        self.setStyleSheet(stylesheet(theme))
+        self.setStyleSheet(stylesheet(theme,self.font_family))
         self.statusBar().showMessage("Theme saved", 3000)

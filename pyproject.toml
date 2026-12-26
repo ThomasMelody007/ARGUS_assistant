@@ -11,3 +11,6 @@ voice = ["vosk>=0.3.45,<0.4", "sounddevice>=0.4,<1"]
 dev = ["pytest>=9.0.3,<10", "pyinstaller>=6,<7"]
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+argus_assistant = ["assets/*.ttf", "assets/*.txt"]
