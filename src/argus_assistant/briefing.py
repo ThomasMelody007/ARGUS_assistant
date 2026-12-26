@@ -3,7 +3,7 @@ from .system_monitor import Sampler
 
 EXTERNAL_SECTIONS = ("Weather", "Email", "News", "Travel", "Banking", "Investments", "Fitness", "Global intelligence")
 
-def build_briefing(planner=None, sampler=None, now=None):
+def build_briefing(planner=None, sampler=None, now=None, weather=None):
     now = now or datetime.now().astimezone()
     lines = [f"Daily briefing · {now.strftime('%A, %d %B %Y %H:%M %Z')}"]
     if planner is None:
@@ -25,8 +25,10 @@ def build_briefing(planner=None, sampler=None, now=None):
         lines += ["", f"System: memory {sample.memory_percent:.0f}% used; storage {sample.disk_percent:.0f}% used."]
     except Exception:
         lines += ["", "System: readings unavailable"]
+    if weather is not None:
+        lines += ["", weather.summary()]
     lines += ["", "Not connected or implemented in this build:"]
-    lines += [f"• {section}" for section in EXTERNAL_SECTIONS]
+    lines += [f"• {section}" for section in EXTERNAL_SECTIONS if section != "Weather" or weather is None]
     return "\n".join(lines)
 
 def should_run(now, scheduled_hour, scheduled_minute, last_date):

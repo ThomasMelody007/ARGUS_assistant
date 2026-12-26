@@ -1,10 +1,11 @@
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from PySide6.QtCore import QTimer, QTime
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QPlainTextEdit, QCheckBox, QTimeEdit
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QPlainTextEdit, QCheckBox, QTimeEdit, QLineEdit, QHBoxLayout, QMessageBox
 from .briefing import build_briefing, should_run
 from .planner import Planner
 from .security import Credentials
 from .storage import get_setting, set_setting
+from .weather import WeatherClient, coordinates
 
 class BriefingPage(QWidget):
     def __init__(self, runtime, speak_callback):
@@ -12,12 +13,27 @@ class BriefingPage(QWidget):
         self.runtime = runtime
         self.speak_callback = speak_callback
         self.future = None
+        self.weather_future = None
+        self.weather = None
         self.scheduled = False
         self.path = runtime.config.database
         layout = QVBoxLayout(self)
         self.info = QLabel("Generate a briefing from your local planner and system. External services are not connected yet.")
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
+        weather_controls = QHBoxLayout()
+        self.latitude = QLineEdit()
+        self.latitude.setPlaceholderText("Approx. latitude")
+        self.longitude = QLineEdit()
+        self.longitude.setPlaceholderText("Approx. longitude")
+        self.weather_button = QPushButton("Fetch weather")
+        self.weather_button.clicked.connect(self.fetch_weather)
+        for widget in (self.latitude, self.longitude, self.weather_button):
+            weather_controls.addWidget(widget)
+        layout.addLayout(weather_controls)
+        self.weather_status = QLabel("Optional: manually approve an approximate-location weather lookup. No location is fetched automatically.")
+        self.weather_status.setWordWrap(True)
+        layout.addWidget(self.weather_status)
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output, 1)
@@ -42,6 +58,19 @@ class BriefingPage(QWidget):
         self.timer.timeout.connect(self.poll)
         self.timer.start(1000)
 
+    def fetch_weather(self):
+        if self.weather_future is not None:
+            return
+        try:
+            lat,lon=coordinates(self.latitude.text(),self.longitude.text())
+        except (ValueError,TypeError):
+            self.weather_status.setText("Enter valid approximate coordinates.")
+            return
+        if QMessageBox.question(self,"Approve weather lookup",f"Send approximate coordinates {lat}, {lon} to Open-Meteo?")==QMessageBox.StandardButton.Yes:
+            self.weather_button.setEnabled(False)
+            self.weather_status.setText("Fetching weather…")
+            self.weather_future=self.runtime.tasks.submit(WeatherClient().fetch,lat,lon,True)
+
     def save_preferences(self, *_):
         set_setting(self.path, "briefing_enabled", "true" if self.schedule.isChecked() else "false")
         set_setting(self.path, "briefing_time", self.time.time().toString("HH:mm"))
@@ -52,22 +81,34 @@ class BriefingPage(QWidget):
         self.scheduled = scheduled
         self.generate.setEnabled(False)
         self.info.setText("Collecting local information…")
+        weather=self.weather
+        if weather is not None and datetime.now(timezone.utc)-datetime.fromisoformat(weather.fetched_at)>timedelta(minutes=30):
+            weather=None
         def work():
             try:
                 planner = Planner(self.runtime.config.root / "planner.db", Credentials())
             except Exception:
                 planner = None
-            return build_briefing(planner)
+            return build_briefing(planner,weather=weather)
         self.future = self.runtime.tasks.submit(work)
 
     def poll(self):
+        if self.weather_future is not None and self.weather_future.done():
+            try:
+                self.weather=self.weather_future.result()
+                self.weather_status.setText("Weather retrieved. Generate briefing to include this forecast for up to 30 minutes.")
+            except Exception:
+                self.weather=None
+                self.weather_status.setText("Weather provider unavailable or returned invalid data.")
+            self.weather_future=None
+            self.weather_button.setEnabled(True)
         if self.future is not None and self.future.done():
             try:
                 self.output.setPlainText(self.future.result())
                 self.speak.setEnabled(True)
                 if self.scheduled:
                     set_setting(self.path, "briefing_last_date", datetime.now().date().isoformat())
-                self.info.setText("Briefing ready · local data only")
+                self.info.setText("Briefing ready · local data and any approved recent weather")
             except Exception:
                 self.info.setText("Briefing generation failed.")
                 if self.scheduled:

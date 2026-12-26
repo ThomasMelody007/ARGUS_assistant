@@ -75,3 +75,5 @@
 - Added a System computer utilities tab with explicit confirmation for known Windows utilities and browser opening, plus read-only process list.
 
 - Added consent-gated approximate-location Open-Meteo weather forecast adapter with input bounds and source/retrieval timestamps.
+
+- Added explicit approximate-location weather lookup to the briefing interface; recently fetched forecasts can be included in local briefings, without automatic external requests.

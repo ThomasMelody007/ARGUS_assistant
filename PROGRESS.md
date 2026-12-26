@@ -59,3 +59,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Computer utilities UI wired to bounded actions. Actual physical Windows utility launch is not yet verified; no process termination or arbitrary script execution.
 
 - Weather adapter passes normalisation and no-request-before-consent tests. Live service access and terms remain to be verified; manual briefing UI next.
+
+- Weather UI now allows manual lookup and inclusion in briefings for 30 minutes. Weather protocol fixture tests pass; live source unavailable for verification.
