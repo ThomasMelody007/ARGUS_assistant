@@ -6,6 +6,7 @@ from .osiris import Osiris, ObservationStore
 from .forecast_ui import ForecastPage
 from .earthquakes import EarthquakeClient
 from .cyber_catalog import CyberCatalogClient
+from .disasters import DisasterClient
 
 class IntelligencePage(QWidget):
     def __init__(self,runtime):
@@ -15,6 +16,7 @@ class IntelligencePage(QWidget):
         self.last_request = None
         self.last_usgs = None
         self.last_cyber = None
+        self.last_disaster = None
         layout = QVBoxLayout(self)
         self.status = QLabel("OSIRIS data is not connected. Refresh makes read-only requests to the selected host.")
         self.status.setWordWrap(True)
@@ -31,6 +33,9 @@ class IntelligencePage(QWidget):
         self.cyber = QPushButton("Collect CISA defensive vulnerability counts")
         self.cyber.clicked.connect(self.collect_cyber)
         layout.addWidget(self.cyber)
+        self.disaster=QPushButton("Collect GDACS natural hazard counts")
+        self.disaster.clicked.connect(self.collect_disaster)
+        layout.addWidget(self.disaster)
         self.table = QTableWidget(0,4)
         self.table.setHorizontalHeaderLabels(["Metric","Count","Provider time (UTC)","Coverage / freshness"])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -102,6 +107,9 @@ class IntelligencePage(QWidget):
     def collect_cyber(self):
         self.collect_public(CyberCatalogClient(), "CISA", "last_cyber")
 
+    def collect_disaster(self):
+        self.collect_public(DisasterClient(), "GDACS", "last_disaster")
+
     def collect_public(self, client, label, timestamp):
         if not self.runtime.config.external_allowed():
             self.status.setText("External connections are disabled in Settings.")
@@ -113,6 +121,7 @@ class IntelligencePage(QWidget):
         setattr(self,timestamp,time.monotonic())
         self.usgs.setEnabled(False)
         self.cyber.setEnabled(False)
+        self.disaster.setEnabled(False)
         self.refresh.setEnabled(False)
         self.status.setText(f"Requesting {label} public aggregate data…")
         def work():
@@ -139,3 +148,4 @@ class IntelligencePage(QWidget):
         self.refresh.setEnabled(self.future is None and (self.last_request is None or time.monotonic()-self.last_request>=60))
         self.usgs.setEnabled(self.future is None and (self.last_usgs is None or time.monotonic()-self.last_usgs>=60))
         self.cyber.setEnabled(self.future is None and (self.last_cyber is None or time.monotonic()-self.last_cyber>=60))
+        self.disaster.setEnabled(self.future is None and (self.last_disaster is None or time.monotonic()-self.last_disaster>=60))
