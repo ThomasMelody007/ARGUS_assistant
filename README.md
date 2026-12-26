@@ -28,20 +28,20 @@ The build also includes optional user-level PowerShell installation/removal scri
 
 | Section | What is implemented |
 | --- | --- |
-| AI Chat | Local Ollama model discovery, streaming, session history, cancellation; optional single-prompt cloud tab |
+| AI Chat | Local Ollama discovery/streaming, encrypted local archives, optional single-prompt cloud and explicit local context |
 | Voice | Optional Vosk WAV transcription/recording, Windows SAPI speech and manual handoff |
 | Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA detection where available; approved Windows utilities, process listing and scoped file search |
 | Calendar/Tasks | Encrypted events, weekly timetable, tasks, notes, daily habits and opt-in task reminders |
 | Daily Briefing | Local calendar, timetable, due tasks and system summary; approved recent weather and manual finance summaries; daily generation while app stays open |
-| Memory | Encrypted user-managed records, keyword search, edit, export and deletion |
+| Memory | Encrypted user-managed records, keyword search, optional local embeddings, edit, export and deletion |
 | Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets, saving goals and estimated recurring outflows |
 | Investments | Manual holdings and prices, valuations, P&L, watchlists, dividends, manual price history, allocations and mathematical projections |
-| Research/Coding | Selected-file extraction, cited comparison reports, read-only project inventory and review prompt preparation |
+| Research/Coding | Selected-file extraction, cited evidence reports, local embeddings, optional public web research; read-only source inventory and Git status |
 | Global Intelligence | OSIRIS aggregate API adapter, observation history, external map link and historical CSV forecast benchmark |
 | Integrations | ARGUS System telemetry export import; proposed aggregate schemas for other ARGUS products |
-| Agents/Automations | Fixed local summaries, individual sensitive-action consent, allowlisted daily system summary |
+| Agents/Automations | Fixed local summaries, deterministic specialist suggestions, individual sensitive-action consent, allowlisted daily system summary |
 | Skills Marketplace | Local declarative manifest installation/removal; no downloaded executable extensions |
-| Settings | Theme, card visibility, provider privacy gate, local activity and private backup export/verification |
+| Settings | Theme, card visibility, provider privacy gate, optional screen-privacy PIN, local activity and private backup export/verification |
 
 ## Optional services
 
@@ -84,7 +84,9 @@ BUILD.bat
 - [Integrations](docs/integrations.md)
 - [Skills](docs/skills.md)
 
-The automated Windows workflow installs dependencies, runs regression tests,
+The automated Windows workflow renders empty UI screenshots, installs dependencies, runs regression tests,
 launches the Qt UI offscreen, builds a Windows executable, launches the packaged
 executable and saves the artifact. The latest workflow also checks temporary user-level installation and removal. This is not equivalent to full physical
 hardware, external account or production-security verification.
+
+Latest verified test and dependency-scan results are in [PROGRESS.md](PROGRESS.md).

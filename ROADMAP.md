@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [51977155170](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51977155170) passed 77 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [51979140813](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979140813) passed 91 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -115,7 +115,7 @@ Implement the main artificial intelligence system.
 - [ ] Stage 7 — AI model selection and switching.
 - [x] Stage 8 — AI chat interface.
 - [x] Stage 9 — Streaming AI responses.
-- [ ] Stage 10 — Conversation history.
+- [x] Stage 10 — Conversation history.
 - [x] Stage 11 — Context management.
 - [x] Stage 12 — Response cancellation and error recovery.
 - [ ] Stage 13 — Offline AI mode.
@@ -137,7 +137,7 @@ Implement persistent personal intelligence.
 - [x] Stage 2 — Long-term memory.
 - [ ] Stage 3 — Personal preference storage.
 - [ ] Stage 4 — Semantic knowledge store.
-- [ ] Stage 5 — Relevant memory retrieval.
+- [x] Stage 5 — Relevant memory retrieval.
 - [ ] Stage 6 — Personalised AI responses.
 - [ ] Stage 7 — Important dates and personal goals.
 - [ ] Stage 8 — Project and routine memory.
@@ -199,7 +199,7 @@ Enable ARGUS to interact with Windows safely.
 - [ ] Stage 11 — Temperature monitoring.
 - [x] Stage 12 — Storage and hardware information.
 - [x] Stage 13 — Network activity monitoring.
-- [ ] Stage 14 — System health reports.
+- [x] Stage 14 — System health reports.
 - [ ] Stage 15 — Approved command and script execution.
 - [ ] Stage 16 — Voice-controlled computer commands.
 - [ ] Stage 17 — Permission enforcement and security testing.
@@ -273,7 +273,7 @@ ARGUS can generate scheduled and manually requested briefings using genuine avai
 
 Develop advanced research capabilities.
 
-- [ ] Stage 1 — Internet research provider framework.
+- [x] Stage 1 — Internet research provider framework.
 - [x] Stage 2 — Source collection and citation system.
 - [ ] Stage 3 — Local document discovery.
 - [ ] Stage 4 — PDF document analysis.
@@ -309,7 +309,7 @@ Develop the integrated coding assistant.
 - [ ] Stage 6 — Codebase indexing and analysis.
 - [ ] Stage 7 — Debugging assistance.
 - [ ] Stage 8 — Code review.
-- [ ] Stage 9 — Git integration.
+- [x] Stage 9 — Git integration.
 - [ ] Stage 10 — GitHub authentication and integration.
 - [ ] Stage 11 — Repository management.
 - [ ] Stage 12 — Terminal integration.
@@ -506,7 +506,7 @@ Develop the advanced agent orchestration system.
 - [ ] Stage 9 — Research Agent.
 - [ ] Stage 10 — Coding Agent.
 - [ ] Stage 11 — Cyber Security Agent.
-- [ ] Stage 12 — Productivity Agent.
+- [x] Stage 12 — Productivity Agent.
 - [x] Stage 13 — System Monitoring Agent.
 - [ ] Stage 14 — Fitness Agent.
 - [ ] Stage 15 — News Agent.
@@ -567,19 +567,19 @@ Review and strengthen security across the entire application.
 - [x] Stage 2 — Threat modelling.
 - [ ] Stage 3 — Local data encryption review.
 - [ ] Stage 4 — Credential storage review.
-- [ ] Stage 5 — Application lock.
+- [x] Stage 5 — Application lock.
 - [ ] Stage 6 — Optional Windows Hello authentication.
 - [ ] Stage 7 — Microphone and camera privacy dashboard.
 - [ ] Stage 8 — Agent permission review.
 - [ ] Stage 9 — Cloud processing consent review.
-- [ ] Stage 10 — Offline privacy mode.
+- [x] Stage 10 — Offline privacy mode.
 - [x] Stage 11 — Activity and audit log interface.
 - [ ] Stage 12 — Data export and deletion review.
 - [ ] Stage 13 — Prompt injection protection testing.
 - [ ] Stage 14 — Third-party extension isolation testing.
 - [ ] Stage 15 — Financial data protection review.
 - [ ] Stage 16 — External API security review.
-- [ ] Stage 17 — Dependency vulnerability scanning.
+- [x] Stage 17 — Dependency vulnerability scanning.
 - [x] Stage 18 — Sensitive action confirmation testing.
 - [ ] Stage 19 — Backup and recovery verification.
 - [ ] Stage 20 — Security defect remediation.
@@ -602,7 +602,7 @@ Prepare ARGUS Assistant for stable distribution.
 - [ ] Stage 6 — Database optimisation.
 - [ ] Stage 7 — API caching and rate limit handling.
 - [ ] Stage 8 — Voice latency optimisation.
-- [ ] Stage 9 — Interface polish.
+- [x] Stage 9 — Interface polish.
 - [ ] Stage 10 — Animation and visual consistency review.
 - [ ] Stage 11 — Accessibility review.
 - [ ] Stage 12 — Comprehensive regression testing.

@@ -171,3 +171,5 @@
 - Added bounded manual iCalendar import of explicitly selected timezone-aware, non-recurring timed events, with atomic duplicate detection and unsupported-event counts.
 
 - Added explicit local calendar import controls with background processing and imported/duplicate/unsupported event counts.
+
+- Consolidated the resumable checkpoint after 91-test Windows verification, successful dependency audits and rendered UI inspection; preserved earlier chronology, updated roadmap scope, and documented live verification/release boundaries.
