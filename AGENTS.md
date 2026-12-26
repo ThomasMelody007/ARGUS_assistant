@@ -14,3 +14,18 @@ Read SPECIFICATION.md, ROADMAP.md and PROGRESS.md before changing code. Implemen
 - Never automatically execute model text or imported extension code. Use bounded
   trusted actions and explicit consent. Preserve existing local data and vault
   keys during backup, migration and updates.
+
+## Provider and desktop regression conventions
+
+- Keep external provider requests individually opt-in and bounded. Maintain
+  the public-feed smoke workflow separately from the offline Windows tests;
+  record actual provider verification and terms, do not infer coverage from
+  successful schema checks. Test each failure path without invented values.
+- Preserve UTC retrieval and provider timestamps plus source identity when
+  aligning historical inputs. Do not use future observations or claim
+  predictive reliability for imported or retrospective data.
+- Use the shared Qt test application fixture; release test windows and timers.
+  Prefer lazily opened dialogs for new substantiated workflows when an eager
+  layout regresses Windows startup. Do not suppress a failing native test.
+- User requested functional completion before a fuller original visual
+  redesign; preserve the saved visual direction for that later phase.

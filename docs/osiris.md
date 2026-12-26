@@ -22,6 +22,7 @@ network collection.
   known exploited vulnerability catalog size and entries added in the last
   seven calendar days. These are catalog changes, not measured active attacks.
   Catalog publication time is displayed and marked old after 14 days.
+- Global Disaster Awareness and Coordination System (GDACS): [public multi-hazard feed quick start](https://www.gdacs.org/Documents/2025/GDACS_API_quickstart_v2.pdf). Counts of unique returned cyclone, flood, wildfire, earthquake, volcano and drought events, plus orange/red events. The response is limited to the provider's recent event list (maximum 100), not worldwide totals. Review [GDACS terms](https://www.gdacs.org/documents/2025/GDACS_Terms_of_use_Mar_25.pdf). Actual live schema verification passed in [52012251016](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52012251016).
 - Actual public service smoke run [52010301081](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52010301081)
   passed both endpoint checks on 26 December 2026. This is point-in-time
   verification, not a promise of continuous availability or coverage.

@@ -23,10 +23,16 @@ def test_public_intelligence_permissions_history_and_failure(tmp_path,monkeypatc
         raise RuntimeError("provider unavailable")
     monkeypatch.setattr(osiris_ui.EarthquakeClient,"fetch",quakes)
     monkeypatch.setattr(osiris_ui.CyberCatalogClient,"fetch",unavailable)
+    def disaster(self,*,approved=False):
+        assert approved is True
+        calls.append("GDACS")
+        return [Observation("GDACS reported floods",3,stamp,stamp,"GDACS","reported")]
+    monkeypatch.setattr(osiris_ui.DisasterClient,"fetch",disaster)
     page=osiris_ui.IntelligencePage(runtime)
     try:
         page.collect_usgs()
         page.collect_cyber()
+        page.collect_disaster()
         assert calls==[] and page.future is None
         assert "disabled" in page.status.text()
         runtime.config.set_external_allowed(True)
@@ -47,6 +53,12 @@ def test_public_intelligence_permissions_history_and_failure(tmp_path,monkeypatc
         assert calls==["USGS","CISA"]
         assert page.table.rowCount()==0
         assert "no fabricated counts" in page.status.text()
+        page.collect_disaster()
+        page.future.result(timeout=5)
+        page.poll()
+        assert calls==["USGS","CISA","GDACS"]
+        assert page.table.item(0,0).text()=="GDACS reported floods"
+        assert ObservationStore(tmp_path/"osiris.db").history("GDACS reported floods")[0].count==3
     finally:
         page.timer.stop()
         page.close()

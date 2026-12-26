@@ -264,3 +264,4 @@
 - Document public market-data controls, source terms, actual snapshot verification and recorded timestamp alignment; record verified notification and alignment Windows milestones.
 - Verify actual public completed hourly price history and add separate live Open-Meteo forecast schema check using non-personal fixed sample coordinates.
 - Add explicitly requested GDACS multi-hazard counts by returned unique event type and orange/red alert category; include official attribution, provider time or unavailable state and bounded feed coverage.
+- Record verified public GDACS and weather access, update provider documentation and development/test conventions, extend desktop consent and retention test to GDACS.
