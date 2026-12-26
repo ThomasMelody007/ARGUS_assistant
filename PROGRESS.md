@@ -111,3 +111,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Privacy PIN backend unit-tested. UI lock overlay/rate limiting next; Windows Hello and security-boundary guarantees remain out of scope for this preview.
 
 - Privacy PIN dialog and workspace hiding integrated. Physical startup/shortcut/tray behavior and Windows Hello remain unverified. CI pending.
+
+- Dependency audit remediation verified: run 51977760317 succeeded, reporting no known vulnerabilities in the scanned packages (installed pip 26.3.1, setuptools 84.2.1). Full Windows build with upgraded dependencies pending. Added workspace lock and archive UI fixture regression tests.

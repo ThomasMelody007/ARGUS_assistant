@@ -133,3 +133,5 @@
 - Added a salted scrypt-based workspace privacy PIN record in the native credential vault, with authenticated PIN changes and removal. This is a local screen privacy feature, not OS account authentication.
 
 - Added optional startup/manual workspace privacy PIN screen, per-attempt backoff, and authenticated disable/change controls. Explicitly limited to screen privacy.
+
+- Added Qt regression tests for the workspace privacy screen, wrong-PIN backoff and successful unlock, plus local chat archive restore without inference.
