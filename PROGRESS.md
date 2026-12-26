@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development; preview v0.1.0, not stable v1.0.0.
-**Last confirmed Windows CI:** [51975522461](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51975522461), commit `75752d1`: **57 tests passed**, INSTALL.bat, offscreen RUN.bat, BUILD.bat, packaged executable smoke and artifact upload all succeeded. Later budget and reminder changes are in CI. Historical milestone notes are preserved in [docs/progress-history.md](docs/progress-history.md).
+**Last confirmed Windows CI at checkpoint:** [51976526531](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51976526531), commit `a02891e`: **69 tests passed**, INSTALL.bat, offscreen RUN.bat, BUILD.bat, packaged executable smoke and artifact upload all succeeded. Later timetable, installation and investment UI changes are in CI. Historical milestone notes are preserved in [docs/progress-history.md](docs/progress-history.md).
 
 ## Working preview and verification boundaries
 

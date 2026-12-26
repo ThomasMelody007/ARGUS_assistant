@@ -22,7 +22,7 @@ assistant, built in Python and PySide6 for the ARGUS ecosystem.
 
 Successful [Windows Actions runs](https://github.com/ThomasMelody007/ARGUS_assistant/actions)
 produce an ARGUS-Assistant-Windows artifact containing the development executable.
-No stable installer or signed release has been published.
+The build also includes optional user-level PowerShell installation/removal scripts. They are development tooling, not a signed MSI or stable release. See [installation](docs/install.md).
 
 ## Current preview capabilities
 
@@ -30,13 +30,13 @@ No stable installer or signed release has been published.
 | --- | --- |
 | AI Chat | Local Ollama model discovery, streaming, session history, cancellation; optional single-prompt cloud tab |
 | Voice | Optional Vosk WAV transcription/recording, Windows SAPI speech and manual handoff |
-| Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA detection where available |
-| Calendar/Tasks | Encrypted events, tasks, notes and opt-in task reminders |
-| Daily Briefing | Local calendar, due tasks and health summary; daily generation while app stays open |
+| Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA detection where available; approved Windows utilities and process listing |
+| Calendar/Tasks | Encrypted events, weekly timetable, tasks, notes, daily habits and opt-in task reminders |
+| Daily Briefing | Local calendar, timetable, due tasks and system summary; approved recent weather and manual finance summaries; daily generation while app stays open |
 | Memory | Encrypted user-managed records, keyword search, edit, export and deletion |
 | Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets and saving goals |
-| Investments | Manual holdings and prices, valuations, P&L and mathematical projections |
-| Research/Coding | Selected-file source extraction and search, read-only project inventory and review prompt preparation |
+| Investments | Manual holdings and prices, valuations, P&L, watchlists, dividends, manual price history, allocations and mathematical projections |
+| Research/Coding | Selected-file extraction, cited comparison reports, read-only project inventory and review prompt preparation |
 | Global Intelligence | OSIRIS aggregate API adapter, observation history, external map link and historical CSV forecast benchmark |
 | Integrations | ARGUS System telemetry export import; proposed aggregate schemas for other ARGUS products |
 | Agents/Automations | Fixed local summaries, individual sensitive-action consent, allowlisted daily system summary |
@@ -86,5 +86,5 @@ BUILD.bat
 
 The automated Windows workflow installs dependencies, runs regression tests,
 launches the Qt UI offscreen, builds a Windows executable, launches the packaged
-executable and saves the artifact. This is not equivalent to full physical
+executable and saves the artifact. The latest workflow also checks temporary user-level installation and removal. This is not equivalent to full physical
 hardware, external account or production-security verification.

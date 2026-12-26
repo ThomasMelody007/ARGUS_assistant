@@ -97,3 +97,5 @@
 - Added investment watchlist, dividend-entry and portfolio allocation/history desktop controls, explicitly labelled manual data.
 
 - Added Windows Qt roundtrip regression tests for habit completion, timetable entries, budget/savings goals, and manual investment tracking.
+
+- Refreshed user installation and feature documentation and roadmap evidence after the 69-test Windows checkpoint.

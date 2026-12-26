@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [51975522461](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51975522461) passed 57 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [51976526531](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51976526531) passed 69 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -221,12 +221,12 @@ Develop personal organisation capabilities.
 - [ ] Stage 5 — Email drafting.
 - [x] Stage 6 — Task management.
 - [ ] Stage 7 — Reminders and alarms.
-- [ ] Stage 8 — Habit tracking.
+- [x] Stage 8 — Habit tracking.
 - [ ] Stage 9 — Personal goal tracking.
 - [ ] Stage 10 — University timetable.
 - [ ] Stage 11 — University assignment management.
 - [ ] Stage 12 — Daily and weekly schedules.
-- [ ] Stage 13 — Personal notes.
+- [x] Stage 13 — Personal notes.
 - [ ] Stage 14 — Recurring routines.
 - [ ] Stage 15 — Automated weekly reviews.
 - [ ] Stage 16 — Unified notification management.
@@ -281,11 +281,11 @@ Develop advanced research capabilities.
 - [ ] Stage 6 — Excel spreadsheet analysis.
 - [x] Stage 7 — Text document analysis.
 - [ ] Stage 8 — Document summarisation.
-- [ ] Stage 9 — Multiple-document comparison.
+- [x] Stage 9 — Multiple-document comparison.
 - [ ] Stage 10 — Local semantic document indexing.
 - [ ] Stage 11 — Personal knowledge base search.
 - [ ] Stage 12 — Image analysis.
-- [ ] Stage 13 — Research report generation.
+- [x] Stage 13 — Research report generation.
 - [ ] Stage 14 — Research history.
 - [ ] Stage 15 — Source reliability and freshness assessment.
 - [x] Stage 16 — Malicious document instruction protection.
@@ -340,8 +340,8 @@ Develop the personal finance dashboard.
 - [ ] Stage 9 — Automatic spending categorisation.
 - [x] Stage 10 — Income and expenditure analytics.
 - [x] Stage 11 — Monthly spending reports.
-- [ ] Stage 12 — Budget management.
-- [ ] Stage 13 — Savings goals.
+- [x] Stage 12 — Budget management.
+- [x] Stage 13 — Savings goals.
 - [ ] Stage 14 — Subscription detection.
 - [ ] Stage 15 — Upcoming payments and direct debits.
 - [ ] Stage 16 — Unusual transaction notifications.
@@ -564,7 +564,7 @@ Users can install, configure, update and remove supported skills without grantin
 Review and strengthen security across the entire application.
 
 - [ ] Stage 1 — Comprehensive security architecture review.
-- [ ] Stage 2 — Threat modelling.
+- [x] Stage 2 — Threat modelling.
 - [ ] Stage 3 — Local data encryption review.
 - [ ] Stage 4 — Credential storage review.
 - [ ] Stage 5 — Application lock.
