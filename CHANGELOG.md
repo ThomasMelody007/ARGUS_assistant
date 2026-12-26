@@ -95,3 +95,5 @@
 - Added manual watchlists, dividend records, per-currency known-value allocation percentages and bounded manual price history.
 
 - Added investment watchlist, dividend-entry and portfolio allocation/history desktop controls, explicitly labelled manual data.
+
+- Added Windows Qt roundtrip regression tests for habit completion, timetable entries, budget/savings goals, and manual investment tracking.
