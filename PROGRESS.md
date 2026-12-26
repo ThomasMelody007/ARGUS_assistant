@@ -70,3 +70,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added local email draft editing and encrypted storage with explicit local chat handoff; no recipient field included in AI prompt. Backend passed; Windows UI pending. Actual mailbox access and sending remain unavailable.
 
 - Added explicitly saved local research evidence history with separate encryption key and backup support; backend passed, desktop build pending. Web research history remains open.
+
+- Added local document discovery by supported extension and modification time; bounded traversal and no symlink/junction traversal. Backend tested; Windows verification pending.

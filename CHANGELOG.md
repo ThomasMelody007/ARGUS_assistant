@@ -197,3 +197,5 @@
 - Added encrypted local email drafting workspace, editable draft records, explicit clipboard copying and reviewable local AI prompt handoff omitting the recipient field. No email connection or sending.
 
 - Added separately encrypted local research evidence history by reusing the reviewed report archive. Explicit saves preserve displayed source references; public web research results are not archived automatically.
+
+- Added bounded, selected-folder document discovery with supported extensions, modification times, result caps and symlink/junction exclusion. The discovery step does not read document content.

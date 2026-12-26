@@ -28,6 +28,7 @@ from .briefing_ui import BriefingPage
 from .briefing_history_ui import BriefingHistoryPage
 from .weekly_review_ui import WeeklyReviewPage
 from .research_ui import ResearchPage
+from .document_discovery_ui import DocumentDiscoveryPage
 from .web_research_ui import WebResearchPage
 from .coding_ui import CodingPage
 from .git_status_ui import GitStatusPage
@@ -267,6 +268,7 @@ class MainWindow(QMainWindow):
                 research_tabs=AdaptiveTabs()
                 local_research = ResearchPage(runtime)
                 research_tabs.addTab(local_research,"Local documents")
+                research_tabs.addTab(DocumentDiscoveryPage(runtime), "Discover documents")
                 research_tabs.addTab(WebResearchPage(runtime),"Optional web research")
                 research_tabs.addTab(BriefingHistoryPage(runtime, local_research.results.toPlainText, kind="research"), "Local evidence history")
                 body.addWidget(research_tabs,1)
