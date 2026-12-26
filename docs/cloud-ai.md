@@ -17,3 +17,15 @@ Enable optional external provider requests in Settings first. In AI Chat, select
 enter a model ID, type a prompt, and approve that specific external request.
 The local chat tab retains a separate session. The cloud tab never transfers
 local conversation history, planner, memory, document or finance data by itself.
+
+## Public web research (optional)
+
+The separate Research web-search tool uses OpenAI's public web-search capability
+with only the typed query, requiring external-provider mode and individual
+approval. No chat transcript, local documents or personal records are supplied.
+Search and model calls may incur usage charges. Citation annotations are
+validated and rendered as clickable HTTPS source links, with model output
+escaped rather than interpreted as HTML. No cited sources are fetched
+automatically by the desktop application.
+
+Reference: https://developers.openai.com/api/docs/guides/tools-web-search

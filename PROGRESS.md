@@ -125,3 +125,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Idle worker polling optimisation applied. Scheduled reminders and automation timers still run as required; full Qt regression CI pending.
 
 - Windows UI preview artifact generation added; visual inspection of the rendered dashboard, AI, finance, system and settings screens pending.
+
+- Web research citation parsing and no-request-before-approval tests pass. Actual model web search requires an authorized OpenAI API key and supported model; not live-tested.
