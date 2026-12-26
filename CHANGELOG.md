@@ -113,3 +113,5 @@
 - Added conservative recurring-outflow analysis from manual transaction history, with same-account matching, interval and amount checks, and labelled next-date estimates.
 
 - Added Finance recurring-payment analysis view with manual-record evidence, currency and explicitly estimated future date.
+
+- Added explicit plaintext export of a hardware and system utilisation snapshot; unavailable GPU data stays unavailable rather than simulated.

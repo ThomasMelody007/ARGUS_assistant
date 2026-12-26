@@ -35,3 +35,19 @@ class Sampler:
         self.previous = (now, net) if net is not None else None
         return SystemSample(psutil.cpu_percent(interval=None), memory.percent, memory.used, memory.total,
                             disk.percent, disk.free, sent, received)
+
+def health_report(sample,hardware,now=None):
+    from datetime import datetime,timezone
+    now=now or datetime.now(timezone.utc)
+    gib=1024**3
+    lines=["ARGUS system snapshot",f"Captured: {now.isoformat()}",
+           f"CPU: {hardware.cpu} · {hardware.logical_cores} logical cores · {sample.cpu_percent:.1f}% usage",
+           f"RAM: {sample.memory_used/gib:.2f}/{sample.memory_total/gib:.2f} GiB ({sample.memory_percent:.1f}%)",
+           f"Storage: {sample.disk_free/gib:.2f} GiB free · {sample.disk_percent:.1f}% used",
+           "GPU readings:"]
+    for gpu in hardware.gpus:
+        lines.append(f"{gpu.name} · {gpu.vram_mib} MiB VRAM · utilization {gpu.usage_percent if gpu.usage_percent is not None else 'unavailable'} · temperature {gpu.temperature_c if gpu.temperature_c is not None else 'unavailable'} °C")
+    if not hardware.gpus:
+        lines.append("GPU readings unavailable.")
+    lines.append("This is a point-in-time diagnostic snapshot, not a hardware health guarantee.")
+    return "\n".join(lines)
