@@ -69,3 +69,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Daily habits backend and history tested locally; desktop controls next.
 
 - Habit tracking desktop tab implemented; Windows UI smoke verification queued.
+
+- Weekly timetable backend implemented and unit-tested; UI and briefing integration next.
