@@ -65,3 +65,5 @@ Predictive research foundation: CSV-based single-feature regression with chronol
 Predictive UI exposes manual dated dataset evaluation and every holdout prediction versus actual return. No automated market predictions, no paper or real trades; live OSIRIS-to-market feature alignment remains outstanding.
 
 Ecosystem: reviewed available System/Sentinel/Performance/Identity repositories. System export parser matches actual implementation; other products have a documented proposed aggregate interchange schema, not live integration. Vision schema unverified. Local parser tests passed.
+
+Integrations UI shows only imported aggregate snapshots and source time, with no live connection claims.

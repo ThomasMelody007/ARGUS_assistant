@@ -39,3 +39,4 @@
 - Add chronological one-step return research benchmark, strict holdout boundary and comparison against naive baselines.
 - Add historical evaluation interface with chronological holdout outcomes, benchmark errors and explicit limitations.
 - Add read-only ARGUS System telemetry import and validated aggregate snapshot interchange format.
+- Add approved local ARGUS snapshot import workspace with clear non-live status.
