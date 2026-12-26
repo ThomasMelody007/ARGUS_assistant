@@ -38,3 +38,30 @@ def create_backup(root,target):
                 target.unlink(missing_ok=True)
             raise
         return len(files)
+
+def verify_backup(path):
+    """Verify archive structure and database consistency without restoring files."""
+    path=Path(path)
+    if not path.is_file() or path.stat().st_size>512*1024*1024:
+        raise ValueError("Backup is unavailable or exceeds verification size limit")
+    with TemporaryDirectory(prefix="argus-verify-") as temp, zipfile.ZipFile(path) as archive:
+        members=archive.infolist()
+        names=[m.filename for m in members]
+        if len(names)!=len(set(names)) or "manifest.json" not in names or not set(names).issubset({"manifest.json",*DATABASES}):
+            raise ValueError("Backup contains unexpected or duplicate paths")
+        if sum(m.file_size for m in members)>1024*1024*1024 or archive.getinfo("manifest.json").file_size>8192:
+            raise ValueError("Backup expanded data exceeds verification limit")
+        manifest=json.loads(archive.read("manifest.json"))
+        listed=manifest.get("databases")
+        if manifest.get("format")!=1 or manifest.get("credentials_included") is not False or not isinstance(listed,list) or not listed or not all(isinstance(n,str) for n in listed) or len(listed)!=len(set(listed)) or set(listed)!=set(names)-{"manifest.json"}:
+            raise ValueError("Invalid backup manifest")
+        for name in listed:
+            candidate=Path(temp)/name
+            with archive.open(name) as source,candidate.open("wb") as dest:
+                while chunk:=source.read(65536):
+                    dest.write(chunk)
+            with closing(sqlite3.connect(candidate.as_uri()+"?mode=ro",uri=True)) as db:
+                db.execute("PRAGMA trusted_schema=OFF")
+                if db.execute("PRAGMA quick_check").fetchone()!=("ok",):
+                    raise ValueError("Database failed consistency check")
+        return len(listed)

@@ -105,3 +105,5 @@
 - Added the System file-search tab with explicit directory selection and recent name matches; no automatic file content reads.
 
 - Hardened local name search directory traversal against linked folders and out-of-scope resolved paths.
+
+- Added backup manifest and SQLite consistency verification without restoring user files, including tests for encrypted record recovery with the original key and rejection of unexpected archive paths.
