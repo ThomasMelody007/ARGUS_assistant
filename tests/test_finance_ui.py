@@ -78,3 +78,21 @@ def test_cash_flow_insufficient_history(tmp_path):
         assert "Insufficient recorded history" in page.output.toPlainText()
     finally:
         page.close()
+
+
+def test_net_worth_page(tmp_path):
+    from argus_assistant.investments import Portfolio
+    from argus_assistant.net_worth_ui import NetWorthPage
+    app=QApplication.instance() or QApplication([])
+    vault=Vault()
+    ledger=Ledger(tmp_path/"finance.db",vault)
+    portfolio=Portfolio(tmp_path/"portfolio.db",vault)
+    ledger.add_account("Cash","GBP","10")
+    portfolio.add("TEST","Stock","GBP","2","10","15")
+    page=NetWorthPage(lambda:ledger,lambda:portfolio)
+    try:
+        page.refresh()
+        assert "GBP · recorded known net: 40.00" in page.output.toPlainText()
+        assert "No saved valuation snapshots" in page.history.toPlainText()
+    finally:
+        page.close()

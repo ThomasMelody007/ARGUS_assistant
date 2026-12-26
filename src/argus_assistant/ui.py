@@ -25,7 +25,6 @@ from .habits_ui import HabitsPage
 from .goals_ui import GoalsPage
 from .timetable_ui import TimetablePage
 from .planner import Planner
-from .security import Credentials
 from .briefing_ui import BriefingPage
 from .briefing_history_ui import BriefingHistoryPage
 from .weekly_review_ui import WeeklyReviewPage
@@ -39,6 +38,9 @@ from .finance_ui import FinancePage
 from .budget_ui import BudgetPage
 from .recurring_ui import RecurringPage
 from .finance_insights_ui import FinanceInsightsPage, CashFlowPage
+from .net_worth_ui import NetWorthPage
+from .investments import Portfolio
+from .security import Credentials
 from .osiris_ui import IntelligencePage
 from .investments_ui import InvestmentsPage
 from .portfolio_ui import PortfolioTrackingPage
@@ -264,6 +266,7 @@ class MainWindow(QMainWindow):
                 finance_tabs.addTab(RecurringPage(finance_page.service), "Recurring payments")
                 finance_tabs.addTab(FinanceInsightsPage(finance_page.service), "Spending review")
                 finance_tabs.addTab(CashFlowPage(finance_page.service), "Cash flow")
+                finance_tabs.addTab(NetWorthPage(finance_page.service, lambda: Portfolio(runtime.config.root / "investments.db", Credentials())), "Net worth")
                 body.addWidget(finance_tabs, 1)
             elif section == "Coding":
                 coding_tabs=AdaptiveTabs()

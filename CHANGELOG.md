@@ -240,3 +240,4 @@
 - Introduce optional local transaction categorisation from consistent prior manual labels; preserve explicit categories and flag inferred ones in the finance table.
 - Add a local spending-review tab highlighting unusually large recorded payments against prior merchant/account median, with evidence counts and clear limits.
 - Introduce a per-account 30-day cash flow scenario from three complete calendar months of entered activity; exclude future-dated entries and suppress forecasts for insufficient history.
+- Add combined recorded account and manually valued portfolio totals by currency, negative-balance liabilities, excluded-unpriced counts and explicitly saved encrypted valuation snapshots.
