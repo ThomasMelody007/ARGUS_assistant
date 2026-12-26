@@ -179,3 +179,5 @@
 - Added conservative installed-model size recommendations using detected available memory and reported NVIDIA VRAM, with explicit compatibility/performance caveats and no automatic downloads.
 
 - Corrected compact chat transcript height after the 950×650 automated visibility assertion exposed that the Send button still extended 21 pixels beyond the window.
+
+- Hardened user-visible manifest names, website confirmations and planner/hardware labels against accidental rich-text interpretation.

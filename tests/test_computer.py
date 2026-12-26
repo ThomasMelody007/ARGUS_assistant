@@ -18,3 +18,6 @@ class ComputerTests(unittest.TestCase):
         rows=processes(5)
         self.assertLessEqual(len(rows),5)
         self.assertTrue(all(set(row)=={"pid","name","rss"} for row in rows))
+    def test_website_rejects_markup(self):
+        with self.assertRaises(ValueError):
+            website_url('https://example.com/<img>')

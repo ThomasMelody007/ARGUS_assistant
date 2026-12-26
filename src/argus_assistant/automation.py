@@ -14,7 +14,7 @@ class Skill:
     version:int=1
 
     def __post_init__(self):
-        if type(self.name) is not str or not self.name.strip() or len(self.name)>80 or any(ord(c)<32 for c in self.name):
+        if type(self.name) is not str or not self.name.strip() or len(self.name)>80 or any(ord(c)<32 or c in "<>" for c in self.name):
             raise ValueError("Invalid skill name")
         if type(self.action) is not str or self.action not in ALLOWED_ACTIONS or type(self.version) is not int or self.version!=1:
             raise ValueError("Unsupported skill action or format")

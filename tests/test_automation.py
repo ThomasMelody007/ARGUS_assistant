@@ -19,3 +19,6 @@ class AutomationTests(unittest.TestCase):
         self.assertFalse(due(now,9,0,"2026-12-26"))
         self.assertFalse(due(now,10,1,""))
         self.assertFalse(due(now,99,1,""))
+    def test_manifest_rejects_rich_text_names(self):
+        with self.assertRaises(ValueError):
+            parse_skill('{"name":"<img>","action":"System monitoring","version":1}')

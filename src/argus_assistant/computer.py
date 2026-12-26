@@ -24,7 +24,7 @@ def launch_utility(name,approved=False):
     subprocess.Popen([str(path)],shell=False,close_fds=True)
 
 def website_url(value):
-    if not isinstance(value,str) or len(value)>2048 or any(ord(c)<33 or ord(c)==127 for c in value):
+    if not isinstance(value,str) or len(value)>2048 or any(ord(c)<33 or ord(c)==127 or c in '<>"' for c in value):
         raise ValueError("Enter a valid HTTPS website")
     url=urlsplit(value)
     if url.scheme!="https" or not url.hostname or url.username or url.password or "\\" in value:

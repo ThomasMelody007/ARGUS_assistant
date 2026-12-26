@@ -52,3 +52,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Local Ollama model discovery now recommends an installed candidate based on file size and memory headroom. Real GPU offload, model capabilities and inference speed remain unverified.
 
 - Windows CI 51979715647 failed the newly added compact chat visibility assertion (button bottom 671 vs viewport 650). Reduced compact transcript height by a further 90 pixels; test remains intact and retest queued.
+
+- Added markup rejection/plaintext display protections for untrusted local manifest names, URLs, notes and hardware metadata; unit tests passed.

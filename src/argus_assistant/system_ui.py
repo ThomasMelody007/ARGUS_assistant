@@ -1,4 +1,4 @@
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QTimer,Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QProgressBar, QPushButton, QFileDialog
 from .hardware import detect_hardware, recommend_size, GIB
 from .system_monitor import Sampler, health_report
@@ -24,6 +24,7 @@ class SystemPage(QWidget):
         layout.addWidget(self.detail)
         self.hardware = QLabel("Hardware detection has not been requested.")
         self.hardware.setWordWrap(True)
+        self.hardware.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.hardware)
         self.refresh = QPushButton("Detect hardware and recommend model")
         self.refresh.clicked.connect(self.detect)

@@ -35,6 +35,7 @@ class PlannerPage(QWidget):
         self.items.currentItemChanged.connect(self.select)
         layout.addWidget(self.items, 1)
         self.description = QLabel("")
+        self.description.setTextFormat(Qt.TextFormat.PlainText)
         self.description.setWordWrap(True)
         layout.addWidget(self.description)
         self.title = QLineEdit()
