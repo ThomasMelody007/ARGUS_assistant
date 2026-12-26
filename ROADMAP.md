@@ -84,7 +84,7 @@ Develop the main ARGUS Assistant interface.
 - [x] Stage 5 — Reusable interface components.
 - [x] Stage 6 — Dark and light themes.
 - [x] Stage 7 — Settings interface.
-- [ ] Stage 8 — Notification system.
+- [x] Stage 8 — Notification system.
 - [ ] Stage 9 — Loading and startup experience.
 - [ ] Stage 10 — System tray integration.
 - [x] Stage 11 — Keyboard shortcuts.
@@ -94,7 +94,7 @@ Develop the main ARGUS Assistant interface.
 
 ### Verification notes
 
-Windows CI 51972793060 passed navigation, theme, dashboard preference and quick access tests. Native tray behaviour, full notification system, accessibility review and startup polish remain open.
+Windows CI 51972793060 passed navigation, theme, dashboard preference and quick access tests. Session notification history and privacy suppression verified in 52011373206 (162 tests). Native tray behavior, accessibility review and startup polish remain open.
 
 ### Completion requirements
 
@@ -437,7 +437,7 @@ Develop the advanced financial prediction and global economic analysis engine.
 
 - [ ] Stage 1 — Historical market data collection.
 - [ ] Stage 2 — Historical alternative data collection.
-- [ ] Stage 3 — Timestamp alignment and data validation.
+- [x] Stage 3 — Timestamp alignment and data validation.
 - [ ] Stage 4 — Economic event classification.
 - [ ] Stage 5 — Market correlation analysis.
 - [x] Stage 6 — Statistical benchmark models.
@@ -468,7 +468,7 @@ Develop the advanced financial prediction and global economic analysis engine.
 
 ### Verification notes
 
-Windows run 52010964313 (160 tests, packaged/install smoke) verified historical fitting/calibration/holdout, empirical coverage, descriptive instrument concentration and hypothetical asset-type shocks. These are limited to imported historical series and manually priced holdings; live market data, full risk assessment and predictive reliability remain open.
+Windows run 52010964313 (160 tests, packaged/install smoke) verified historical fitting/calibration/holdout, empirical coverage, descriptive instrument concentration and hypothetical asset-type shocks. Run 52011605717 (165 tests) additionally verified timestamp alignment and non-overwriting research export from recorded aggregate source data and supplied price CSV. These are limited to imported historical series and recorded holding prices; live market data, full risk assessment and predictive reliability remain open.
 
 ### Completion requirements
 

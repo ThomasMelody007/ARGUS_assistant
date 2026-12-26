@@ -261,3 +261,4 @@
 - Verify research alignment export through the desktop history page, including non-overwrite protection and no-lookahead behavior.
 - Introduce a read-only public Coinbase Exchange crypto valuation snapshot with explicit fetch/apply, source and market-time display, stale refusal and preserved price history. No account or trading capabilities.
 - Add explicit seven-day completed hourly cryptocurrency closing-price retrieval and non-overwriting research CSV export; skip incomplete hours, preserve gaps, mark candle close timestamps and never alter valuation history automatically.
+- Document public market-data controls, source terms, actual snapshot verification and recorded timestamp alignment; record verified notification and alignment Windows milestones.
