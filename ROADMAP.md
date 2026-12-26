@@ -170,11 +170,15 @@ Develop the JARVIS-inspired voice assistant.
 - [ ] Stage 8 — Voice interruption support.
 - [x] Stage 9 — Voice speed and volume controls.
 - [ ] Stage 10 — Voice selection.
-- [ ] Stage 11 — Listening and speaking indicators.
+- [x] Stage 11 — Listening and speaking indicators.
 - [ ] Stage 12 — Animated voice visualisation.
 - [ ] Stage 13 — Optional microphone and camera integration.
-- [ ] Stage 14 — Voice privacy controls.
+- [x] Stage 14 — Voice privacy controls.
 - [ ] Stage 15 — Voice latency and reliability testing.
+
+### Verification notes
+
+Windows run 52012487373 verified input-device and recording-state fixture integration; 52012568996 (176 tests) verified speech-state UI and privacy-lock suppression/cancellation. Native physical capture, real model recognition, voice-engine behavior, wake word and latency remain open.
 
 ### Completion requirements
 
