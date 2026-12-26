@@ -36,3 +36,37 @@ class SpendingReviewTests(unittest.TestCase):
                 ledger.add_transaction(a,"2026-12-01","Cafe",value)
             ledger.add_transaction(a,"2026-12-02","Cafe","-100")
             self.assertEqual(unusual_spending(ledger.transactions(),ledger.accounts(),date(2026,12,26)),[])
+
+
+class CashFlowTests(unittest.TestCase):
+    def test_three_complete_months_excludes_future_and_current_month(self):
+        from argus_assistant.finance_insights import cash_flow_projection
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger=Ledger(Path(tmp)/"finance.db",Vault())
+            a=ledger.add_account("Current","GBP","100")
+            b=ledger.add_account("Other","USD","20")
+            # September-November have 91 days.
+            for month in (9,10,11):
+                ledger.add_transaction(a,f"2026-{month:02}-01","Income","910")
+                ledger.add_transaction(a,f"2026-{month:02}-02","Outflow","-455")
+            ledger.add_transaction(a,"2026-12-01","Extra","35")
+            ledger.add_transaction(a,"2026-12-27","Future","999")
+            ledger.add_transaction(b,"2026-11-01","Other","1")
+            rows={r["currency"]:r for r in cash_flow_projection(ledger.transactions(),ledger.accounts(),date(2026,12,26))}
+            self.assertEqual(rows["GBP"]["balance"],Decimal("1500"))
+            self.assertEqual(rows["GBP"]["income"],Decimal("900"))
+            self.assertEqual(rows["GBP"]["spending"],Decimal("450"))
+            self.assertEqual(rows["GBP"]["projected"],Decimal("1950"))
+            self.assertEqual(rows["GBP"]["future_entries"],1)
+            self.assertIsNone(rows["USD"]["projected"])
+            self.assertEqual(rows["USD"]["balance"],Decimal("21"))
+
+    def test_year_boundary_and_missing_month(self):
+        from argus_assistant.finance_insights import cash_flow_projection
+        accounts=[{"id":"a","name":"Cash","currency":"GBP","opening":"0"}]
+        rows=[{"account":"a","date":day,"amount":"1"} for day in ("2026-10-01","2026-11-01","2026-12-01")]
+        result=cash_flow_projection(rows,accounts,date(2027,1,1))[0]
+        self.assertEqual(result["months"],3)
+        self.assertEqual(result["income"],Decimal("0.98"))
+        self.assertEqual(result["projected"],Decimal("3.98"))
+        self.assertIsNone(cash_flow_projection(rows[:-1],accounts,date(2027,1,1))[0]["projected"])

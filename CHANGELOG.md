@@ -239,3 +239,4 @@
 - Verified the corrected runtime probe on Windows, including simulated negative missing-runtime status, zero-without-Python response, fallback to installed Python 3.12, and no-runtime installation guidance.
 - Introduce optional local transaction categorisation from consistent prior manual labels; preserve explicit categories and flag inferred ones in the finance table.
 - Add a local spending-review tab highlighting unusually large recorded payments against prior merchant/account median, with evidence counts and clear limits.
+- Introduce a per-account 30-day cash flow scenario from three complete calendar months of entered activity; exclude future-dated entries and suppress forecasts for insufficient history.

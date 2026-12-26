@@ -64,3 +64,17 @@ def test_spending_review(tmp_path):
         assert "GBP 80.00 vs earlier median 10.00" in page.output.toPlainText()
     finally:
         page.close()
+
+
+def test_cash_flow_insufficient_history(tmp_path):
+    from argus_assistant.finance_insights_ui import CashFlowPage
+    app=QApplication.instance() or QApplication([])
+    ledger=Ledger(tmp_path/"finance.db",Vault())
+    ledger.add_account("Cash","GBP","10")
+    page=CashFlowPage(lambda:ledger)
+    try:
+        page.refresh()
+        assert "Recorded balance: 10.00" in page.output.toPlainText()
+        assert "Insufficient recorded history" in page.output.toPlainText()
+    finally:
+        page.close()

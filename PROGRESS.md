@@ -114,3 +114,4 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Added local unusual-spending review tab using recent transactions, prior distinct payment dates, a median baseline and account/currency isolation. Not a fraud detector or a real-time bank notification. Two targeted backend tests passed; dedicated desktop regression queued. Full notification roadmap stage remains open.
 - Windows builds 52008854597 and 52009047259 completed successfully after the runtime-probe installer fix.
+- Added per-account cash flow scenario using three prior complete calendar months, normalised to a 30-day period, no currency conversion, no future-dated entries, and insufficient-history states. Four financial-insight backend tests passed (two cash flow, two spending review), dedicated Qt tests pending in Windows CI. This is a recorded-data scenario, not verified bank balances or a prediction of payment obligations.
