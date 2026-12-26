@@ -54,3 +54,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Windows CI 51979715647 failed the newly added compact chat visibility assertion (button bottom 671 vs viewport 650). Reduced compact transcript height by a further 90 pixels; test remains intact and retest queued.
 
 - Added markup rejection/plaintext display protections for untrusted local manifest names, URLs, notes and hardware metadata; unit tests passed.
+
+- Source update workflow now checks refusal of dirty tracked changes, real local fast-forward update and updated application startup. First Windows update-job result pending; this is not a signed production updater.

@@ -1,0 +1,49 @@
+name: Source update smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - UPDATE.bat
+      - INSTALL.bat
+      - .github/workflows/update-smoke.yml
+permissions:
+  contents: read
+jobs:
+  update:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Exercise update in isolated local source clones
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $origin = Join-Path $env:RUNNER_TEMP "argus-update-origin"
+          $copy = Join-Path $env:RUNNER_TEMP "argus-update-copy"
+          git clone --local . $origin
+          if ($LASTEXITCODE -ne 0) { throw "Origin clone failed" }
+          git -C $origin switch -c update-fixture
+          if ($LASTEXITCODE -ne 0) { throw "Fixture branch failed" }
+          git clone --local $origin $copy
+          if ($LASTEXITCODE -ne 0) { throw "Local clone failed" }
+          Push-Location $copy
+          cmd /c INSTALL.bat
+          if ($LASTEXITCODE -ne 0) { throw "Initial install failed" }
+          Add-Content README.md "Local tracked modification"
+          cmd /c UPDATE.bat
+          if ($LASTEXITCODE -eq 0) { throw "Dirty update should have been rejected" }
+          git restore README.md
+          Pop-Location
+          Set-Content -LiteralPath (Join-Path $origin "UPDATE-FIXTURE.txt") -Value "Expected fast-forward marker"
+          git -C $origin add UPDATE-FIXTURE.txt
+          git -C $origin -c user.name=ARGUS-CI -c user.email=ci@example.invalid commit -m "test: update fixture"
+          if ($LASTEXITCODE -ne 0) { throw "Fixture commit failed" }
+          Push-Location $copy
+          cmd /c UPDATE.bat
+          if ($LASTEXITCODE -ne 0 -or -not (Test-Path UPDATE-FIXTURE.txt)) { throw "Fast-forward update failed" }
+          cmd /c "RUN.bat --smoke-test"
+          if ($LASTEXITCODE -ne 0) { throw "Updated startup failed" }
+          Pop-Location

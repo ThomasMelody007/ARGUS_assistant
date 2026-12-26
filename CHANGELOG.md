@@ -181,3 +181,5 @@
 - Corrected compact chat transcript height after the 950×650 automated visibility assertion exposed that the Send button still extended 21 pixels beyond the window.
 
 - Hardened user-visible manifest names, website confirmations and planner/hardware labels against accidental rich-text interpretation.
+
+- Hardened source UPDATE.bat: require a Git checkout and installed environment, reject tracked/staged changes rather than overwriting them, fast-forward only, and retain private app data. Added an isolated Windows update CI workflow.
