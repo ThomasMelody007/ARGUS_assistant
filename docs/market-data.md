@@ -24,7 +24,7 @@ data and keys stay local.
 
 Actual BTC-USD last-trade snapshot verification passed on 26 December 2026 in
 [public CI run 52011808501](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52011808501).
-Historical endpoint verification is pending. Not every pair is guaranteed to
+Actual completed hourly price retrieval also passed in [public CI run 52011975573](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52011975573). Not every pair is guaranteed to
 be available. Coinbase [market data terms](https://docs.cdp.coinbase.com/exchange/introduction/welcome)
 apply; do not assume redistribution rights. No continuous polling, stock/ETF
 provider, broker account connection, advice or trading functionality is included.
