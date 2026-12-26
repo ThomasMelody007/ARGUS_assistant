@@ -40,3 +40,41 @@ class OsirisTests(unittest.TestCase):
             self.assertEqual([r.count for r in store.history("Count",source="A")],[3,1])
             self.assertEqual([r.count for r in store.history("Count",source="B")],[2])
             self.assertEqual({r.source:r.count for r in store.latest()},{"A":3,"B":2})
+
+    def test_loopback_http_transport_and_unavailable_feed(self):
+        import json
+        from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+        from threading import Thread
+        from argus_assistant.osiris import IntelligenceUnavailable
+        received=[]
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                received.append((self.path,self.headers.get("Authorization")))
+                if self.path=="/api/stats":
+                    body=json.dumps({"stats":{"flights":5},"timestamp":"2026-12-26T12:00:00Z"}).encode()
+                    self.send_response(200)
+                elif self.path=="/api/flights":
+                    body=b"not-json"
+                    self.send_response(200)
+                else:
+                    body=b"{}"
+                    self.send_response(503)
+                self.send_header("Content-Type","application/json")
+                self.send_header("Content-Length",str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+            def log_message(self,*args):
+                pass
+        server=ThreadingHTTPServer(("127.0.0.1",0),Handler)
+        thread=Thread(target=server.serve_forever,daemon=True)
+        thread.start()
+        try:
+            client=Osiris(f"http://localhost:{server.server_port}")
+            self.assertEqual(client.stats()[0].count,5)
+            with self.assertRaises(IntelligenceUnavailable):client.commercial()
+            with self.assertRaises(IntelligenceUnavailable):client.maritime()
+            self.assertEqual(received,[("/api/stats",None),("/api/flights",None),("/api/maritime",None)])
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=2)

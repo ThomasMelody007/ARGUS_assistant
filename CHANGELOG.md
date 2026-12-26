@@ -254,3 +254,4 @@
 - Retain the previously verified Global Intelligence window structure and open the new stored-history viewer on demand, after the native-tab workaround failed to resolve the Qt crash.
 - Keep observation-source selector data in Python-owned storage and add fresh-process privacy-window diagnostics when full Windows tests fail.
 - Add independent live hosted OSIRIS aggregate endpoint verification without exposing flight, vessel or individual records in test logs.
+- Test actual self-hosted loopback HTTP transport with an isolated fixture server, including malformed and unavailable feeds.
