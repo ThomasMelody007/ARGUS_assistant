@@ -269,3 +269,4 @@
 - Show speech engine speaking/idle/paused/error state separately from microphone status; privacy lock cancels local recognition, stops speech and disables audio until explicit post-unlock action.
 - Add local hold-to-talk microphone action: press starts bounded recognition, release cancels, and completion or lock never restarts capture automatically.
 - Add explicit local voice-question submission and latest local answer review for speech, with existing draft protection, Ollama local-consent and selected-model requirements, no cloud or automatic playback.
+- Add one-click source INSTALL_VOICE.bat with package import and dependency checks, separate diagnostics and dedicated actual Windows optional dependency/device enumeration CI; no model or audio capture downloaded/started automatically.

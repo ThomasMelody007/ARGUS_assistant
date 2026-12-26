@@ -1,0 +1,28 @@
+name: Windows optional voice dependencies
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'INSTALL_VOICE.bat'
+      - 'src/argus_assistant/voice.py'
+      - 'pyproject.toml'
+      - '.github/workflows/voice-dependencies.yml'
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install actual optional voice components
+        shell: cmd
+        run: INSTALL_VOICE.bat --no-pause
+      - name: Validate real audio device enumeration without recording
+        run: |
+          .venv/Scripts/python.exe -c "from argus_assistant.voice import input_devices; rows=input_devices(); assert isinstance(rows,list); print('Audio device enumeration completed; no stream opened.')"
+      - name: Run voice protocol tests
+        run: .venv/Scripts/python.exe -m pytest -q tests/test_voice.py tests/test_voice_devices.py tests/test_voice_ui.py

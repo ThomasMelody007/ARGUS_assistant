@@ -1,9 +1,9 @@
 # Voice setup
 
-Run INSTALL.bat first, then install optional voice dependencies:
+For the source version, double-click INSTALL_VOICE.bat. It installs/repairs the base environment, installs the optional voice packages, verifies imports and writes .argus-logs/voice-install.log. Alternatively run INSTALL.bat first, then install optional voice dependencies:
 ```
 .venv\Scripts\python.exe -m pip install -e ".[voice]"
 ```
-Install and extract a compatible Vosk speech model from https://alphacephei.com/vosk/models and select the extracted folder. ARGUS records only when requested, for at most 15 seconds, and retains the recognized text in the voice page. It does not run an always-listening microphone. Speech output uses the Windows SAPI voice engine through Qt if available. The voice page does not automatically send transcripts to AI; use the chat handoff and review before sending.
+Install and extract a compatible Vosk speech model from https://alphacephei.com/vosk/models and select the extracted folder. Detect microphones and choose a supported 16 kHz mono input; enumeration does not record. ARGUS records only when requested, via Record or Hold to talk, for at most 15 seconds, and retains the recognized text in the voice page. It does not run an always-listening microphone. Speech output uses the Windows SAPI voice engine through Qt if available. The voice page does not automatically send transcripts to AI; review the text and use the explicit local AI question button or the chat handoff. A completed local response can be loaded and spoken explicitly. Locking the workspace cancels audio and stops playback; unlocking does not resume recording. The default packaged build does not include optional voice packages unless a voice-enabled build is separately verified.
 
 Real microphone, speaker, Vosk model and SAPI voice checks require a supported Windows machine.
