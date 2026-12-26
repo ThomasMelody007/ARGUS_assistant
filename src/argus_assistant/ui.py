@@ -15,6 +15,7 @@ from .memory_ui import MemoryPage
 from .system_ui import SystemPage
 from .computer_ui import ComputerPage
 from .file_search_ui import FileSearchPage
+from .file_management_ui import FileManagementPage
 from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
 from .email_drafts_ui import EmailDraftPage
@@ -300,6 +301,7 @@ class MainWindow(QMainWindow):
                 system_tabs.addTab(SystemPage(runtime), "Monitoring")
                 system_tabs.addTab(ComputerPage(runtime), "Computer utilities")
                 system_tabs.addTab(FileSearchPage(runtime), "File search")
+                system_tabs.addTab(FileManagementPage(runtime), "File actions")
                 body.addWidget(system_tabs, 1)
             elif section == "Memory":
                 body.addWidget(MemoryPage(runtime,context_callback=self.use_voice_text), 1)

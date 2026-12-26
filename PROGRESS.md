@@ -76,3 +76,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Local research output now shows file modification/extraction provenance; PDF text extraction and encrypted-PDF rejection tested with a generated document. This is not source reliability or OCR verification.
 
 - Added reviewable local document summary prompts using selected bounded excerpts and source markers, without automatic model submission. Live local inference remains unverified.
+
+- Added approved local file copying (no overwrite, 256 MiB cap) and folder creation; no automatic model actions, deletion or rename. Backend passed; Windows verification pending.

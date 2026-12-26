@@ -203,3 +203,5 @@
 - Added document modification and extraction timestamps to local search/evidence reports, distinguishing filesystem modification time from publication date. Added a real multi-object PDF text extraction fixture and encrypted-PDF rejection test.
 
 - Added bounded source-labelled document summarisation prompt handoff to the local AI editor, requiring explicit confirmation and no automatic submission.
+
+- Added explicitly approved single-file copying and folder creation. Rejects existing destinations, links/reparse paths, invalid folder names and files above 256 MiB; no user-file deletion or rename.
