@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
 )
 from .ai import Ollama, Cancelled
 from .hardware import detect_hardware, recommend_installed
+from .model_routing import route_model
 
 class ChatPage(QWidget):
     def __init__(self, runtime, provider=None):
@@ -18,6 +19,9 @@ class ChatPage(QWidget):
         self.cancel = Event()
         self.busy = False
         self.answer = ""
+        self.catalog = []
+        self.hardware = None
+        self.active_model = None
         layout = QVBoxLayout(self)
         self.status = QLabel("Connect to local Ollama to discover installed models.")
         self.status.setWordWrap(True)
@@ -31,6 +35,9 @@ class ChatPage(QWidget):
         self.refresh = QPushButton("Find models")
         self.refresh.clicked.connect(self.discover)
         controls.addWidget(self.refresh)
+        self.auto_route = QCheckBox("Auto route")
+        self.auto_route.setToolTip("Use conservative local hardware and task/name hints rather than the manual selection.")
+        controls.addWidget(self.auto_route)
         layout.addLayout(controls)
         self.consent = QCheckBox("I have disabled Ollama cloud features")
         layout.addWidget(self.consent)
@@ -76,6 +83,7 @@ class ChatPage(QWidget):
         self.clear.setEnabled(not self.busy)
         self.models.setEnabled(not self.busy)
         self.consent.setEnabled(not self.busy)
+        self.auto_route.setEnabled(not self.busy and self.hardware is not None and bool(self.catalog))
 
     def discover(self):
         if self.busy:
@@ -89,11 +97,13 @@ class ChatPage(QWidget):
                 if hasattr(self.provider,"catalog"):
                     catalog=self.provider.catalog()
                     recommended=None
+                    hardware=None
                     try:
-                        recommended=recommend_installed(catalog,detect_hardware())
+                        hardware=detect_hardware()
+                        recommended=recommend_installed(catalog,hardware)
                     except Exception:
                         pass
-                    self.events.put(("catalog",([m["name"] for m in catalog],recommended)))
+                    self.events.put(("catalog",(catalog,recommended,hardware)))
                 else:
                     self.events.put(("models", self.provider.models()))
             except Exception:
@@ -117,6 +127,14 @@ class ChatPage(QWidget):
             self.status.setText("Start a new conversation to continue.")
             return
         model = self.models.currentText()
+        route = None
+        if self.auto_route.isChecked():
+            route = route_model(self.catalog,self.hardware,prompt) if self.hardware is not None else None
+            if route is None:
+                self.status.setText("No conservative automatic route. Disable Auto route and select a model manually.")
+                return
+            model = route.name
+        self.active_model = model
         self.prompt.clear()
         self.answer = ""
         self.cancel = Event()
@@ -128,7 +146,7 @@ class ChatPage(QWidget):
             context.pop(0)
         self.busy = True
         self.timer.start()
-        self.status.setText("Generating locally…")
+        self.status.setText(f"Generating locally with {model}" + (f" ({route.task}; {route.reason})" if route else "") + "…")
         self.update_buttons()
         self.render()
         def work():
@@ -162,7 +180,8 @@ class ChatPage(QWidget):
                 changed = True
             else:
                 if kind == "catalog":
-                    names,recommended=value
+                    self.catalog,recommended,self.hardware=value
+                    names=[m["name"] for m in self.catalog]
                     self.models.clear()
                     self.models.addItems(names)
                     if recommended:
@@ -171,15 +190,23 @@ class ChatPage(QWidget):
                     else:
                         self.status.setText("Select an installed model; no conservative size recommendation available." if names else "No installed local models found.")
                 elif kind == "models":
+                    self.catalog=[]
+                    self.hardware=None
+                    self.auto_route.setChecked(False)
                     self.models.clear()
                     self.models.addItems(value)
                     self.status.setText("Select an installed model." if value else "No installed local models found.")
                 elif kind == "done":
                     self.history.append({"role": "assistant", "content": self.answer})
                     self.answer = ""
-                    self.status.setText("Response complete")
+                    self.status.setText(f"Response complete · {self.active_model}")
                     changed = True
                 elif kind == "error":
+                    if self.status.text() == "Checking local Ollama…":
+                        self.catalog=[]
+                        self.hardware=None
+                        self.models.clear()
+                        self.auto_route.setChecked(False)
                     self.answer = ""
                     self.status.setText(value)
                     changed = True

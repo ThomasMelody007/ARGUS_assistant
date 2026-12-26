@@ -41,3 +41,38 @@ def test_chat_consent_and_stream(tmp_path):
     finally:
         page.close()
         runtime.close()
+
+def test_opt_in_task_route_and_manual_override(tmp_path,monkeypatch):
+    from argus_assistant.hardware import Hardware,GIB
+    monkeypatch.setattr("argus_assistant.chat_ui.detect_hardware",lambda:Hardware("fixture",8,16*GIB,8*GIB,()))
+    class RoutingProvider(FixtureProvider):
+        def __init__(self):
+            self.used=[]
+        def catalog(self):
+            return [{"name":"llama:instruct","size":3*GIB},{"name":"qwen-coder:instruct","size":2*GIB}]
+        def stream(self,model,messages,cancel):
+            self.used.append(model)
+            yield "Fixture"
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    provider=RoutingProvider()
+    page=ChatPage(runtime,provider)
+    try:
+        page.discover()
+        wait_for(app,page)
+        page.consent.setChecked(True)
+        assert not page.auto_route.isChecked()
+        page.models.setCurrentText("llama:instruct")
+        page.auto_route.setChecked(True)
+        page.prompt.setPlainText("Debug Python")
+        page.submit()
+        wait_for(app,page)
+        assert provider.used==["qwen-coder:instruct"]
+        page.auto_route.setChecked(False)
+        page.prompt.setPlainText("Debug Python")
+        page.submit()
+        wait_for(app,page)
+        assert provider.used==["qwen-coder:instruct","llama:instruct"]
+    finally:
+        page.close()
+        runtime.close()
