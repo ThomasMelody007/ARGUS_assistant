@@ -152,3 +152,37 @@ def test_public_quote_dialog_requires_external_opt_in_and_explicit_apply(tmp_pat
         page.timer.stop()
         page.close()
         runtime.close()
+
+
+def test_public_hourly_prices_export_without_changing_holding(tmp_path,monkeypatch):
+    from argus_assistant.config import Config
+    from argus_assistant.runtime import Runtime
+    from argus_assistant.investments import Portfolio
+    from argus_assistant.research_alignment import load_prices
+    from argus_assistant import market_quote_ui
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    portfolio=Portfolio(tmp_path/"portfolio.db",Vault())
+    portfolio.add("BTC","Crypto","GBP","1","10","20")
+    rows=[{"timestamp":"2026-12-26T10:00:00+00:00","price":"50","period_start":"2026-12-26T09:00:00+00:00","source":"Coinbase Exchange","pair":"BTC-GBP"}]
+    output=tmp_path/"prices.csv"
+    monkeypatch.setattr(market_quote_ui,"fetch_hourly_history",lambda *args,**kwargs:rows)
+    monkeypatch.setattr(market_quote_ui.QFileDialog,"getSaveFileName",lambda *args:(str(output),"CSV"))
+    page=market_quote_ui.MarketQuoteDialog(runtime,portfolio,portfolio.holdings()[0])
+    try:
+        page.fetch_history()
+        assert page.history_future is None
+        runtime.config.set_external_allowed(True)
+        page.fetch_history()
+        page.history_future.result(timeout=5)
+        page.poll()
+        assert page.export_button.isEnabled()
+        page.export_history()
+        assert load_prices(output)[0][1]==50
+        assert portfolio.holdings()[0]["price"]=="20"
+        page.export_history()
+        assert "already exists" in page.status.text()
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

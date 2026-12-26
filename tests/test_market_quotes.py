@@ -46,3 +46,33 @@ class QuoteTests(unittest.TestCase):
             self.assertEqual(row["value"],Decimal("200.50"))
             self.assertEqual(row["source"],"Coinbase Exchange")
             self.assertEqual(row["price_history"][0]["source"],"Manual entry")
+
+    def test_completed_candles_use_end_time_preserve_gaps(self):
+        from argus_assistant.market_quotes import completed_hourly_prices,export_hourly_prices
+        from argus_assistant.research_alignment import load_prices
+        start=datetime(2026,12,26,tzinfo=timezone.utc)
+        end=start+timedelta(hours=3)
+        def row(at,close):return [int(at.timestamp()),1,10,3,close,5]
+        rows=completed_hourly_prices([row(end,99),row(start+timedelta(hours=2),8),row(start,4)],start,end)
+        self.assertEqual([r["timestamp"] for r in rows],[(start+timedelta(hours=1)).isoformat(),end.isoformat()])
+        self.assertEqual([r["price"] for r in rows],["4","8"])
+        with self.assertRaises(ValueError):completed_hourly_prices([row(start,4),row(start,5)],start,end)
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/"prices.csv"
+            export_hourly_prices(path,[{**row,"source":"Coinbase Exchange","pair":"BTC-USD"} for row in rows])
+            self.assertEqual(load_prices(path)[0][1],Decimal(4))
+            with self.assertRaises(FileExistsError):export_hourly_prices(path,[{**row,"source":"Coinbase Exchange","pair":"BTC-USD"} for row in rows])
+
+    def test_hourly_transport_does_not_request_without_approval(self):
+        from argus_assistant.market_quotes import fetch_hourly_history
+        now=datetime(2026,12,26,10,30,tzinfo=timezone.utc)
+        with patch("argus_assistant.market_quotes.http.client.HTTPSConnection") as mock:
+            with self.assertRaises(PermissionError):fetch_hourly_history("BTC","USD")
+            mock.assert_not_called()
+            response=mock.return_value.getresponse.return_value
+            response.status=200
+            start=now.replace(minute=0)-timedelta(hours=1)
+            response.read.return_value=json.dumps([[int(start.timestamp()),1,10,4,5,5]]).encode()
+            rows=fetch_hourly_history("BTC","USD",approved=True,now=now)
+            self.assertEqual(rows[0]["timestamp"],now.replace(minute=0).isoformat())
+            self.assertIn("granularity=3600",mock.return_value.request.call_args.args[1])

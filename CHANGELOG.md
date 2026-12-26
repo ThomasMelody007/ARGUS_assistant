@@ -260,3 +260,4 @@
 - Add local timestamp alignment of recorded aggregate intelligence with user-supplied historical price CSVs; bound collection lag, reject future/conflicting observations, retain provenance and export new forecast-ready CSV without overwriting files.
 - Verify research alignment export through the desktop history page, including non-overwrite protection and no-lookahead behavior.
 - Introduce a read-only public Coinbase Exchange crypto valuation snapshot with explicit fetch/apply, source and market-time display, stale refusal and preserved price history. No account or trading capabilities.
+- Add explicit seven-day completed hourly cryptocurrency closing-price retrieval and non-overwriting research CSV export; skip incomplete hours, preserve gaps, mark candle close timestamps and never alter valuation history automatically.

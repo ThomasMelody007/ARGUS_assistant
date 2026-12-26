@@ -92,9 +92,13 @@ jobs:
           PYTHONPATH: src
         run: |
           python - <<'PY'
-          from argus_assistant.market_quotes import MarketClient
+          from argus_assistant.market_quotes import MarketClient,fetch_hourly_history
           q=MarketClient().fetch("BTC","USD",approved=True)
           assert q.symbol=="BTC" and q.currency=="USD" and q.price>0
           assert q.fresh()
           print("Coinbase public BTC-USD snapshot passed schema and freshness validation.")
+          history=fetch_hourly_history("BTC","USD",approved=True)
+          assert 0<len(history)<=168
+          assert all(row["timestamp"]>row["period_start"] for row in history)
+          print("Coinbase public completed hourly historical price retrieval passed.")
           PY
