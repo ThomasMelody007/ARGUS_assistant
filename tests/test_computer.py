@@ -1,4 +1,4 @@
-import unittest
+import os,sys,unittest
 from unittest.mock import patch
 from argus_assistant.computer import website_url,launch_utility,processes,open_settings,TrackedUtilities
 
@@ -51,3 +51,40 @@ class ComputerTests(unittest.TestCase):
             close.assert_called_once_with(child)
             child.poll.return_value=0
             self.assertEqual(registry.close("Notepad",True),0)
+
+
+    @unittest.skipUnless(sys.platform=="win32","Native Windows child-window closure")
+    def test_graceful_close_of_real_test_window(self):
+        import subprocess,tempfile,time
+        from pathlib import Path
+        from argus_assistant.computer import _close_visible_windows
+        with tempfile.TemporaryDirectory() as tmp:
+            ready=Path(tmp)/"ready"
+            script=r"""
+import sys
+from pathlib import Path
+from PySide6.QtWidgets import QApplication,QWidget
+from PySide6.QtCore import QTimer
+app=QApplication([])
+window=QWidget()
+window.setWindowTitle("ARGUS isolated test window")
+window.resize(200,100)
+window.show()
+QTimer.singleShot(0,lambda:Path(sys.argv[1]).write_text("ready"))
+sys.exit(app.exec())
+"""
+            child=subprocess.Popen([sys.executable,"-c",script,str(ready)],
+                                   env=dict(os.environ,QT_QPA_PLATFORM="windows"),
+                                   stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+            try:
+                deadline=time.monotonic()+15
+                while not ready.exists() and child.poll() is None and time.monotonic()<deadline:
+                    time.sleep(.05)
+                self.assertTrue(ready.exists(),"Isolated native Qt window did not start.")
+                self.assertIsNone(child.poll())
+                self.assertGreater(_close_visible_windows(child),0)
+                self.assertEqual(child.wait(timeout=10),0)
+            finally:
+                if child.poll() is None:
+                    child.terminate() # Only teardown of this isolated generated test child.
+                    child.wait(timeout=5)

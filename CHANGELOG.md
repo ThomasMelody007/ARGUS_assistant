@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add real Windows native-window closure regression: create a separate temporary Qt test process, post a normal close request only to its visible window, and verify clean child exit. No personal applications are touched.
+
 - Add a normal-close request for a tracked Windows utility launched by ARGUS. Verify the exact child remains alive and owns the visible top-level window before posting WM_CLOSE; no forced termination, arbitrary PID targeting or automatic saving. Apps that delegate to another process must be closed manually. Windows testing pending.
 
 - Add on-demand Windows volume dialog for default endpoint readback, confirmed 0–100% level and mute/unmute changes, and explicit unavailable state; no recording and no silent configuration changes. UI and packaged dependency verification pending.
