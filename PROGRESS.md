@@ -83,3 +83,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Four additional UI roundtrip tests queued for Windows CI.
 
 - Scoped file search backend unit-tested; desktop tab next.
+
+- File search UI implemented and queued for Windows smoke tests.

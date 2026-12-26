@@ -11,6 +11,7 @@ from .cloud_ui import CloudPage
 from .memory_ui import MemoryPage
 from .system_ui import SystemPage
 from .computer_ui import ComputerPage
+from .file_search_ui import FileSearchPage
 from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
 from .reminders_ui import RemindersPage
@@ -205,6 +206,7 @@ class MainWindow(QMainWindow):
                 system_tabs = QTabWidget()
                 system_tabs.addTab(SystemPage(runtime), "Monitoring")
                 system_tabs.addTab(ComputerPage(runtime), "Computer utilities")
+                system_tabs.addTab(FileSearchPage(runtime), "File search")
                 body.addWidget(system_tabs, 1)
             elif section == "Memory":
                 body.addWidget(MemoryPage(runtime), 1)

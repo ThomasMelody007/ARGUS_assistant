@@ -101,3 +101,5 @@
 - Refreshed user installation and feature documentation and roadmap evidence after the 69-test Windows checkpoint.
 
 - Added bounded local file/folder name search within an explicitly selected directory, with modification ordering and no content reads.
+
+- Added the System file-search tab with explicit directory selection and recent name matches; no automatic file content reads.
