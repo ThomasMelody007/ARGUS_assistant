@@ -43,3 +43,5 @@ Local briefing collects actual planner events, due tasks and system stats, with 
 Research domain: explicit selected-file extraction for text, PDF, DOCX and XLSX; source locations and keyword rank, bounded file/content limits. TXT/DOCX/XLSX tests pass locally. Scanned PDFs/OCR and internet research remain outstanding.
 
 Research UI supports local multi-document selection and keyword search with file/location citations. No data is automatically submitted to AI. Latest GUI tests pending CI.
+
+Coding foundation: read-only source inventory and bounded file preview within an explicitly selected project, ignoring known sensitive filenames, hidden directories and symlinks. Scope tests pass locally; no execution, Git changes or autonomous file writes yet.
