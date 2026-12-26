@@ -98,3 +98,31 @@ def test_research_calibration_shows_band_and_coverage(tmp_path,monkeypatch):
         page.timer.stop()
         page.close()
         runtime.close()
+
+
+def test_history_align_and_export_price_csv(tmp_path,monkeypatch):
+    from argus_assistant import intelligence_history_ui
+    from argus_assistant.forecast import load_series
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    stamp="2026-12-26T10:00:00+00:00"
+    ObservationStore(tmp_path/"osiris.db").append([Observation("Count",5,stamp,stamp,"USGS","reported")])
+    price=tmp_path/"prices.csv"
+    price.write_text("timestamp,price\n2026-12-26T09:59:00Z,99\n2026-12-26T10:01:00Z,100\n",encoding="utf-8")
+    output=tmp_path/"aligned.csv"
+    monkeypatch.setattr(intelligence_history_ui.QFileDialog,"getOpenFileName",lambda *args:(str(price),"CSV"))
+    monkeypatch.setattr(intelligence_history_ui.QFileDialog,"getSaveFileName",lambda *args:(str(output),"CSV"))
+    page=intelligence_history_ui.IntelligenceHistoryPage(runtime)
+    try:
+        page.refresh()
+        page.export()
+        rows=load_series(output)
+        assert len(rows)==1 and rows[0].feature==5 and rows[0].price==100
+        assert "Exported 1 of 2" in page.status.text()
+        original=output.read_bytes()
+        page.export()
+        assert output.read_bytes()==original
+        assert "already exists" in page.status.text()
+    finally:
+        page.close()
+        runtime.close()
