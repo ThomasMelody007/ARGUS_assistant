@@ -81,3 +81,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Manual tracking UI now exposes watchlist and dividend CRUD, same-currency allocation and recent manual price history. Windows CI pending.
 
 - Four additional UI roundtrip tests queued for Windows CI.
+
+- Scoped file search backend unit-tested; desktop tab next.

@@ -99,3 +99,5 @@
 - Added Windows Qt roundtrip regression tests for habit completion, timetable entries, budget/savings goals, and manual investment tracking.
 
 - Refreshed user installation and feature documentation and roadmap evidence after the 69-test Windows checkpoint.
+
+- Added bounded local file/folder name search within an explicitly selected directory, with modification ordering and no content reads.
