@@ -72,3 +72,29 @@ def test_history_view_filters_source(tmp_path):
     finally:
         page.close()
         runtime.close()
+
+
+def test_research_calibration_shows_band_and_coverage(tmp_path,monkeypatch):
+    from datetime import timedelta
+    from argus_assistant import forecast_ui
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    dataset=tmp_path/"series.csv"
+    start=datetime(2026,1,1,tzinfo=timezone.utc)
+    dataset.write_text("timestamp,feature,price\n"+"\n".join(
+        f"{(start+timedelta(days=i)).isoformat()},{i%7},{100+i*.4}" for i in range(60)),encoding="utf-8")
+    monkeypatch.setattr(forecast_ui.QFileDialog,"getOpenFileName",lambda *args:(str(dataset),"CSV"))
+    page=forecast_ui.ForecastPage(runtime)
+    try:
+        page.run()
+        page.future.result(timeout=5)
+        page.poll()
+        assert "calibration target" in page.metrics.text()
+        assert "observed holdout coverage" in page.metrics.text()
+        assert page.table.columnCount()==6
+        assert page.table.rowCount()>0
+        assert "not a guarantee" in page.status.text()
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

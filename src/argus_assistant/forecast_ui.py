@@ -17,8 +17,8 @@ class ForecastPage(QWidget):
         self.metrics=QLabel("No evaluated dataset")
         self.metrics.setWordWrap(True)
         layout.addWidget(self.metrics)
-        self.table=QTableWidget(0,4)
-        self.table.setHorizontalHeaderLabels(["Feature time","Outcome time","Predicted return","Actual return"])
+        self.table=QTableWidget(0,6)
+        self.table.setHorizontalHeaderLabels(["Feature time","Outcome time","Predicted return","Actual return","Band low","Band high"])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.horizontalHeader().setStretchLastSection(True)
         layout.addWidget(self.table,1)
@@ -40,13 +40,14 @@ class ForecastPage(QWidget):
             return
         try:
             report=self.future.result()
-            self.metrics.setText(f"Train: {report['train_count']} · holdout: {report['test_count']}\nModel MAE {report['mae']*100:.3f} percentage points · zero-return MAE {report['zero_return_mae']*100:.3f} · training-mean MAE {report['mean_return_mae']*100:.3f}")
+            def corr(value):return "undefined" if value is None else f"{value:.3f}"
+            self.metrics.setText(f"Train: {report['train_count']} · calibration: {report['calibration_count']} · holdout: {report['test_count']}\nModel MAE {report['mae']*100:.3f} percentage points · zero-return MAE {report['zero_return_mae']*100:.3f} · training-mean MAE {report['mean_return_mae']*100:.3f}\nFeature/next-return correlation: train {corr(report['train_correlation'])} · holdout {corr(report['test_correlation'])}\nEmpirical error band: ±{report['error_radius']*100:.2f} percentage points · 80% calibration target · observed holdout coverage {report['observed_coverage']:.0%}")
             rows=report["results"]
             self.table.setRowCount(len(rows))
             for index,row in enumerate(rows):
-                for col,value in enumerate((row["feature_at"],row["outcome_at"],f"{row['prediction']:.3%}",f"{row['actual']:.3%}")):
+                for col,value in enumerate((row["feature_at"],row["outcome_at"],f"{row['prediction']:.3%}",f"{row['actual']:.3%}",f"{row['low']:.3%}",f"{row['high']:.3%}")):
                     self.table.setItem(index,col,QTableWidgetItem(value))
-            self.status.setText("Historical evaluation only. The app cannot verify when imported features were actually available. Results do not establish future predictive performance.")
+            self.status.setText("Historical evaluation only. The app cannot verify when imported features were actually available. Error bands use earlier calibration data; historical coverage is not a guarantee of future coverage or performance.")
         except Exception:
             self.metrics.setText("No valid evaluated dataset")
             self.table.setRowCount(0)

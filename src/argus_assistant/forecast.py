@@ -43,10 +43,12 @@ def evaluate(points):
     if any(not math.isfinite(r[1]) for r in rows):
         raise ValueError("Non-finite return")
     split=int(len(rows)*.7)
+    calibration_start=int(len(rows)*.5)
     test=rows[split:]
-    train=[row for row in rows[:split] if row[3]<test[0][2]]
-    if len(train)<10 or len(test)<5:
-        raise ValueError("Insufficient training or holdout rows")
+    calibration=[row for row in rows[calibration_start:split] if row[3]<test[0][2]]
+    train=[row for row in rows[:calibration_start] if row[3]<calibration[0][2]]
+    if len(train)<10 or len(calibration)<4 or len(test)<5:
+        raise ValueError("Insufficient training, calibration or holdout rows")
     xm=sum(row[0] for row in train)/len(train)
     ym=sum(row[1] for row in train)/len(train)
     denominator=sum((row[0]-xm)**2 for row in train)
@@ -62,7 +64,33 @@ def evaluate(points):
         raise ValueError("Non-finite prediction")
     def mae(values):
         return sum(abs(p-a) for p,a in zip(values,actual))/len(actual)
-    results=[{"feature_at":r[2].isoformat(),"outcome_at":r[3].isoformat(),"prediction":p,"actual":r[1]} for r,p in zip(test,pred)]
-    return {"train_count":len(train),"test_count":len(test),"slope":slope,"intercept":intercept,
+    # Calibrate an empirical error band using observations after fitting but before holdout.
+    errors=sorted(abs(intercept+slope*x-y) for x,y,_,_ in calibration)
+    if not all(math.isfinite(e) for e in errors):
+        raise ValueError("Non-finite calibration error")
+    rank=math.ceil(.8*(len(errors)+1))
+    radius=errors[rank-1]
+    bounds=[(p-radius,p+radius) for p in pred]
+    if not all(math.isfinite(low) and math.isfinite(high) for low,high in bounds):
+        raise ValueError("Non-finite error band")
+
+    def correlation(sample):
+        xs=[r[0] for r in sample]
+        ys=[r[1] for r in sample]
+        mx,my=sum(xs)/len(xs),sum(ys)/len(ys)
+        sx=math.sqrt(sum((x-mx)**2 for x in xs))
+        sy=math.sqrt(sum((y-my)**2 for y in ys))
+        if not sx or not sy or not math.isfinite(sx*sy):
+            return None
+        value=sum((x-mx)*(y-my) for x,y in zip(xs,ys))/(sx*sy)
+        return max(-1.,min(1.,value)) if math.isfinite(value) else None
+
+    results=[{"feature_at":r[2].isoformat(),"outcome_at":r[3].isoformat(),"prediction":p,
+              "actual":r[1],"low":low,"high":high} for r,p,(low,high) in zip(test,pred,bounds)]
+    coverage=sum(low<=value<=high for (low,high),value in zip(bounds,actual))/len(actual)
+    return {"train_count":len(train),"calibration_count":len(calibration),"test_count":len(test),
+            "calibration_last_outcome":calibration[-1][3].isoformat(),"slope":slope,"intercept":intercept,
+            "train_correlation":correlation(train),"test_correlation":correlation(test),
+            "error_radius":radius,"target_coverage":.8,"observed_coverage":coverage,
             "mae":mae(pred),"zero_return_mae":mae([0]*len(actual)),
             "mean_return_mae":mae([ym]*len(actual)),"results":results}
