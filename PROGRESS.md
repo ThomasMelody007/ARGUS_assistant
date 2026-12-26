@@ -33,3 +33,5 @@ Windows CI runs 51972878418, 51972955685 and 51973035647 passed hardware, local 
 Voice foundation: offline WAV transcription and bounded microphone capture via optional Vosk/sounddevice dependencies. WAV validation and transcript aggregation tested locally using fixtures. No model/microphone available to verify real recognition.
 
 Voice interface wired; microphone is off by default and recording is bounded. SAPI speech is opt-in. No actual audio or wake word verification yet.
+
+Local productivity foundation: encrypted planner store supports tasks, events and notes, UTC-normalised deadlines, completion status and due-task queries. Tests passed locally; calendar/email integrations and reminders UI not yet implemented.

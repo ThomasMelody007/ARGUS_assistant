@@ -23,3 +23,4 @@
 - Add live system monitoring with CPU, memory, storage and network statistics, plus hardware model guidance.
 - Implement optional offline Vosk audio transcription and bounded opt-in microphone capture.
 - Add opt-in voice page with local model selection, recording controls, transcription, Windows SAPI speech and chat handoff.
+- Add encrypted local planner with tasks, events, notes, completion tracking and due-task queries.

@@ -10,9 +10,10 @@ class MemoryUnavailable(RuntimeError):
     pass
 
 class MemoryStore:
-    def __init__(self, path, credentials):
+    def __init__(self, path, credentials, key_name="memory-encryption-key"):
         self.path = path
         self.credentials = credentials
+        self.key_name = key_name
 
     @contextmanager
     def session(self):
@@ -22,12 +23,12 @@ class MemoryStore:
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 db.execute("CREATE TABLE IF NOT EXISTS memories (id TEXT PRIMARY KEY, ciphertext BLOB NOT NULL)")
-                key = self.credentials.get("memory-encryption-key")
+                key = self.credentials.get(self.key_name)
                 if key is None:
                     if db.execute("SELECT 1 FROM memories LIMIT 1").fetchone():
                         raise MemoryUnavailable("Memory encryption key is missing; existing data was preserved")
                     key = Fernet.generate_key().decode("ascii")
-                    self.credentials.store("memory-encryption-key", key)
+                    self.credentials.store(self.key_name, key)
                 yield db, Fernet(key.encode("ascii"))
         finally:
             db.close()
