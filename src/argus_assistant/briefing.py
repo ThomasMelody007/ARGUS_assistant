@@ -16,8 +16,8 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             due = planner.due(now)
             lines += ["", "Today's calendar"]
             lines += [f"• {datetime.fromisoformat(row['when']).astimezone(now.tzinfo).strftime('%H:%M')} — {row['title']}" for row in events] or ["No local events today."]
-            lines += ["", "Due tasks"]
-            lines += [f"• {row['title']}" for row in due] or ["No overdue local tasks."]
+            lines += ["", "Due tasks and assignments"]
+            lines += [f"• {row.get('module', '') + ' — ' if row.get('module') else ''}{row['title']}" for row in due] or ["No overdue local tasks or assignments."]
         except Exception:
             lines += ["", "Planner: unavailable (secure storage could not be opened)"]
     if timetable is not None:

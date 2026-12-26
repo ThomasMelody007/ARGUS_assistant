@@ -41,6 +41,14 @@ class PlannerPage(QWidget):
         self.title = QLineEdit()
         self.title.setPlaceholderText("New entry title")
         layout.addWidget(self.title)
+        self.module = QLineEdit()
+        self.module.setPlaceholderText("University module or course")
+        self.module.setAccessibleName("University module")
+        self.module.setMaxLength(120)
+        if kind == "assignment":
+            layout.addWidget(self.module)
+        else:
+            self.module.hide()
         self.notes = QPlainTextEdit()
         self.notes.setPlaceholderText("Notes")
         self.notes.setMaximumHeight(100)
@@ -49,7 +57,7 @@ class PlannerPage(QWidget):
         self.when = QDateTimeEdit(QDateTime.currentDateTime())
         self.when.setCalendarPopup(True)
         self.when.setDisplayFormat("ddd d MMM yyyy HH:mm")
-        if kind == "event":
+        if kind in ("event", "assignment"):
             self.has_date.setChecked(True)
             self.has_date.setVisible(False)
         else:
@@ -65,7 +73,7 @@ class PlannerPage(QWidget):
         add = QPushButton("Add")
         add.clicked.connect(self.add)
         buttons.addWidget(add)
-        if kind == "task":
+        if kind in ("task", "assignment"):
             done = QPushButton("Toggle complete")
             done.clicked.connect(self.toggle)
             buttons.addWidget(done)
@@ -90,7 +98,8 @@ class PlannerPage(QWidget):
         for row in rows:
             when = datetime.fromisoformat(row["when"]).astimezone().strftime("%d %b %Y · %H:%M") if row["when"] else ("" if self.kind == "note" else "No deadline")
             prefix = "Completed · " if row["done"] else ""
-            item = QListWidgetItem(prefix + row["title"] + (" · " + when if when else ""))
+            module = row.get("module", "")
+            item = QListWidgetItem(prefix + (module + " · " if module else "") + row["title"] + (" · " + when if when else ""))
             item.setData(Qt.ItemDataRole.UserRole, row["id"])
             self.items.addItem(item)
         self.status.setText(f"{len(rows)} entries")
@@ -108,12 +117,13 @@ class PlannerPage(QWidget):
     def add(self):
         try:
             when = datetime.fromtimestamp(self.when.dateTime().toSecsSinceEpoch(), timezone.utc) if self.has_date.isChecked() else None
-            self.service().add(self.kind, self.title.text(), when, self.notes.toPlainText())
+            self.service().add(self.kind, self.title.text(), when, self.notes.toPlainText(), self.module.text())
             self.title.clear()
+            self.module.clear()
             self.notes.clear()
             self.refresh()
         except ValueError:
-            self.status.setText("Enter a valid title and date.")
+            self.status.setText("Enter a valid title, date and module (for assignments).")
         except Exception:
             self.status.setText("Could not save entry securely.")
 

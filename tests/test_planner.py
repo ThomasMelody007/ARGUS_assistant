@@ -34,3 +34,24 @@ class PlannerTests(unittest.TestCase):
             planner = Planner(Path(tmp) / "planner.db", Vault())
             with self.assertRaises(ValueError):
                 planner.add("event", "No time")
+
+    def test_assignments(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            vault = Vault()
+            path = Path(tmp) / "planner.db"
+            planner = Planner(path, vault)
+            now = datetime.now(timezone.utc)
+            ident = planner.add("assignment", "Report", now, "Research notes", "Security")
+            self.assertEqual(planner.due(now)[0]["module"], "Security")
+            self.assertEqual(planner.list("task"), [])
+            with self.assertRaises(ValueError):
+                planner.add("assignment", "Missing module", now)
+            with self.assertRaises(ValueError):
+                planner.add("assignment", "Missing deadline", module="Security")
+            planner.set_done(ident)
+            row = Planner(path, vault).list("assignment")[0]
+            self.assertTrue(row["done"])
+            self.assertEqual(row["module"], "Security")
+            self.assertEqual(row["notes"], "Research notes")
+            self.assertFalse(planner.due(now))
+            self.assertNotIn(b"Security", path.read_bytes())

@@ -25,3 +25,20 @@ def test_task_page(tmp_path):
         assert planner.list("task")[0]["done"]
     finally:
         page.close()
+
+
+def test_assignment_page(tmp_path):
+    app = QApplication.instance() or QApplication([])
+    planner = Planner(tmp_path / "planner.db", Vault())
+    page = PlannerPage(None, "assignment", planner)
+    try:
+        page.title.setText("Coursework")
+        page.module.setText("Digital Forensics")
+        page.add()
+        assert page.items.count() == 1
+        assert "Digital Forensics" in page.items.item(0).text()
+        page.items.setCurrentRow(0)
+        page.toggle()
+        assert planner.list("assignment")[0]["done"]
+    finally:
+        page.close()

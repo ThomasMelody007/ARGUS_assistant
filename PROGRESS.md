@@ -58,3 +58,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Source update workflow now checks refusal of dirty tracked changes, real local fast-forward update and updated application startup. First Windows update-job result pending; this is not a signed production updater.
 
 - Windows source-update workflow [51980077010](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51980077010) passed dirty-change refusal, isolated fast-forward and updated startup.
+
+- Added local university assignment tracking (module, deadline, notes and completion), included in due reminders and briefing. Backend verified; Windows UI verification pending.

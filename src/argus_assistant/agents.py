@@ -62,8 +62,8 @@ def default_registry(runtime):
         return "\n".join(f"{c}: priced value {v['known_value']:,.2f}; P&L {v['known_pnl']:,.2f}; unpriced {v['unpriced']}" for c,v in totals.items()) or "No manually recorded holdings."
     def productivity():
         planner=Planner(root/"planner.db",Credentials())
-        tasks=planner.list("task")
-        return f"{sum(not t['done'] for t in tasks)} open tasks · {len(planner.due())} due · {len(planner.list('event'))} calendar entries"
+        tasks=planner.list("task") + planner.list("assignment")
+        return f"{sum(not t['done'] for t in tasks)} open tasks/assignments · {len(planner.due())} due · {len(planner.list('event'))} calendar entries"
     def habits():
         rows=Habits(root/"habits.db",Credentials()).list()
         return "\n".join(f"{r['name']}: {'done today' if r['today'] else 'open today'} · streak {r['streak']} days" for r in rows) or "No tracked habits."
