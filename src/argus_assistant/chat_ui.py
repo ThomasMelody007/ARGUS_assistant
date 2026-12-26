@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QPushButton, QCheckBox, QSizePolicy,
 )
 from .ai import Ollama, Cancelled
+from .hardware import detect_hardware, recommend_installed
 
 class ChatPage(QWidget):
     def __init__(self, runtime, provider=None):
@@ -79,7 +80,16 @@ class ChatPage(QWidget):
         self.update_buttons()
         def work():
             try:
-                self.events.put(("models", self.provider.models()))
+                if hasattr(self.provider,"catalog"):
+                    catalog=self.provider.catalog()
+                    recommended=None
+                    try:
+                        recommended=recommend_installed(catalog,detect_hardware())
+                    except Exception:
+                        pass
+                    self.events.put(("catalog",([m["name"] for m in catalog],recommended)))
+                else:
+                    self.events.put(("models", self.provider.models()))
             except Exception:
                 self.events.put(("error", "Local Ollama is unavailable. Start it and install a local model."))
         self.runtime.tasks.submit(work)
@@ -145,7 +155,16 @@ class ChatPage(QWidget):
                 self.answer += value
                 changed = True
             else:
-                if kind == "models":
+                if kind == "catalog":
+                    names,recommended=value
+                    self.models.clear()
+                    self.models.addItems(names)
+                    if recommended:
+                        self.models.setCurrentText(recommended)
+                        self.status.setText(f"Suggested {recommended} using model file size and available RAM/VRAM. Not a speed or compatibility guarantee.")
+                    else:
+                        self.status.setText("Select an installed model; no conservative size recommendation available." if names else "No installed local models found.")
+                elif kind == "models":
                     self.models.clear()
                     self.models.addItems(value)
                     self.status.setText("Select an installed model." if value else "No installed local models found.")

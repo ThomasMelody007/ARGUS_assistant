@@ -175,3 +175,5 @@
 - Consolidated the resumable checkpoint after 91-test Windows verification, successful dependency audits and rendered UI inspection; preserved earlier chronology, updated roadmap scope, and documented live verification/release boundaries.
 
 - Adjusted local chat transcript height to the window height and added a compact 950×650 send-control visibility assertion after visual inspection.
+
+- Added conservative installed-model size recommendations using detected available memory and reported NVIDIA VRAM, with explicit compatibility/performance caveats and no automatic downloads.

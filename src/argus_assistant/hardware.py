@@ -70,3 +70,13 @@ def recommend_size(hardware):
     if available >= 3:
         return "1–2B quantised CPU model."
     return "Insufficient available RAM for a comfortable local model."
+
+
+def recommend_installed(catalog,hardware):
+    """File-size heuristic with memory headroom; not an inference benchmark."""
+    ram_budget=hardware.available_ram_bytes*0.5
+    vram_budget=max((gpu.vram_mib*1024**2*0.6 for gpu in hardware.gpus),default=0)
+    budget=max(ram_budget,vram_budget if hardware.available_ram_bytes>=2*GIB else 0)
+    fits=[m for m in catalog if isinstance(m.get("name"),str) and type(m.get("size")) is int
+          and 0<m["size"]<=budget and "embed" not in m["name"].casefold()]
+    return max(fits,key=lambda m:m["size"])["name"] if fits else None

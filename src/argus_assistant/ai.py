@@ -31,7 +31,7 @@ class Ollama:
         if response.status != 200:
             raise ProviderError(f"Ollama returned HTTP {response.status}")
 
-    def models(self):
+    def catalog(self):
         conn = self._connection()
         try:
             conn.request("GET", "/api/tags")
@@ -41,11 +41,14 @@ class Ollama:
             if len(raw) > 1024 * 1024:
                 raise ProviderError("Model list exceeded limit")
             result = json.loads(raw)
-            return [m["name"] for m in result.get("models", []) if isinstance(m, dict) and local_model(m)]
+            return [{"name":m["name"],"size":m["size"]} for m in result.get("models", []) if isinstance(m, dict) and local_model(m)]
         except (OSError, ValueError, http.client.HTTPException) as exc:
             raise ProviderError("Local Ollama is unavailable or returned invalid data") from exc
         finally:
             conn.close()
+
+    def models(self):
+        return [item["name"] for item in self.catalog()]
 
     def stream(self, model, messages, cancel=None):
         cancel = cancel or Event()
