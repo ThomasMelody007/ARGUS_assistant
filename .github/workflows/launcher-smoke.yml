@@ -64,3 +64,54 @@ jobs:
           Pop-Location
           # The preceding native commands intentionally returned 1; assertions checked both.
           exit 0
+      - name: Simulate modern launcher missing-runtime return codes
+        if: matrix.python-version == '3.12'
+        shell: pwsh
+        run: |
+          $env:ARGUS_TEST_REAL_PYTHON = (Get-Command python.exe).Source
+          $root = Join-Path $env:RUNNER_TEMP 'ARGUS runtime probe fixture'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          Copy-Item scripts/bootstrap.bat -Destination $root
+          Push-Location $root
+          @'
+          @echo off
+          echo Placeholder launcher returned success without Python
+          exit /b 0
+          '@ | Set-Content -LiteralPath python.cmd -Encoding ascii
+          @'
+          @echo off
+          if "%~1"=="-3.12" goto :installed
+          echo ERROR: No runtime installed that matches %~1.
+          exit /b -1
+          :installed
+          "%ARGUS_TEST_REAL_PYTHON%" %2 %3 %4
+          exit /b %errorlevel%
+          '@ | Set-Content -LiteralPath py.cmd -Encoding ascii
+          $output = cmd /c bootstrap.bat 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Host $output
+          if ($code -ne 0 -or $output -notmatch 'Creating local environment using Python 3.12' -or $output -match 'Creating local environment using Python 3.11') { throw 'Launcher failed to skip missing runtime' }
+          $actual = & .venv\Scripts\python.exe -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
+          if ($actual -ne '3.12') { throw 'Incorrect Python selected' }
+          # New isolated folder, no interpreter ever reaches the required probe marker.
+          Pop-Location
+          $missing = Join-Path $env:RUNNER_TEMP 'ARGUS no runtime fixture'
+          New-Item -ItemType Directory -Path $missing | Out-Null
+          Copy-Item scripts/bootstrap.bat -Destination $missing
+          Push-Location $missing
+          @'
+          @echo off
+          echo No Python runtime was launched
+          exit /b 0
+          '@ | Set-Content -LiteralPath python.cmd -Encoding ascii
+          @'
+          @echo off
+          echo ERROR: No runtime installed that matches %~1.
+          exit /b -1
+          '@ | Set-Content -LiteralPath py.cmd -Encoding ascii
+          $output = cmd /c bootstrap.bat 2>&1 | Out-String
+          $code = $LASTEXITCODE
+          Write-Host $output
+          if ($code -ne 1 -or $output -notmatch 'py install 3.11' -or (Test-Path '.venv')) { throw 'Missing-runtime guidance failed' }
+          Pop-Location
+          exit 0

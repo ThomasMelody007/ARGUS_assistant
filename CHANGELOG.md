@@ -233,3 +233,5 @@
 - Documented source ZIP extraction and local startup diagnostics; packaged desktop failures now record their exception type in the actual ARGUS application logger without recording private content.
 
 - Verified launcher repair on Python 3.11 and 3.12, clean extracted ZIP paths with spaces, incomplete-source diagnostics, 132 Windows tests and portable EXE startup. Source update smoke passed.
+
+- Fixed modern Python install manager false-positive interpreter detection: require exact zero exit code and a Python-generated sentinel, skip unavailable runtimes, try other installed versions, preserve unsuccessful environment attempts, and explain the `py install 3.11` remedy.

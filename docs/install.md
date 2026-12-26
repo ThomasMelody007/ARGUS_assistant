@@ -26,7 +26,7 @@ require physical-device testing. Do not bypass organisational security policy.
 Extract the complete repository ZIP into a writable local directory. Running a
 single batch file directly from the Windows ZIP preview cannot find the other
 source files. INSTALL.bat locates 64-bit Python 3.11–3.14 via PATH or the Python
-launcher; 3.11 is recommended. It preserves an incomplete `.venv` under a new
+launcher; 3.11 is recommended. With the modern Python install manager, if no supported runtime is present run `py install 3.11` in Command Prompt. It preserves an incomplete `.venv` under a new
 `.venv-broken-*` directory, and RUN.bat automatically installs/repairs an
 incomplete source environment. It may need internet access for dependencies.
 

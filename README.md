@@ -46,7 +46,7 @@ The build also includes optional user-level PowerShell installation/removal scri
 
 ## If installation or launch fails
 
-The updated batch files keep the window open on errors and show the failing step.
+The updated batch files keep the window open on errors and show the failing step. If the Windows Python install manager reports a missing runtime, open Command Prompt and run `py install 3.11`, then run INSTALL.bat again.
 Installation details are written to `.argus-logs/install.log`; application startup output is written to `.argus-logs/run.log`. These are in your extracted project folder and may include private local paths.
 If you need a Python-free launch, download the `ARGUS-Assistant-Windows` artifact from a successful [Windows build](https://github.com/ThomasMelody007/ARGUS_assistant/actions/workflows/ci.yml), extract the entire artifact and open `ARGUS-Assistant.exe` alongside its `_internal` directory.
 
