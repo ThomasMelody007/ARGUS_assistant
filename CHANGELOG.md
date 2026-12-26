@@ -87,3 +87,5 @@
 - Added an encrypted Habits tab in Tasks for manual daily completions, streaks, weekly counts and explicit deletion.
 
 - Added encrypted recurring weekly timetable storage with validated weekday/start/end time and explicit location; included in private backups.
+
+- Added the weekly timetable tab and recurring daily timetable entries to local briefing generation.

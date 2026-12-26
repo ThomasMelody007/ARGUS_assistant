@@ -71,3 +71,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Habit tracking desktop tab implemented; Windows UI smoke verification queued.
 
 - Weekly timetable backend implemented and unit-tested; UI and briefing integration next.
+
+- Weekly timetable UI and daily briefing integration implemented; recurring entries use local wall-clock time and do not generate external events.

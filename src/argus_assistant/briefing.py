@@ -3,7 +3,7 @@ from .system_monitor import Sampler
 
 EXTERNAL_SECTIONS = ("Weather", "Email", "News", "Travel", "Banking", "Investments", "Fitness", "Global intelligence")
 
-def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None):
+def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None):
     now = now or datetime.now().astimezone()
     lines = [f"Daily briefing · {now.strftime('%A, %d %B %Y %H:%M %Z')}"]
     if planner is None:
@@ -20,6 +20,13 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             lines += [f"• {row['title']}" for row in due] or ["No overdue local tasks."]
         except Exception:
             lines += ["", "Planner: unavailable (secure storage could not be opened)"]
+    if timetable is not None:
+        try:
+            events=timetable.list(now.weekday())
+            lines += ["", "Today’s recurring timetable"]
+            lines += [f"• {event['start']}–{event['end']} — {event['title']}" for event in events] or ["No recurring events today."]
+        except Exception:
+            lines += ["", "Weekly timetable unavailable"]
     try:
         sample = (sampler or Sampler()).sample()
         lines += ["", f"System: memory {sample.memory_percent:.0f}% used; storage {sample.disk_percent:.0f}% used."]

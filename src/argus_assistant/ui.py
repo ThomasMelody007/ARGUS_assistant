@@ -15,6 +15,7 @@ from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
 from .reminders_ui import RemindersPage
 from .habits_ui import HabitsPage
+from .timetable_ui import TimetablePage
 from .planner import Planner
 from .security import Credentials
 from .briefing_ui import BriefingPage
@@ -184,7 +185,10 @@ class MainWindow(QMainWindow):
             elif section == "Daily Briefing":
                 body.addWidget(BriefingPage(runtime, self.open_voice_text), 1)
             elif section == "Calendar":
-                body.addWidget(PlannerPage(runtime, "event"), 1)
+                calendar_tabs = QTabWidget()
+                calendar_tabs.addTab(PlannerPage(runtime, "event"), "Calendar")
+                calendar_tabs.addTab(TimetablePage(runtime), "Weekly timetable")
+                body.addWidget(calendar_tabs, 1)
             elif section == "Tasks":
                 planner_tabs = QTabWidget()
                 planner_tabs.addTab(PlannerPage(runtime, "task"), "Tasks")

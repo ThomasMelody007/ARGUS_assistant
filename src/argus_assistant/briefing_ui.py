@@ -8,6 +8,7 @@ from .storage import get_setting, set_setting
 from .weather import WeatherClient, coordinates
 from .finance import Ledger
 from .investments import Portfolio
+from .timetable import Timetable
 
 class BriefingPage(QWidget):
     def __init__(self, runtime, speak_callback):
@@ -97,6 +98,10 @@ class BriefingPage(QWidget):
                 planner = Planner(self.runtime.config.root / "planner.db", Credentials())
             except Exception:
                 planner = None
+            try:
+                timetable=Timetable(self.runtime.config.root/"timetable.db",Credentials())
+            except Exception:
+                timetable=None
             ledger=portfolio=None
             if include_finance:
                 try:
@@ -104,7 +109,7 @@ class BriefingPage(QWidget):
                     portfolio=Portfolio(self.runtime.config.root/"investments.db",Credentials())
                 except Exception:
                     pass
-            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio)
+            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable)
         self.future = self.runtime.tasks.submit(work)
 
     def poll(self):
