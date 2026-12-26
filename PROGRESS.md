@@ -87,3 +87,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - File search UI implemented and queued for Windows smoke tests.
 
 - Backup validation and same-key recovery fixture tests passed. Actual Windows vault recovery after physical reinstall remains a separate release gate.
+
+- Backup validation UI now available; full Windows CI pending.

@@ -107,3 +107,5 @@
 - Hardened local name search directory traversal against linked folders and out-of-scope resolved paths.
 
 - Added backup manifest and SQLite consistency verification without restoring user files, including tests for encrypted record recovery with the original key and rejection of unexpected archive paths.
+
+- Added non-destructive backup verification in Settings, with clear separation between archive consistency and credential-key recovery.

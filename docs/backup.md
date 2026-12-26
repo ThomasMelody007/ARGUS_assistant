@@ -13,3 +13,9 @@ manifest and copy only the listed databases to the workspace. Never replace or
 delete the original vault keys. If those keys are lost, encrypted records cannot
 be recovered through this backup. Automated recovery, cross-device migration
 and comprehensive recovery validation are not yet implemented.
+
+Settings includes Verify existing backup. This verifies the archive manifest,
+allowed database filenames and SQLite consistency in a temporary directory,
+without overwriting the current workspace. It does not prove the original
+credential-vault keys are available. A test recovers encrypted records using
+the original fixture key and confirms recovery fails without that key.
