@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [52006081443](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006081443) passed 117 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [52006501605](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006501605) passed 123 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -186,7 +186,7 @@ Users can communicate naturally through supported microphone and voice systems, 
 
 Enable ARGUS to interact with Windows safely.
 
-- [ ] Stage 1 — Application discovery.
+- [x] Stage 1 — Application discovery.
 - [ ] Stage 2 — Application launching and closing.
 - [x] Stage 3 — File and folder search.
 - [ ] Stage 4 — Approved file management.

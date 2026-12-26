@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [52006081443](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006081443), commit `ebebe03` — **117 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
+**Last verified Windows run:** [52006501605](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006501605), commit `996e8be` — **123 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
 **Latest verified dependency scan:** [51979413480](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979413480) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. Calendar dependency scan also passed.
 **Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; run 51980465214 passed and the rendered compact screenshot was visually checked. This is offscreen UI validation, not physical accessibility certification.
 
@@ -16,19 +16,19 @@ Full chronological implementation and verification records: [docs/progress-histo
 | AI | Hardware recommendations, local Ollama streaming, isolated optional OpenAI prompt, encrypted chat archives, explicit local memory context, local embedding ranking | Live model inference and performance, AMD/Intel GPU mapping, automatic model routing, persistent vector storage |
 | Voice | Offline Vosk/WAV and bounded recording, Windows speech UI, manual handoff | Actual microphone and audio output, wake word, latency, continuous hands-free flow |
 | Productivity | Local tasks/events/notes, daily habits, weekly timetable, task reminders; timed ICS import, assignments, goals, local email drafting and weekly reviews | Live calendar/email, recurrence expansion, external university/email integration and alarms when app closed |
-| Briefing | Date, local tasks/calendar/timetable/system, approved recent weather and manual finance/portfolio summaries, explicit encrypted history | Live data feeds, personal news, travel, fitness and history |
+| Briefing | Date, local tasks/calendar/timetable/system, approved recent weather and manual finance/portfolio summaries, explicit encrypted history; configurable sections and upcoming deadlines | Live data feeds, personal news, travel, fitness and physical spoken briefing tests |
 | Memory | Encrypted CRUD, keyword search, explicit context handoff, on-demand local embeddings | Actual semantic inference and approved automatic retrieval |
 | Finance | Manual encrypted accounts, atomic statement import, balances, budgets, savings, estimated recurring outflows | Authorised banking, live reconciliation, auto categorisation, reports and cash-flow modelling |
 | Investments | Manual holdings, price history, valuations, P&L, allocations, dividends, watchlist and mathematical projections | Live prices, broker access, authenticated investment data and risk analysis |
-| Research | Bounded local document discovery/extraction, explicit evidence history, local embeddings, optional public web-search tab with validated clickable citations | Real model web research, OCR, robust source quality evaluation and persistent document index |
+| Research | Bounded local document discovery/extraction, explicit evidence history, local knowledge search, summary prompt handoff, local embeddings, optional public web-search tab with validated clickable citations | Real model web research, OCR, robust source quality evaluation and persistent document index |
 | Coding | Scoped source inventory/preview and editable local review prompt, read-only Git status | GitHub authentication, approved edits, automated testing and terminal workflows |
-| Computer | System readings and report export, explicit Windows utility launch, process list, scoped name search and approved file copying/folder creation | Actual utility launches on physical Windows, volume/settings, additional file controls and process management |
+| Computer | System readings and report export, explicit Windows utility launch, registered application inventory, process list, scoped name search and approved file copying/folder creation | Actual utility launches on physical Windows, volume/settings, additional file controls and process management |
 | Global intelligence | OSIRIS aggregate adapters, historical observations, external map and cached specialist | Live API verification, embedded map/layers, partner data/licensing, additional feeds |
 | Predictive research | Chronological CSV benchmark, purge boundary, naive baselines, evaluated historical outcome | Data alignment, genuine validated forecast model, calibration, exposure and paper-trading simulation |
 | ARGUS ecosystem | Actual ARGUS System export import, proposed aggregate partner schema | Live authenticated feeds from System/Sentinel/Vision/Performance/Identity and notifications |
 | Agents | Fixed approved specialists, intent suggestions, local cancellation and metadata activity | Broad AI model routing, collaboration, specialist coverage and real external actions |
 | Skills | Strict local declarative format and opt-in daily system automation | Community catalogue, isolated executable extension runtime and richer workflow builder |
-| Security | Default-off provider gate, explicit consent, native key storage, backup verification, screen-privacy PIN, successful dependency scan | Windows Hello, independent review, physical reinstall/key recovery, complete data lifecycle and supply-chain tests |
+| Security | Default-off provider gate, explicit consent, native key storage, backup verification and staging-folder recovery, screen-privacy PIN, successful dependency scan | Windows Hello, independent review, physical reinstall/key recovery, complete data lifecycle and supply-chain tests |
 | Release | CI portable executable, user-level install/remove and verified offscreen previews | Signed production installer, secure updates/rollback, final full spec audit and stable tag |
 
 ## Resume next
@@ -47,7 +47,7 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Keep user keys and real data outside Git. Do not claim production security based only on dependency scan.
 - User has approved meaningful incremental commits; keep CHANGELOG.md and this checkpoint current.
 
-- Light-theme screenshot verified readable. Compact screenshot showed chat controls below viewport; added window-height adaptive transcript and a compact visibility regression test. Re-render pending.
+- Light-theme screenshot verified readable. Compact screenshot showed chat controls below viewport; added window-height adaptive transcript and a compact visibility regression test. Re-rendered and visually checked in run 51980465214.
 
 - Local Ollama model discovery now recommends an installed candidate based on file size and memory headroom. Real GPU offload, model capabilities and inference speed remain unverified.
 
@@ -81,14 +81,16 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Available local unittest suite passed 87 tests; 18 modules require absent UI/test/calendar dependencies and are covered by Windows CI. Added explicit desktop consent and discovery tests; queued.
 
-- Added Windows registered-application discovery, metadata-only, including fixture tests and a real Windows registry-read test queued in CI. This does not launch or close arbitrary apps.
+- Added Windows registered-application discovery, metadata-only, including fixture tests and a real Windows registry-read test passed in run 52006313105. This does not launch or close arbitrary apps.
 
 - Added verified recovery extraction into a separate new folder, refusing existing target and requiring approval. Backend tests passed; physical key recovery and active workspace migration remain open.
 
-- Added desktop recovery-approval test confirming denied extraction does nothing, approved extraction preserves current data and creates a separate recovery copy. Windows CI pending.
+- Added desktop recovery-approval test confirming denied extraction does nothing, approved extraction preserves current data and creates a separate recovery copy. Windows CI passed in run 52006501605.
 
 - Added local personal knowledge search with source opt-in (memories, notes, research) and bounded keyword-ranked excerpts. Backend tests passed; Windows CI pending. Persistent semantic indexing remains open.
 
 - Added configurable daily briefing section selection and compact output; disabled sections are not accessed, and omitted list entries are disclosed. Backend passed; Windows verification pending.
 
 - Added upcoming seven-day deadlines and explicitly approved manual account balances/recurring-outflow estimates to daily briefing. No predictions or confirmed payment claims; backend tests passed.
+
+- Current available local backend run: 95 tests, one expected Windows registry-only skip, 22 dependency-limited modules reserved for Windows CI. Added dedicated knowledge-source selection UI test.

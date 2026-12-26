@@ -219,3 +219,5 @@
 - Added saved daily-briefing section toggles and compact mode (three entries per calendar/task/timetable list). Disabled sections are not read; manual financial inclusion remains individually approved and never scheduled.
 
 - Expanded daily briefing to include upcoming dated assignments/tasks over seven days and, only when personal finance is explicitly approved, recorded balances and near-term recurring-outflow estimates. Clearly labels estimates as unconfirmed and records as non-live.
+
+- Verified Windows registered application discovery and recovery extraction (123 automated tests). Added a dedicated desktop test ensuring unselected personal knowledge sources are not displayed.
