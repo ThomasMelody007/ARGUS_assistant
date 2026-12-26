@@ -21,12 +21,12 @@ class Config:
         set_setting(self.database, "theme", value)
 
     def dashboard_card(self, key):
-        if key not in ("workspace", "ai", "connections"):
+        if key not in ("workspace", "ai", "connections", "system"):
             raise ValueError("Unknown dashboard card")
         return get_setting(self.database, "dashboard_" + key, "true") == "true"
 
     def set_dashboard_card(self, key, enabled):
-        if key not in ("workspace", "ai", "connections") or type(enabled) is not bool:
+        if key not in ("workspace", "ai", "connections", "system") or type(enabled) is not bool:
             raise ValueError("Invalid dashboard preference")
         set_setting(self.database, "dashboard_" + key, "true" if enabled else "false")
 

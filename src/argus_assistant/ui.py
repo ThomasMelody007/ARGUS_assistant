@@ -2,7 +2,7 @@ from PySide6.QtCore import Qt, QDateTime, QTimer
 from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QListWidget,
-    QStackedWidget, QFrame, QPushButton, QComboBox, QScrollArea, QListWidgetItem,
+    QStackedWidget, QFrame, QPushButton, QComboBox, QScrollArea, QListWidgetItem, QGridLayout,
     QSystemTrayIcon, QMenu, QStyle, QDialog, QCheckBox, QPlainTextEdit, QTabWidget,
 )
 from . import __version__
@@ -35,6 +35,7 @@ from .integration_ui import IntegrationsPage
 from .agents_ui import AgentsPage
 from .automation_ui import AutomationPage, SkillPage
 from .audit import recent_activity
+from .system_monitor import Sampler
 from .backup_ui import BackupPage
 from .lock_ui import LockDialog, configure_pin, disable_pin
 
@@ -81,6 +82,20 @@ def stylesheet(theme, font_family="Open Sans"):
     QPushButton:disabled {{ background: {border}; color: {muted}; }}
     QComboBox {{ padding: 8px; }}
     QScrollArea {{ border: none; }}
+    QLineEdit, QPlainTextEdit, QTextBrowser, QTableWidget, QDateEdit, QTimeEdit, QSpinBox {{
+        background: {surface}; border: 1px solid {border}; border-radius: 6px; padding: 6px;
+        selection-background-color: #167c6a; selection-color: white;
+    }}
+    QTabWidget::pane {{ background: {bg}; border: 1px solid {border}; border-radius: 8px; top: -1px; }}
+    QTabBar::tab {{ background: {surface}; color: {muted}; border: 1px solid {border}; padding: 10px 14px; margin-right: 3px; border-top-left-radius: 6px; border-top-right-radius: 6px; }}
+    QTabBar::tab:selected {{ color: {fg}; border-bottom: 3px solid #18a98c; }}
+    QHeaderView::section {{ background: {surface}; color: {muted}; padding: 7px; border: 0; border-bottom: 1px solid {border}; }}
+    QProgressBar {{ background: {surface}; border: 1px solid {border}; border-radius: 7px; text-align: center; min-height: 18px; }}
+    QProgressBar::chunk {{ background: #167c6a; border-radius: 6px; }}
+    QScrollBar:vertical {{ background: {bg}; width: 10px; margin: 0; }}
+    QScrollBar::handle:vertical {{ background: {border}; border-radius: 5px; min-height: 25px; }}
+    QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
+    QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
     """
 
 def label(text, role=None):
@@ -88,6 +103,7 @@ def label(text, role=None):
     if role:
         result.setObjectName(role)
     result.setWordWrap(True)
+    result.setTextFormat(Qt.TextFormat.PlainText)
     return result
 
 def panel(title, value, detail):
@@ -96,8 +112,10 @@ def panel(title, value, detail):
     layout = QVBoxLayout(frame)
     layout.setContentsMargins(18, 18, 18, 18)
     layout.addWidget(label(title, "muted"))
-    layout.addWidget(label(value, "value"))
-    layout.addWidget(label(detail, "muted"))
+    frame.value_label = label(value, "value")
+    frame.detail_label = label(detail, "muted")
+    layout.addWidget(frame.value_label)
+    layout.addWidget(frame.detail_label)
     return frame
 
 class MainWindow(QMainWindow):
@@ -147,18 +165,30 @@ class MainWindow(QMainWindow):
             if section == "Dashboard":
                 self.clock = label("", "value")
                 body.addWidget(self.clock)
-                for key, title, value, detail in [
-                    ("workspace", "Application", "Local workspace", "Data stored on this device."),
-                    ("ai", "AI providers", "Not configured", "Open AI Chat to connect to a local Ollama model."),
-                    ("connections", "Connected services", "None connected", "External data is not yet available."),
-                ]:
-                    card = panel(title, value, detail)
-                    self.dashboard_cards[key] = card
-                    body.addWidget(card)
+                cards = QGridLayout()
+                cards.setSpacing(14)
+                for index,(key,title,value,detail) in enumerate([
+                    ("workspace","Application","Local workspace","Data stored on this device."),
+                    ("ai","AI provider","Local Ollama","Find an installed local model in AI Chat."),
+                    ("connections","External providers","Disabled","Requests require opt-in in Settings."),
+                    ("system","System status","Sampling","Live CPU and memory utilisation."),
+                ]):
+                    card=panel(title,value,detail)
+                    self.dashboard_cards[key]=card
+                    cards.addWidget(card,index//2,index%2)
                     card.setVisible(runtime.config.dashboard_card(key))
-                quick = QPushButton("Quick access")
-                quick.clicked.connect(self.show_quick)
-                body.addWidget(quick)
+                cards.setColumnStretch(0,1)
+                cards.setColumnStretch(1,1)
+                body.addLayout(cards)
+                body.addWidget(label("Quick access","muted"))
+                shortcuts=QGridLayout()
+                shortcuts.setSpacing(10)
+                for i,name in enumerate(("AI Chat","Daily Briefing","Tasks","Finance","Global Intelligence","System")):
+                    button=QPushButton(name)
+                    button.clicked.connect(lambda checked=False,name=name:self.open_section(name))
+                    shortcuts.addWidget(button,i//3,i%3)
+                body.addLayout(shortcuts)
+                self.dashboard_sampler=Sampler()
             elif section == "AI Chat":
                 self.chat_page = ChatPage(runtime)
                 self.cloud_page = CloudPage(runtime)
@@ -234,7 +264,7 @@ class MainWindow(QMainWindow):
                 self.theme.currentTextChanged.connect(self.change_theme)
                 body.addWidget(self.theme)
                 body.addWidget(label("Dashboard cards"))
-                for key, title in [("workspace", "Local workspace"), ("ai", "AI provider status"), ("connections", "Connected services")]:
+                for key, title in [("workspace", "Local workspace"), ("ai", "AI provider status"), ("connections", "Connected services"), ("system", "System status")]:
                     toggle = QCheckBox(title)
                     toggle.setChecked(runtime.config.dashboard_card(key))
                     toggle.toggled.connect(lambda checked, key=key: self.set_card_visibility(key, checked))
@@ -407,6 +437,19 @@ class MainWindow(QMainWindow):
 
     def update_clock(self):
         self.clock.setText(QDateTime.currentDateTime().toString("dddd, d MMMM yyyy  ·  HH:mm:ss"))
+        if self.nav.currentRow()!=0:
+            return
+        if self.chat_page is not None:
+            count=self.chat_page.models.count()
+            self.dashboard_cards["ai"].detail_label.setText(f"{count} discovered local model(s)." if count else "Find installed local models in AI Chat.")
+        self.dashboard_cards["connections"].value_label.setText("Opted in" if self.runtime.config.external_allowed() else "Disabled")
+        self.dashboard_cards["connections"].detail_label.setText("External requests remain individually controlled." if self.runtime.config.external_allowed() else "Optional provider requests are blocked by default.")
+        try:
+            sample=self.dashboard_sampler.sample()
+            self.dashboard_cards["system"].value_label.setText(f"CPU {sample.cpu_percent:.0f}% · RAM {sample.memory_percent:.0f}%")
+            self.dashboard_cards["system"].detail_label.setText(f"Storage {sample.disk_percent:.0f}% used · live local sample")
+        except Exception:
+            self.dashboard_cards["system"].value_label.setText("Unavailable")
 
     def change_theme(self, theme):
         self.runtime.config.set_theme(theme)
