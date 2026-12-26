@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [52005827564](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52005827564) passed 111 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [52006081443](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006081443) passed 117 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 

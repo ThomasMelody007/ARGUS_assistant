@@ -42,7 +42,7 @@ The build also includes optional user-level PowerShell installation/removal scri
 | Integrations | ARGUS System telemetry export import; proposed aggregate schemas for other ARGUS products |
 | Agents/Automations | Fixed local summaries, deterministic specialist suggestions, individual sensitive-action consent, allowlisted daily system summary |
 | Skills Marketplace | Local declarative manifest installation/removal; no downloaded executable extensions |
-| Settings | Theme, card visibility, provider privacy gate, optional screen-privacy PIN, local activity and private backup export/verification |
+| Settings | Theme, card visibility, provider privacy gate, optional screen-privacy PIN, local activity and private backup export, verification and recovery extraction to a new folder |
 
 ## Optional services
 

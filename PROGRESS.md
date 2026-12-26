@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [52005827564](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52005827564), commit `04a176a` — **111 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
+**Last verified Windows run:** [52006081443](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006081443), commit `ebebe03` — **117 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
 **Latest verified dependency scan:** [51979413480](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979413480) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. Calendar dependency scan also passed.
 **Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; run 51980465214 passed and the rendered compact screenshot was visually checked. This is offscreen UI validation, not physical accessibility certification.
 
@@ -11,7 +11,7 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 | Area | Implemented preview | Remaining work |
 | --- | --- | --- |
-| Foundation | Transactional SQLite, native Windows credentials, worker pool, local metadata logs, tests, source and portable Windows builds, user-level install/removal | Full upgrade/rollback and physical deployment testing |
+| Foundation | Transactional SQLite, native Windows credentials, worker pool, local metadata logs, tests, source and portable Windows builds, user-level install/removal | Physical deployment, active workspace upgrade/rollback and key recovery |
 | UI | Branded dashboard with live CPU/RAM, themes, tabs, quick navigation, shortcuts, tray, icon, bundled fonts, actual CI screenshots | Full responsive/accessibility review and physical tray/notification behavior |
 | AI | Hardware recommendations, local Ollama streaming, isolated optional OpenAI prompt, encrypted chat archives, explicit local memory context, local embedding ranking | Live model inference and performance, AMD/Intel GPU mapping, automatic model routing, persistent vector storage |
 | Voice | Offline Vosk/WAV and bounded recording, Windows speech UI, manual handoff | Actual microphone and audio output, wake word, latency, continuous hands-free flow |
@@ -33,7 +33,7 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Resume next
 
-1. Check current Windows CI and compact scroll-viewport regression; resolve any regressions without suppressing findings.
+1. Check current Windows CI for research, file actions, registered app inventory and recovery extraction; resolve any regressions without suppressing findings.
 2. Continue remaining local roadmap features, especially accessibility and upgrade/recovery.
 3. Verify Ollama and physical audio/hardware, then authorised commercial provider access when available.
 4. Implement remaining external integrations with official scoped authentication and consent.
@@ -77,10 +77,12 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Added reviewable local document summary prompts using selected bounded excerpts and source markers, without automatic model submission. Live local inference remains unverified.
 
-- Added approved local file copying (no overwrite, 256 MiB cap) and folder creation; no automatic model actions, deletion or rename. Backend passed; Windows verification pending.
+- Added approved local file copying (no overwrite, 256 MiB cap) and folder creation; no automatic model actions, deletion or rename. Backend and Windows tests passed in run 52006081443.
 
 - Available local unittest suite passed 87 tests; 18 modules require absent UI/test/calendar dependencies and are covered by Windows CI. Added explicit desktop consent and discovery tests; queued.
 
 - Added Windows registered-application discovery, metadata-only, including fixture tests and a real Windows registry-read test queued in CI. This does not launch or close arbitrary apps.
 
 - Added verified recovery extraction into a separate new folder, refusing existing target and requiring approval. Backend tests passed; physical key recovery and active workspace migration remain open.
+
+- Added desktop recovery-approval test confirming denied extraction does nothing, approved extraction preserves current data and creates a separate recovery copy. Windows CI pending.
