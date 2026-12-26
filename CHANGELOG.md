@@ -38,3 +38,4 @@
 - Add manual portfolio dashboard with transparent price source, missing values, P&L and scenario calculator.
 - Add chronological one-step return research benchmark, strict holdout boundary and comparison against naive baselines.
 - Add historical evaluation interface with chronological holdout outcomes, benchmark errors and explicit limitations.
+- Add read-only ARGUS System telemetry import and validated aggregate snapshot interchange format.
