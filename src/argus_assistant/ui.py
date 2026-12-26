@@ -14,6 +14,7 @@ from .cloud_ui import CloudPage
 from .memory_ui import MemoryPage
 from .system_ui import SystemPage
 from .computer_ui import ComputerPage
+from .application_inventory_ui import ApplicationInventoryPage
 from .file_search_ui import FileSearchPage
 from .file_management_ui import FileManagementPage
 from .voice_ui import VoicePage
@@ -300,6 +301,7 @@ class MainWindow(QMainWindow):
                 system_tabs = AdaptiveTabs()
                 system_tabs.addTab(SystemPage(runtime), "Monitoring")
                 system_tabs.addTab(ComputerPage(runtime), "Computer utilities")
+                system_tabs.addTab(ApplicationInventoryPage(runtime), "Installed apps")
                 system_tabs.addTab(FileSearchPage(runtime), "File search")
                 system_tabs.addTab(FileManagementPage(runtime), "File actions")
                 body.addWidget(system_tabs, 1)

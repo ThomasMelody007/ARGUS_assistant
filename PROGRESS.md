@@ -80,3 +80,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added approved local file copying (no overwrite, 256 MiB cap) and folder creation; no automatic model actions, deletion or rename. Backend passed; Windows verification pending.
 
 - Available local unittest suite passed 87 tests; 18 modules require absent UI/test/calendar dependencies and are covered by Windows CI. Added explicit desktop consent and discovery tests; queued.
+
+- Added Windows registered-application discovery, metadata-only, including fixture tests and a real Windows registry-read test queued in CI. This does not launch or close arbitrary apps.

@@ -207,3 +207,5 @@
 - Added explicitly approved single-file copying and folder creation. Rejects existing destinations, links/reparse paths, invalid folder names and files above 256 MiB; no user-file deletion or rename.
 
 - Verified personal goals, briefing history, weekly review scheduling, email drafts and document discovery in Windows CI (up to 111 tests). Added desktop interaction coverage for file-action confirmation and document discovery.
+
+- Added read-only Windows registered application inventory from current-user and machine uninstall registry metadata, with deduplication and bounded results. No uninstall strings, executable paths or commands are read. Store/portable applications may be omitted.
