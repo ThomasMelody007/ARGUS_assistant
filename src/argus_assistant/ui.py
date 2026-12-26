@@ -11,6 +11,7 @@ from .memory_ui import MemoryPage
 from .system_ui import SystemPage
 from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
+from .briefing_ui import BriefingPage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -134,6 +135,8 @@ class MainWindow(QMainWindow):
             elif section == "Voice Assistant":
                 self.voice_page = VoicePage(runtime, self.use_voice_text)
                 body.addWidget(self.voice_page, 1)
+            elif section == "Daily Briefing":
+                body.addWidget(BriefingPage(runtime, self.open_voice_text), 1)
             elif section in ("Calendar", "Tasks"):
                 body.addWidget(PlannerPage(runtime, "event" if section == "Calendar" else "task"), 1)
             elif section == "System":
@@ -225,6 +228,11 @@ class MainWindow(QMainWindow):
         self.runtime.config.set_dashboard_card(key, checked)
         self.dashboard_cards[key].setVisible(checked)
         self.statusBar().showMessage("Dashboard preferences saved", 3000)
+
+    def open_voice_text(self, text):
+        if self.voice_page is not None:
+            self.voice_page.text.setPlainText(text)
+            self.open_section("Voice Assistant")
 
     def use_voice_text(self, text):
         if self.chat_page is not None:

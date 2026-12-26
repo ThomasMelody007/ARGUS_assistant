@@ -37,3 +37,5 @@ Voice interface wired; microphone is off by default and recording is bounded. SA
 Local productivity foundation: encrypted planner store supports tasks, events and notes, UTC-normalised deadlines, completion status and due-task queries. Tests passed locally; calendar/email integrations and reminders UI not yet implemented.
 
 Tasks and calendar are wired to the encrypted planner; Windows UI verification pending. External calendar, email, repeating reminders and habit tracking are not yet connected.
+
+Local briefing collects actual planner events, due tasks and system stats, with daily generation while running and user-controlled voice handoff. External feeds and history remain outstanding; scheduling/content tests passed locally.
