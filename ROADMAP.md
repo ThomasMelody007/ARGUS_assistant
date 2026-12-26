@@ -10,7 +10,7 @@
 - Recommended interface framework: PySide6
 - Initial version: v0.1.0
 - Target stable release: v1.0.0
-- Development status: Planned
+- Development status: In progress
 
 SPECIFICATION.md is the authoritative source for application requirements.
 
@@ -52,18 +52,18 @@ Establish a reliable foundation for the entire application.
 - [x] Stage 4 — Implement modular application architecture.
 - [x] Stage 5 — Implement application configuration management.
 - [x] Stage 6 — Implement local database and migrations.
-- [ ] Stage 7 — Implement secure credential storage.
-- [ ] Stage 8 — Implement application logging and error handling.
-- [ ] Stage 9 — Implement permission and authorisation foundations.
+- [x] Stage 7 — Implement secure credential storage.
+- [x] Stage 8 — Implement application logging and error handling.
+- [x] Stage 9 — Implement permission and authorisation foundations.
 - [x] Stage 10 — Implement asynchronous background task framework.
 - [ ] Stage 11 — Create INSTALL.bat, RUN.bat, BUILD.bat and UPDATE.bat.
 - [x] Stage 12 — Configure automated testing and GitHub Actions.
 - [x] Stage 13 — Create initial Windows build.
-- [ ] Stage 14 — Complete architecture review and documentation.
+- [x] Stage 14 — Complete architecture review and documentation.
 
 ### Verification notes
 
-Initial Windows CI is successful. Latest runtime smoke checks and OS credential vault verification are pending. Configuration and migration checks run locally.
+Windows CI run 51972793060 passed the runtime smoke test, credential-vault roundtrip, configuration and migration tests. Batch script execution and update verification remain pending.
 
 ### Completion requirements
 
@@ -75,20 +75,24 @@ Application launches successfully, configuration persists, database migrations w
 
 Develop the main ARGUS Assistant interface.
 
-- [ ] Stage 1 — ARGUS visual identity and application branding.
-- [ ] Stage 2 — Main desktop window.
-- [ ] Stage 3 — Sidebar and navigation system.
-- [ ] Stage 4 — Dashboard framework.
-- [ ] Stage 5 — Reusable interface components.
-- [ ] Stage 6 — Dark and light themes.
-- [ ] Stage 7 — Settings interface.
+- [x] Stage 1 — ARGUS visual identity and application branding.
+- [x] Stage 2 — Main desktop window.
+- [x] Stage 3 — Sidebar and navigation system.
+- [x] Stage 4 — Dashboard framework.
+- [x] Stage 5 — Reusable interface components.
+- [x] Stage 6 — Dark and light themes.
+- [x] Stage 7 — Settings interface.
 - [ ] Stage 8 — Notification system.
 - [ ] Stage 9 — Loading and startup experience.
 - [ ] Stage 10 — System tray integration.
 - [ ] Stage 11 — Keyboard shortcuts.
 - [ ] Stage 12 — Compact floating assistant.
-- [ ] Stage 13 — Customisable dashboard layout.
+- [x] Stage 13 — Customisable dashboard layout.
 - [ ] Stage 14 — Responsive layout and accessibility testing.
+
+### Verification notes
+
+Windows CI 51972793060 passed navigation, theme, dashboard preference and quick access tests. Native tray behaviour, full notification system, accessibility review and startup polish remain open.
 
 ### Completion requirements
 

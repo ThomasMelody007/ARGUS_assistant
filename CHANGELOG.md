@@ -17,3 +17,4 @@
 - Add hardware detection and conservative local-model size recommendations.
 - Add local-only Ollama model discovery and streaming chat transport with protocol tests and setup documentation.
 - Add local chat interface with model selection, streaming, cancellation, session context and clear unavailable states.
+- Verify Windows batch scripts and packaged executable in CI; mark verified foundation/UI roadmap tasks.

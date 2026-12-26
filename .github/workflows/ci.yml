@@ -10,13 +10,27 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest -q
+      - name: Install through Windows script
+        shell: cmd
+        run: INSTALL.bat
+      - name: Automated tests
+        run: .venv/Scripts/python.exe -m pytest -q
       - name: Desktop smoke test
         env:
           QT_QPA_PLATFORM: offscreen
-        run: python -m argus_assistant --smoke-test
-      - run: python -m PyInstaller --noconfirm --windowed --name ARGUS-Assistant --paths src scripts/launch.py
+        shell: cmd
+        run: RUN.bat --smoke-test
+      - name: Build through Windows script
+        shell: cmd
+        run: BUILD.bat
+      - name: Packaged application smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        shell: pwsh
+        run: |
+          $proc = Start-Process -FilePath "dist/ARGUS-Assistant/ARGUS-Assistant.exe" -ArgumentList "--smoke-test" -PassThru
+          if (-not $proc.WaitForExit(30000)) { $proc.Kill(); throw "Packaged application timed out" }
+          if ($proc.ExitCode -ne 0) { throw "Packaged application failed: $($proc.ExitCode)" }
       - uses: actions/upload-artifact@v4
         with:
           name: ARGUS-Assistant-Windows

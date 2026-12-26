@@ -21,3 +21,5 @@ AI foundation: actual CPU/RAM detection and NVIDIA GPU/VRAM metrics (if nvidia-s
 Local AI transport implemented: Ollama loopback model discovery, cloud tag filtering, streaming, cancellation and bounded contexts. Protocol tests pass locally against a test server; no real model inference verified yet.
 
 Local AI chat UI now connects to installed Ollama models, streams responses, maintains session-only context and supports cancellation. Requires explicit confirmation cloud features were disabled; real Ollama inference and GUI test pending. Persistent conversation storage deferred until encrypted storage is ready.
+
+Verified: Windows CI 51972723147 and 51972793060 passed, including native vault, migration regression and desktop UI tests. Roadmap checks updated. CI now also runs INSTALL/RUN/BUILD batch scripts and packaged executable smoke test; verification pending.
