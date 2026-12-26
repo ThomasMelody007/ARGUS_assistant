@@ -57,3 +57,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - System utility and process discovery foundations unit tested. Native OS launch requires desktop confirmation and physical verification; arbitrary command execution remains unavailable.
 
 - Computer utilities UI wired to bounded actions. Actual physical Windows utility launch is not yet verified; no process termination or arbitrary script execution.
+
+- Weather adapter passes normalisation and no-request-before-consent tests. Live service access and terms remain to be verified; manual briefing UI next.
