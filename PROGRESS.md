@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [52007937652](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52007937652), commit `307cbcd` — **132 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
+**Last verified Windows run:** [52012487373](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52012487373), commit `6341e76` — **175 tests passed**, source/packaged startup, UI previews and install/removal succeeded. Newer voice privacy, push-to-talk, question handoff and optional installer builds running; check their run IDs below.
 **Latest verified dependency scan:** [51979413480](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979413480) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. Calendar dependency scan also passed.
 **Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; run 51980465214 passed and the rendered compact screenshot was visually checked. This is offscreen UI validation, not physical accessibility certification.
 
@@ -12,19 +12,19 @@ Full chronological implementation and verification records: [docs/progress-histo
 | Area | Implemented preview | Remaining work |
 | --- | --- | --- |
 | Foundation | Transactional SQLite, native Windows credentials, worker pool, local metadata logs, tests, source and portable Windows builds, user-level install/removal | Physical deployment, active workspace upgrade/rollback and key recovery |
-| UI | Branded dashboard with live CPU/RAM, themes, tabs, quick navigation, shortcuts, tray, icon, bundled fonts, actual CI screenshots | Full responsive/accessibility review and physical tray/notification behavior |
+| UI | Branded dashboard, live CPU/RAM, themes, tabs, quick navigation, shortcuts, tray, session notifications and lock suppression, CI screenshots | Deferred original reference-inspired redesign, responsive/accessibility and physical tray review |
 | AI | Hardware recommendations, local Ollama streaming, isolated optional OpenAI prompt, encrypted chat archives, explicit local memory context, local embedding ranking | Live model inference and performance, AMD/Intel GPU mapping, automatic model routing, persistent vector storage |
-| Voice | Offline Vosk/WAV and bounded recording, Windows speech UI, manual handoff | Actual microphone and audio output, wake word, latency, continuous hands-free flow |
+| Voice | Offline Vosk/WAV, device enumeration and format checks, bounded recording, Windows speech UI; newer privacy, hold-to-talk, local AI handoff and optional installer awaiting full verification | Actual microphone/model/SAPI, wake word, latency, continuous hands-free flow and packaged optional audio dependencies |
 | Productivity | Local tasks/events/notes, daily habits, weekly timetable, task reminders; timed ICS import, assignments, goals, local email drafting and weekly reviews | Live calendar/email, recurrence expansion, external university/email integration and alarms when app closed |
-| Briefing | Date, local tasks/calendar/timetable/system, approved recent weather and manual finance/portfolio summaries, explicit encrypted history; configurable sections and upcoming deadlines | Live data feeds, personal news, travel, fitness and physical spoken briefing tests |
+| Briefing | Local planner/timetable/system, approved weather, manual finance/portfolio, stored global intelligence with age/attribution, encrypted history; configurable sections | Personal news, travel, fitness, real account data and physical spoken briefing tests |
 | Memory | Encrypted CRUD, keyword search, explicit context handoff, on-demand local embeddings | Actual semantic inference and approved automatic retrieval |
-| Finance | Manual encrypted accounts, atomic statement import, balances, budgets, savings, estimated recurring outflows | Authorised banking, live reconciliation, auto categorisation, reports and cash-flow modelling |
-| Investments | Manual holdings, price history, valuations, P&L, allocations, dividends, watchlist and mathematical projections | Live prices, broker access, authenticated investment data and risk analysis |
+| Finance | Encrypted manual accounts, atomic CSV import, categorisation, budgets/savings, recurring estimates, unusual spending review, cash-flow estimates, combined valuation snapshots | Authorised banking, live reconciliation, confirmed bills, fraud/bank alerts and full financial assistant |
+| Investments | Manual holdings, confirmed public cryptocurrency snapshots, hourly historical prices, recorded valuation/P&L, dividends, watchlist, concentration and scenarios | Stocks/ETF provider, continuous freshness, brokerage access, risk analysis beyond recorded concentration |
 | Research | Bounded local document discovery/extraction, explicit evidence history, local knowledge search, summary prompt handoff, local embeddings, optional public web-search tab with validated clickable citations | Real model web research, OCR, robust source quality evaluation and persistent document index |
 | Coding | Scoped source inventory/preview, static Python syntax checks and editable local review prompt, read-only Git status | GitHub authentication, approved edits, automated testing and terminal workflows |
 | Computer | System readings and report export, explicit Windows utility launch, registered application inventory, process list, scoped name search and approved file copying/folder creation | Actual utility launches on physical Windows, volume/settings, additional file controls and process management |
-| Global intelligence | OSIRIS aggregate adapters, historical observations, external map and cached specialist | Live API verification, embedded map/layers, partner data/licensing, additional feeds |
-| Predictive research | Chronological CSV benchmark, purge boundary, naive baselines, evaluated historical outcome | Data alignment, genuine validated forecast model, calibration, exposure and paper-trading simulation |
+| Global intelligence | Live-verified hosted OSIRIS, USGS, CISA and GDACS aggregates; source-filtered history, public weather, external map, stored briefing | Real self-hosted OSIRIS, embedded map/layers, broader feeds and reliability/coverage |
+| Predictive research | Chronological train/calibration/holdout with purges, baseline comparison, empirical coverage, provenance-preserving price alignment and actual public crypto candle retrieval | Broader market/alternative feeds, stronger forecasting validation, exposure assessment and paper simulation |
 | ARGUS ecosystem | Actual ARGUS System export import, proposed aggregate partner schema | Live authenticated feeds from System/Sentinel/Vision/Performance/Identity and notifications |
 | Agents | Fixed approved specialists, intent suggestions, local cancellation and metadata activity | Broad AI model routing, collaboration, specialist coverage and real external actions |
 | Skills | Strict local declarative format and opt-in daily system automation | Community catalogue, isolated executable extension runtime and richer workflow builder |
@@ -33,11 +33,10 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Resume next
 
-1. Check current Windows CI for upcoming briefing deadlines, knowledge-source UI and static Python analysis; resolve any regressions without suppressing findings.
-2. Continue remaining local roadmap features, especially accessibility and upgrade/recovery.
-3. Verify Ollama and physical audio/hardware, then authorised commercial provider access when available.
-4. Implement remaining external integrations with official scoped authentication and consent.
-5. Audit all specification and roadmap requirements and only publish v1.0.0 after release gates pass.
+1. Check the latest Windows full and optional voice CI (privacy locks 52012568996, push-to-talk 52012646129, local handoff 52012759532, installer 52012853346, optional packages 52012853407, launcher 52012853339); resolve failures rather than masking them.
+2. Continue unchecked core functionality: AI/provider model and voice capabilities, computer controls, productivity, independent public intelligence feeds and safe authorised integrations. Original UI redesign deferred until core functionality.
+3. Update ROADMAP only for tested scope; current checkpoint is 150 checked of 370 original stages after marking live multi-hazard monitoring. Remaining official-provider/hardware credentials and physical acceptance are genuine blockers, not fake complete features.
+4. Complete independent implementation and actual Windows verification, then audit specification and roadmap and only publish stable v1.0.0 after release gates pass.
 
 ## Verification rules
 
@@ -147,3 +146,4 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added in-window push-to-talk mode using explicit press/release, bounded existing 15-second capture and cancellation (no global hotkey or always-on microphone). Dedicated Qt release/cancellation regression queued; local syntax passed. Physical latency and actual model performance remain unverified.
 - Added manual local AI voice-question/answer handoff: approved voice text can submit to selected local Ollama model only after local-consent/availability checks; busy or existing draft is preserved. Latest completed local response can be loaded for review and explicit speech. No continuous listening, automatic playback or cloud submission. Dedicated Qt handoff regression queued; actual local inference remains dependent on installed model.
 - Added source INSTALL_VOICE.bat for offline voice optional packages, real Vosk/sounddevice import and dependency checks; no model or microphone capture initiated. Dedicated Windows optional-voice workflow exercises actual package install and device enumeration (may be zero inputs on hosted runner), plus fixture/desktop voice tests. Physical model/audio and voice-enabled packaged app remain unverified. Updated voice docs and retained normal installer behavior.
+- Windows 52012379806 (173 tests) and 52012487373 (175 tests) completed including GDACS UI regression, device selection/recording-state fixture and packaged/installation smoke. Updated top checkpoint, remaining work and roadmap (natural hazard monitoring, tested aggregate scope only). Latest installed optional voice setup and PTT/lock/handoff tests still pending.

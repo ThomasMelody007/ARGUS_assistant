@@ -409,7 +409,7 @@ Integrate global situational awareness into ARGUS Assistant.
 - [x] Stage 9 — Maritime and shipping intelligence.
 - [ ] Stage 10 — Port congestion monitoring.
 - [ ] Stage 11 — Satellite imagery integration.
-- [ ] Stage 12 — Natural disaster monitoring.
+- [x] Stage 12 — Natural disaster monitoring.
 - [ ] Stage 13 — Severe weather intelligence.
 - [ ] Stage 14 — Geopolitical event monitoring.
 - [ ] Stage 15 — International news intelligence.
@@ -423,7 +423,7 @@ Integrate global situational awareness into ARGUS Assistant.
 
 ### Verification notes
 
-Windows runs 52010053991 (147 tests), 52010199348 (149 tests) and 52010347323 (152 tests) verified aggregate earthquake transport, opt-in stored-intelligence briefing and provider permission/failure handling. Live public USGS/CISA smoke 52010301081 passed; hosted OSIRIS stats/commercial/maritime were additionally verified in live public run 52011238236. Self-hosted actual OSIRIS installation and coverage remain unverified. Natural-disaster and cyber-intelligence stages are partial because only seismicity and defensive catalog aggregates are implemented.
+Windows runs 52010053991 (147 tests), 52010199348 (149 tests) and 52010347323 (152 tests) verified aggregate earthquake transport, opt-in stored-intelligence briefing and provider permission/failure handling. Live public USGS/CISA smoke 52010301081 passed; hosted OSIRIS stats/commercial/maritime were additionally verified in live public run 52011238236. Self-hosted actual OSIRIS installation and coverage remain unverified. Natural-disaster stage verified by live USGS/GDACS aggregate event counts (public run 52012251016 and Windows 52012379806, 173 tests); not a comprehensive warning service. Cyber intelligence still partial (defensive catalog aggregate only).
 
 ### Completion requirements
 
