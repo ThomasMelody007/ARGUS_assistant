@@ -1,0 +1,77 @@
+import time
+from PySide6.QtCore import QTimer, QUrl
+from PySide6.QtGui import QDesktopServices
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView
+from .osiris import Osiris, ObservationStore
+
+class IntelligencePage(QWidget):
+    def __init__(self,runtime):
+        super().__init__()
+        self.runtime = runtime
+        self.future = None
+        self.last_request = None
+        layout = QVBoxLayout(self)
+        self.status = QLabel("OSIRIS data is not connected. Refresh makes read-only requests to the selected host.")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.origin = QLineEdit("https://www.osirisai.live")
+        self.origin.setAccessibleName("OSIRIS origin")
+        layout.addWidget(self.origin)
+        self.refresh = QPushButton("Collect aggregate intelligence")
+        self.refresh.clicked.connect(self.collect)
+        layout.addWidget(self.refresh)
+        self.table = QTableWidget(0,4)
+        self.table.setHorizontalHeaderLabels(["Metric","Count","Provider time (UTC)","Coverage / freshness"])
+        self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.table.horizontalHeader().setStretchLastSection(True)
+        layout.addWidget(self.table,1)
+        self.detail = QLabel("Reported feed counts are not verified economic activity or market predictions.")
+        self.detail.setWordWrap(True)
+        layout.addWidget(self.detail)
+        link = QPushButton("Open OSIRIS interactive map in browser")
+        link.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://www.osirisai.live/")))
+        layout.addWidget(link)
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.poll)
+        self.timer.start(500)
+
+    def collect(self):
+        if self.future is not None or (self.last_request is not None and time.monotonic()-self.last_request < 60):
+            self.status.setText("Allow 60 seconds between collection requests.")
+            return
+        try:
+            client = Osiris(self.origin.text().strip())
+        except ValueError:
+            self.status.setText("Use hosted OSIRIS HTTPS or loopback self-hosted HTTP.")
+            return
+        self.last_request = time.monotonic()
+        self.refresh.setEnabled(False)
+        self.status.setText("Requesting documented public feeds…")
+        def work():
+            values,failures = [],[]
+            for label, operation in [("Statistics",client.stats),("Commercial aviation",client.commercial),("Maritime",client.maritime)]:
+                try:
+                    values.extend(operation())
+                except Exception:
+                    failures.append(label)
+            if values:
+                ObservationStore(self.runtime.config.root/"osiris.db").append(values)
+            return values,failures
+        self.future = self.runtime.tasks.submit(work)
+
+    def poll(self):
+        if self.future is not None and self.future.done():
+            try:
+                values,failures = self.future.result()
+                self.table.setRowCount(len(values))
+                for index,row in enumerate(values):
+                    for col,value in enumerate((row.metric,str(row.count),row.provider_at or "Unavailable",row.quality)):
+                        item = QTableWidgetItem(value)
+                        item.setToolTip(row.source)
+                        self.table.setItem(index,col,item)
+                self.status.setText(f"{len(values)} reported observations collected." + (" Unavailable: "+", ".join(failures) if failures else ""))
+            except Exception:
+                self.table.setRowCount(0)
+                self.status.setText("Intelligence collection failed; no fabricated counts shown.")
+            self.future = None
+        self.refresh.setEnabled(self.future is None and (self.last_request is None or time.monotonic()-self.last_request>=60))
