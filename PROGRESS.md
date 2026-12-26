@@ -45,3 +45,5 @@ Research domain: explicit selected-file extraction for text, PDF, DOCX and XLSX;
 Research UI supports local multi-document selection and keyword search with file/location citations. No data is automatically submitted to AI. Latest GUI tests pending CI.
 
 Coding foundation: read-only source inventory and bounded file preview within an explicitly selected project, ignoring known sensitive filenames, hidden directories and symlinks. Scope tests pass locally; no execution, Git changes or autonomous file writes yet.
+
+Coding page supports approved project selection, language-labelled source preview, and explicit review prompt preparation. User must inspect and send the excerpt themselves; no terminal, Git writes or automatic execution.

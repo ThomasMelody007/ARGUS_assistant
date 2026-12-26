@@ -29,3 +29,4 @@
 - Add bounded local PDF, Word, Excel and text extraction with source-located keyword research.
 - Add local research workspace with explicit document selection, asynchronous extraction and source-labelled search results.
 - Add scoped read-only codebase inventory, language detection and safe source preview.
+- Add project inspection UI and user-reviewed local chat code-review handoff.
