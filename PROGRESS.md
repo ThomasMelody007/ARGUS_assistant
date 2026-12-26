@@ -50,3 +50,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Light-theme screenshot verified readable. Compact screenshot showed chat controls below viewport; added window-height adaptive transcript and a compact visibility regression test. Re-render pending.
 
 - Local Ollama model discovery now recommends an installed candidate based on file size and memory headroom. Real GPU offload, model capabilities and inference speed remain unverified.
+
+- Windows CI 51979715647 failed the newly added compact chat visibility assertion (button bottom 671 vs viewport 650). Reduced compact transcript height by a further 90 pixels; test remains intact and retest queued.

@@ -452,7 +452,7 @@ class MainWindow(QMainWindow):
         super().resizeEvent(event)
         chat=getattr(self,"chat_page",None)
         if chat is not None:
-            chat.transcript.setMaximumHeight(max(110,self.height()-420))
+            chat.transcript.setMaximumHeight(max(100,self.height()-(510 if self.height()<700 else 420)))
             chat.prompt.setMaximumHeight(75 if self.height()<700 else 90)
 
     def closeEvent(self, event):
