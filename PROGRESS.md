@@ -3,3 +3,7 @@
 v0.1.0 in progress. Initial Windows CI run 51970658346 succeeded for commit 7d701f9. Credential adapter, permission primitives, background tasks, configuration, versioned SQLite migration and rotating logging implemented; latest tests pending CI. Actual credential vault verification, application logging wiring, permission enforcement at future action boundaries and architecture review remain outstanding.
 
 Windows CI run 51972016347 passed for security/background tasks. Runtime now opens the database, writes lifecycle logs, shuts down workers and has a desktop startup smoke test; latest CI pending.
+
+Architecture reference: docs/architecture.md. Migration compatibility and rollback checks added and passed locally. Initial CI built the Windows artifact. Foundation stage 7 (live OS vault) and stage 8 (full error paths) remain open; UI work may proceed in parallel with those checks.
+
+Windows CI run 51972063646 passed for configuration and migrations. Windows batch scripts exist but have not been executed end to end.

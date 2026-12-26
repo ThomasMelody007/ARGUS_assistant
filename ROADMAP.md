@@ -46,20 +46,24 @@ Features awaiting external verification must be explicitly labelled.
 
 Establish a reliable foundation for the entire application.
 
-- [ ] Stage 1 — Initialise repository structure.
-- [ ] Stage 2 — Configure Python development environment.
-- [ ] Stage 3 — Configure application dependencies.
-- [ ] Stage 4 — Implement modular application architecture.
-- [ ] Stage 5 — Implement application configuration management.
-- [ ] Stage 6 — Implement local database and migrations.
+- [x] Stage 1 — Initialise repository structure.
+- [x] Stage 2 — Configure Python development environment.
+- [x] Stage 3 — Configure application dependencies.
+- [x] Stage 4 — Implement modular application architecture.
+- [x] Stage 5 — Implement application configuration management.
+- [x] Stage 6 — Implement local database and migrations.
 - [ ] Stage 7 — Implement secure credential storage.
 - [ ] Stage 8 — Implement application logging and error handling.
 - [ ] Stage 9 — Implement permission and authorisation foundations.
-- [ ] Stage 10 — Implement asynchronous background task framework.
+- [x] Stage 10 — Implement asynchronous background task framework.
 - [ ] Stage 11 — Create INSTALL.bat, RUN.bat, BUILD.bat and UPDATE.bat.
-- [ ] Stage 12 — Configure automated testing and GitHub Actions.
-- [ ] Stage 13 — Create initial Windows build.
+- [x] Stage 12 — Configure automated testing and GitHub Actions.
+- [x] Stage 13 — Create initial Windows build.
 - [ ] Stage 14 — Complete architecture review and documentation.
+
+### Verification notes
+
+Initial Windows CI is successful. Latest runtime smoke checks and OS credential vault verification are pending. Configuration and migration checks run locally.
 
 ### Completion requirements
 
