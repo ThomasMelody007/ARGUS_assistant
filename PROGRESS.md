@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [52006855165](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006855165), commit `b0534fd` — **129 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
+**Last verified Windows run:** [52007937652](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52007937652), commit `307cbcd` — **132 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
 **Latest verified dependency scan:** [51979413480](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979413480) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. Calendar dependency scan also passed.
 **Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; run 51980465214 passed and the rendered compact screenshot was visually checked. This is offscreen UI validation, not physical accessibility certification.
 
@@ -104,3 +104,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - User reported source INSTALL/RUN would not launch. Existing scripts required the Python 3.11 launcher and silently closed on failures. Added compatible interpreter detection, non-destructive environment repair, automatic installation from Run, persistent local diagnostics and visible failure prompts. Awaiting Windows regression validation; user-specific root cause not yet confirmed.
 
 - Launcher run 52007937705 passed the actual clean-folder automatic repair and second launch on Python 3.11/3.12, but the deliberate missing-source failure left PowerShell LASTEXITCODE=1 after the assertions. Fixed regression harness to check exact nonzero codes/messages then explicitly exit 0; rerun pending. Source update run 52007937656 passed.
+
+- Launcher regression [52008188513](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52008188513) passed on Windows Python 3.11 and 3.12: fresh ZIP extraction into a path with spaces, preservation of incomplete environment, automatic install via RUN, repeated install/start, and exact missing-source failure messages. Full build [52007937652](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52007937652) passed 132 tests and packaged/user-level install smoke. Python 3.13 and 3.14 detection is implemented but not separately verified; physical user PC still unverified.

@@ -231,3 +231,5 @@
 - Fixed silent double-click install/run failures: detect compatible 64-bit Python via PATH or launcher, preserve and repair incomplete environments, automatic repair on Run, visible errors, pip checks and local diagnostic logs. Build likewise prompts on failure.
 
 - Documented source ZIP extraction and local startup diagnostics; packaged desktop failures now record their exception type in the actual ARGUS application logger without recording private content.
+
+- Verified launcher repair on Python 3.11 and 3.12, clean extracted ZIP paths with spaces, incomplete-source diagnostics, 132 Windows tests and portable EXE startup. Source update smoke passed.
