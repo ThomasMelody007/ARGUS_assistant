@@ -51,3 +51,5 @@ prompt. No actual external service credentials were used for development.
 
 Do not mark a stage complete solely because it has a placeholder interface.
 Do not publish a v1.0.0 release until the definition of done is satisfied.
+
+- Finance import now commits atomically under one SQLite write transaction, with rollback regression coverage. Windows CI pending.

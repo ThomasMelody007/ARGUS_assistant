@@ -67,3 +67,5 @@
 - Added personal notes and optional local due-task reminders with session deduplication and generic privacy-preserving notifications.
 
 - Updated setup, security and recovery documentation, roadmap verification scope and resumable project checkpoint; retained the historical progress record.
+
+- Hardened encrypted CSV statement imports: validate the complete batch, deduplicate inside the database write transaction and roll back all rows on error.

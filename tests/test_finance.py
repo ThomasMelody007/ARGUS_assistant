@@ -56,3 +56,13 @@ class FinanceTests(unittest.TestCase):
             ledger.update_goal(goal,"120")
             self.assertEqual(ledger.goals()[0]["remaining"],Decimal("80.00"))
             with self.assertRaises(ValueError):ledger.set_budget("2026-12","GBP","Food","-1")
+    def test_csv_import_rolls_back_all_on_invalid_entry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            ledger=Ledger(root/"finance.db",Vault())
+            account=ledger.add_account("Current")
+            csvfile=root/"bank.csv"
+            csvfile.write_text("date,description,amount\n2026-12-01,Valid,-1\n2026-12-01,"+"x"*201+",-2\n",encoding="utf-8")
+            with self.assertRaises(ValueError):
+                ledger.import_csv(account,csvfile)
+            self.assertEqual(ledger.transactions(account),[])

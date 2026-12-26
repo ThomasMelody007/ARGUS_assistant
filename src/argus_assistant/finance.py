@@ -70,16 +70,14 @@ class Ledger:
                     raise ValueError("CSV exceeds 5,000 rows")
                 prepared.append(self._validated(account_id, row["date"], row["description"], row["amount"],
                                                 row.get("category") or "", row.get("id") or ""))
-        seen = {t["fingerprint"] for t in self.transactions(account_id)}
-        added = skipped = 0
-        for title, record in prepared:
-            if record["fingerprint"] in seen:
-                skipped += 1
-                continue
-            self.store.save(title, json.dumps(record), "transaction")
-            seen.add(record["fingerprint"])
-            added += 1
-        return added, skipped
+        def fingerprint(row):
+            if row["category"] != "transaction":
+                return None
+            record=json.loads(row["content"])
+            return record["fingerprint"] if record["account"] == account_id else None
+        return self.store.insert_batch(
+            [(title,json.dumps(record),"transaction") for title,record in prepared],
+            fingerprint)
 
     def balances(self):
         entries = self.transactions()

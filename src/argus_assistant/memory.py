@@ -44,18 +44,43 @@ class MemoryStore:
         except (InvalidToken, ValueError) as exc:
             raise MemoryUnavailable("A memory could not be decrypted; data was preserved") from exc
 
-    def save(self, title, content, category="Personal", memory_id=None):
+    @staticmethod
+    def _item(title, content, category, memory_id=None):
         title, content, category = title.strip(), content.strip(), category.strip()
         if not title or not content or len(title) > 200 or len(content) > 20000 or len(category) > 80:
             raise ValueError("Invalid memory title, content or category")
-        item = {"id": memory_id or uuid4().hex, "title": title, "content": content,
+        return {"id": memory_id or uuid4().hex, "title": title, "content": content,
                 "category": category, "updated": datetime.now(timezone.utc).isoformat()}
+
+    def save(self, title, content, category="Personal", memory_id=None):
+        item = self._item(title, content, category, memory_id)
         with self.session() as (db, cipher):
             if memory_id is not None and not db.execute("SELECT 1 FROM memories WHERE id=?", (memory_id,)).fetchone():
                 raise ValueError("Memory no longer exists")
             db.execute("INSERT INTO memories VALUES (?,?) ON CONFLICT(id) DO UPDATE SET ciphertext=excluded.ciphertext",
                        (item["id"], self._encode(cipher, item)))
         return item["id"]
+
+    def insert_batch(self, entries, unique_key):
+        """Validate all input, deduplicate and commit atomically under one write lock."""
+        items = [self._item(title, content, category) for title, content, category in entries]
+        added = skipped = 0
+        with self.session() as (db, cipher):
+            seen = set()
+            for row in db.execute("SELECT ciphertext FROM memories"):
+                key = unique_key(self._decode(cipher, row[0]))
+                if key is not None:
+                    seen.add(key)
+            for item in items:
+                key = unique_key(item)
+                if key is not None and key in seen:
+                    skipped += 1
+                    continue
+                db.execute("INSERT INTO memories VALUES (?,?)", (item["id"], self._encode(cipher, item)))
+                if key is not None:
+                    seen.add(key)
+                added += 1
+        return added, skipped
 
     def list(self, query=""):
         with self.session() as (db, cipher):

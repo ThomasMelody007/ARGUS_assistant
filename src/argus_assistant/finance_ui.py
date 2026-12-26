@@ -148,6 +148,6 @@ class FinancePage(QWidget):
                 self.status.setText(f"Imported {added} transactions · {skipped} possible duplicates skipped. Review balances.")
             except Exception:
                 self.refresh()
-                self.status.setText("Import failed or was interrupted. Review the ledger; some records may have been imported.")
+                self.status.setText("Import failed. Invalid or duplicate data was not partially committed; review your CSV.")
             self.future = None
             self.import_button.setEnabled(True)
