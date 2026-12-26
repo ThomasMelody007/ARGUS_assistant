@@ -1,7 +1,7 @@
 from PySide6.QtCore import QTimer,QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QComboBox,QLineEdit,QPushButton,QPlainTextEdit,QMessageBox
-from .computer import APPS,launch_utility,website_url,processes
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QLineEdit,QPushButton,QPlainTextEdit,QMessageBox
+from .computer import APPS,launch_utility,website_url,processes,SETTINGS_PAGES,open_settings
 
 class ComputerPage(QWidget):
     def __init__(self,runtime):
@@ -18,6 +18,15 @@ class ComputerPage(QWidget):
         launch=QPushButton("Open selected Windows utility")
         launch.clicked.connect(self.launch)
         layout.addWidget(launch)
+        settings_row=QHBoxLayout()
+        self.settings_pages=QComboBox()
+        self.settings_pages.addItems(list(SETTINGS_PAGES))
+        self.settings_pages.setAccessibleName("Windows Settings page")
+        settings_row.addWidget(self.settings_pages,1)
+        settings=QPushButton("Open Settings")
+        settings.clicked.connect(self.settings)
+        settings_row.addWidget(settings)
+        layout.addLayout(settings_row)
         self.url=QLineEdit()
         self.url.setPlaceholderText("https://example.com")
         layout.addWidget(self.url)
@@ -43,6 +52,16 @@ class ComputerPage(QWidget):
             self.status.setText("Launch requested.")
         except Exception:
             self.status.setText("Windows utility could not be opened.")
+
+    def settings(self):
+        name=self.settings_pages.currentText()
+        if QMessageBox.question(self,"Open Settings",f"Open Windows {name} settings? ARGUS will not change any values.")!=QMessageBox.StandardButton.Yes:
+            return
+        try:
+            open_settings(name,approved=True)
+            self.status.setText("Settings page launch requested. Make any changes yourself in Windows.")
+        except Exception:
+            self.status.setText("This Windows Settings page could not be opened.")
 
     def website(self):
         try:

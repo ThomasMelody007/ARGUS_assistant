@@ -1,6 +1,6 @@
 """Bounded Windows utilities. Never execute AI-supplied command lines."""
 from pathlib import Path
-import ctypes,sys,subprocess
+import ctypes,sys,subprocess,os
 from urllib.parse import urlsplit
 import psutil
 
@@ -45,3 +45,20 @@ def processes(limit=300):
         if len(rows)>=limit:
             break
     return sorted(rows,key=lambda r:r["rss"] or 0,reverse=True)
+
+
+# Fixed documented Windows settings destinations. No arbitrary protocol or commands.
+SETTINGS_PAGES={
+    "Sound":"ms-settings:sound",
+    "Volume mixer":"ms-settings:apps-volume",
+    "Display":"ms-settings:display",
+    "System information":"ms-settings:about",
+    "Default input device":"ms-settings:sound-defaultinputproperties",
+}
+
+def open_settings(name,approved=False):
+    if approved is not True or name not in SETTINGS_PAGES:
+        raise PermissionError("Settings page is unavailable or not approved.")
+    if sys.platform!="win32":
+        raise RuntimeError("Windows Settings is unavailable.")
+    os.startfile(SETTINGS_PAGES[name])
