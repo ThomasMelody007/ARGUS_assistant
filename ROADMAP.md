@@ -160,10 +160,10 @@ ARGUS can remember approved information across sessions, retrieve relevant memor
 
 Develop the JARVIS-inspired voice assistant.
 
-- [ ] Stage 1 — Microphone and audio device detection.
+- [x] Stage 1 — Microphone and audio device detection.
 - [ ] Stage 2 — Speech-to-text integration.
 - [ ] Stage 3 — Text-to-speech integration.
-- [ ] Stage 4 — Push-to-talk mode.
+- [x] Stage 4 — Push-to-talk mode.
 - [ ] Stage 5 — Custom wake word detection.
 - [ ] Stage 6 — "Hey ARGUS" activation.
 - [ ] Stage 7 — Continuous conversational mode.
@@ -178,7 +178,7 @@ Develop the JARVIS-inspired voice assistant.
 
 ### Verification notes
 
-Windows run 52012487373 verified input-device and recording-state fixture integration; 52012568996 (176 tests) verified speech-state UI and privacy-lock suppression/cancellation. Native physical capture, real model recognition, voice-engine behavior, wake word and latency remain open.
+Windows run 52012487373 verified input-device and recording-state fixture integration; 52012568996 (176 tests) verified speech-state UI and privacy-lock suppression/cancellation. Windows 52012646129 (177 tests) verified hold-to-talk release/cancellation, and dedicated optional voice run 52012853407 successfully installed actual packages, enumerated host audio devices without capture and passed seven voice tests. Native physical capture, real model recognition, voice-engine behavior, wake word and latency remain open.
 
 ### Completion requirements
 

@@ -272,3 +272,4 @@
 - Add one-click source INSTALL_VOICE.bat with package import and dependency checks, separate diagnostics and dedicated actual Windows optional dependency/device enumeration CI; no model or audio capture downloaded/started automatically.
 - Refresh active resume checkpoint and verification boundaries; record GDACS monitoring and Windows microphone fixture verification without claiming physical audio validation.
 - Record successful 176-test Windows voice privacy regression and scope-limited voice indicator/privacy roadmap verification.
+- Record successful optional Windows speech dependency installation, actual host device enumeration, 177-test full Windows build and push-to-talk verification.
