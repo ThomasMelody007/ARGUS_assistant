@@ -161,3 +161,5 @@
 - Added an original ARGUS application icon for the window, system tray and Windows executable; clarified tab labels.
 
 - Refined tab sizing to the currently visible page, improved checkbox contrast, and reduced chat input minimum height so local chat controls fit better at desktop dimensions.
+
+- Added bounded read-only Git branch/tracked-change inspection for explicitly approved local repositories, disabling fsmonitor and optional index writes; no remote or arbitrary Git commands.
