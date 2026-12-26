@@ -29,3 +29,12 @@ class Config:
         if key not in ("workspace", "ai", "connections") or type(enabled) is not bool:
             raise ValueError("Invalid dashboard preference")
         set_setting(self.database, "dashboard_" + key, "true" if enabled else "false")
+
+    def external_allowed(self):
+        """Explicit opt-in for built-in external provider requests."""
+        return get_setting(self.database,"external_allowed","false")=="true"
+
+    def set_external_allowed(self,enabled):
+        if type(enabled) is not bool:
+            raise ValueError("Invalid external connection preference")
+        set_setting(self.database,"external_allowed","true" if enabled else "false")

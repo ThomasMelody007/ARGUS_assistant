@@ -66,6 +66,9 @@ class BriefingPage(QWidget):
     def fetch_weather(self):
         if self.weather_future is not None:
             return
+        if not self.runtime.config.external_allowed():
+            self.weather_status.setText("External connections are disabled in Settings.")
+            return
         try:
             lat,lon=coordinates(self.latitude.text(),self.longitude.text())
         except (ValueError,TypeError):

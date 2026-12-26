@@ -77,6 +77,9 @@ class CloudPage(QWidget):
     def submit(self):
         if self.busy:
             return
+        if not self.runtime.config.external_allowed():
+            self.status.setText("External connections are disabled. Enable optional providers in Settings first.")
+            return
         prompt=self.prompt.toPlainText().strip()
         if not prompt or len(prompt)>8000:
             self.status.setText("Enter a prompt of 1–8,000 characters.")

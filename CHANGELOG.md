@@ -115,3 +115,5 @@
 - Added Finance recurring-payment analysis view with manual-record evidence, currency and explicitly estimated future date.
 
 - Added explicit plaintext export of a hardware and system utilisation snapshot; unavailable GPU data stays unavailable rather than simulated.
+
+- Added default-off external provider privacy mode across cloud AI, hosted OSIRIS and weather requests. Explicit per-request approvals remain; loopback services and requests already started are not forcibly interrupted.

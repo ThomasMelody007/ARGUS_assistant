@@ -27,6 +27,10 @@ def test_cloud_requires_confirmation(tmp_path,monkeypatch):
     try:
         page.model.setText("fixture")
         page.prompt.setPlainText("Only this text")
+        page.submit()
+        assert not Provider.calls and not page.busy
+        runtime.config.set_external_allowed(True)
+        page.prompt.setPlainText("Only this text")
         monkeypatch.setattr(QMessageBox,"question",lambda *a:QMessageBox.StandardButton.No)
         page.submit()
         assert not Provider.calls and not page.busy

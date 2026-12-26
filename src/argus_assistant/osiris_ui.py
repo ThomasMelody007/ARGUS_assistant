@@ -30,13 +30,19 @@ class IntelligencePage(QWidget):
         self.detail.setWordWrap(True)
         layout.addWidget(self.detail)
         link = QPushButton("Open OSIRIS interactive map in browser")
-        link.clicked.connect(lambda: QDesktopServices.openUrl(QUrl("https://www.osirisai.live/")))
+        link.clicked.connect(self.open_map)
         layout.addWidget(link)
         layout.addWidget(QLabel("Historical financial research"))
         layout.addWidget(ForecastPage(runtime), 1)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
+
+    def open_map(self):
+        if not self.runtime.config.external_allowed():
+            self.status.setText("External connections are disabled in Settings.")
+            return
+        QDesktopServices.openUrl(QUrl("https://www.osirisai.live/"))
 
     def collect(self):
         if self.future is not None or (self.last_request is not None and time.monotonic()-self.last_request < 60):
@@ -46,6 +52,9 @@ class IntelligencePage(QWidget):
             client = Osiris(self.origin.text().strip())
         except ValueError:
             self.status.setText("Use hosted OSIRIS HTTPS or loopback self-hosted HTTP.")
+            return
+        if client.secure and not self.runtime.config.external_allowed():
+            self.status.setText("Hosted providers are disabled in Settings. Loopback OSIRIS remains available.")
             return
         self.last_request = time.monotonic()
         self.refresh.setEnabled(False)

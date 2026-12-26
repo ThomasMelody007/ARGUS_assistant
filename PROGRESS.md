@@ -95,3 +95,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Potential recurring outflows UI wired; no actual future payments, bank authorisations or transactions.
 
 - System diagnostic report export implemented and fixture-tested; Qt smoke queued.
+
+- Settings external-provider master opt-in added and tested for persistence. Cloud UI regression now checks that default-off mode prevents submission.
