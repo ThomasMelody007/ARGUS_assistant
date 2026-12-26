@@ -1,0 +1,76 @@
+"""Bounded, read-only document extraction for explicitly selected files."""
+from dataclasses import dataclass
+from pathlib import Path
+import zipfile
+
+MAX_FILE = 20 * 1024 * 1024
+MAX_TEXT = 200000
+
+@dataclass(frozen=True)
+class Passage:
+    source: str
+    location: str
+    text: str
+
+def extract(path):
+    path = Path(path)
+    if not path.is_file() or path.stat().st_size > MAX_FILE:
+        raise ValueError("Select a regular document smaller than 20 MiB")
+    suffix = path.suffix.casefold()
+    if suffix in (".docx", ".xlsx"):
+        with zipfile.ZipFile(path) as archive:
+            if sum(member.file_size for member in archive.infolist()) > MAX_FILE * 4:
+                raise ValueError("Expanded document is too large")
+    rows = []
+    if suffix in (".txt", ".md", ".csv", ".log"):
+        for index, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines()[:5000], 1):
+            rows.append((f"line {index}", line))
+    elif suffix == ".pdf":
+        from pypdf import PdfReader
+        reader = PdfReader(path)
+        if reader.is_encrypted:
+            raise ValueError("Encrypted PDF is not supported")
+        for index, page in enumerate(reader.pages[:100], 1):
+            rows.append((f"page {index}", page.extract_text() or ""))
+    elif suffix == ".docx":
+        from docx import Document
+        document = Document(path)
+        for index, paragraph in enumerate(document.paragraphs[:3000], 1):
+            rows.append((f"paragraph {index}", paragraph.text))
+        for ti, table in enumerate(document.tables[:50], 1):
+            for ri, row in enumerate(table.rows[:100], 1):
+                rows.append((f"table {ti}, row {ri}", " | ".join(cell.text for cell in row.cells[:30])))
+    elif suffix == ".xlsx":
+        from openpyxl import load_workbook
+        workbook = load_workbook(path, read_only=True, data_only=True, keep_links=False)
+        try:
+            for sheet in workbook.worksheets[:20]:
+                max_row, max_col = min(sheet.max_row or 500, 500), min(sheet.max_column or 30, 30)
+                for index, row in enumerate(sheet.iter_rows(max_row=max_row, max_col=max_col, values_only=True), 1):
+                    rows.append((f"{sheet.title}, row {index}", " | ".join(str(cell) for cell in row if cell is not None)))
+        finally:
+            workbook.close()
+    else:
+        raise ValueError("Unsupported document type")
+    result = []
+    remaining = MAX_TEXT
+    for location, text in rows:
+        text = text.strip()[:remaining]
+        if text:
+            result.append(Passage(path.name, location, text))
+            remaining -= len(text)
+        if remaining <= 0:
+            break
+    return result
+
+def search(passages, query, limit=12):
+    terms = query.casefold().split()
+    if not terms:
+        return []
+    ranked = []
+    for passage in passages:
+        folded = passage.text.casefold()
+        score = sum(folded.count(term) for term in terms)
+        if score:
+            ranked.append((score, passage))
+    return [p for _,p in sorted(ranked, key=lambda pair: pair[0], reverse=True)[:limit]]

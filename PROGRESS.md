@@ -39,3 +39,5 @@ Local productivity foundation: encrypted planner store supports tasks, events an
 Tasks and calendar are wired to the encrypted planner; Windows UI verification pending. External calendar, email, repeating reminders and habit tracking are not yet connected.
 
 Local briefing collects actual planner events, due tasks and system stats, with daily generation while running and user-controlled voice handoff. External feeds and history remain outstanding; scheduling/content tests passed locally.
+
+Research domain: explicit selected-file extraction for text, PDF, DOCX and XLSX; source locations and keyword rank, bounded file/content limits. TXT/DOCX/XLSX tests pass locally. Scanned PDFs/OCR and internet research remain outstanding.
