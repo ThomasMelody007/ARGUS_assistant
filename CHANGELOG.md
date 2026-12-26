@@ -215,3 +215,5 @@
 - Added a Windows desktop recovery-approval regression test and refreshed the verified milestone checkpoint (117 Windows tests).
 
 - Added explicit local knowledge search across selected encrypted memories, personal notes and saved research evidence. Bounded excerpts, source labels and unavailable-source reporting; no external requests or automatic model context.
+
+- Added saved daily-briefing section toggles and compact mode (three entries per calendar/task/timetable list). Disabled sections are not read; manual financial inclusion remains individually approved and never scheduled.

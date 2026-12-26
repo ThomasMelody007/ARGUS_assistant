@@ -88,3 +88,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added desktop recovery-approval test confirming denied extraction does nothing, approved extraction preserves current data and creates a separate recovery copy. Windows CI pending.
 
 - Added local personal knowledge search with source opt-in (memories, notes, research) and bounded keyword-ranked excerpts. Backend tests passed; Windows CI pending. Persistent semantic indexing remains open.
+
+- Added configurable daily briefing section selection and compact output; disabled sections are not accessed, and omitted list entries are disclosed. Backend passed; Windows verification pending.

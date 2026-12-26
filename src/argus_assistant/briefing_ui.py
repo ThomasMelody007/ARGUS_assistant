@@ -40,6 +40,19 @@ class BriefingPage(QWidget):
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output, 1)
+        self.sections = {}
+        row=QHBoxLayout()
+        for key, title in (("planner","Planner"),("timetable","Timetable"),("system","System"),("weather","Weather")):
+            box=QCheckBox(title)
+            box.setChecked(get_setting(self.path,"briefing_section_"+key,"true")=="true")
+            box.toggled.connect(lambda checked,key=key:set_setting(self.path,"briefing_section_"+key,"true" if checked else "false"))
+            self.sections[key]=box
+            row.addWidget(box)
+        layout.addLayout(row)
+        self.compact=QCheckBox("Compact briefing (up to three entries per list)")
+        self.compact.setChecked(get_setting(self.path,"briefing_compact","false")=="true")
+        self.compact.toggled.connect(lambda checked:set_setting(self.path,"briefing_compact","true" if checked else "false"))
+        layout.addWidget(self.compact)
         self.include_finance = QCheckBox("Include my manual finance and investment summaries for this run only")
         layout.addWidget(self.include_finance)
         self.generate = QPushButton("Generate briefing")
@@ -93,16 +106,18 @@ class BriefingPage(QWidget):
             include_finance = QMessageBox.question(self,"Approve personal financial summary","Include local financial and investment records in this briefing only?") == QMessageBox.StandardButton.Yes
         self.generate.setEnabled(False)
         self.info.setText("Collecting local information…")
-        weather=self.weather
+        sections={key for key,box in self.sections.items() if box.isChecked()} | {"unavailable"}
+        compact=self.compact.isChecked()
+        weather=self.weather if "weather" in sections else None
         if weather is not None and datetime.now(timezone.utc)-datetime.fromisoformat(weather.fetched_at)>timedelta(minutes=30):
             weather=None
         def work():
             try:
-                planner = Planner(self.runtime.config.root / "planner.db", Credentials())
+                planner = Planner(self.runtime.config.root / "planner.db", Credentials()) if "planner" in sections else None
             except Exception:
                 planner = None
             try:
-                timetable=Timetable(self.runtime.config.root/"timetable.db",Credentials())
+                timetable=Timetable(self.runtime.config.root/"timetable.db",Credentials()) if "timetable" in sections else None
             except Exception:
                 timetable=None
             ledger=portfolio=None
@@ -112,7 +127,7 @@ class BriefingPage(QWidget):
                     portfolio=Portfolio(self.runtime.config.root/"investments.db",Credentials())
                 except Exception:
                     pass
-            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable)
+            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable,sections=sections,compact=compact)
         self.future = self.runtime.tasks.submit(work)
 
     def poll(self):
