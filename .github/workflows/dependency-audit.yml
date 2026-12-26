@@ -26,6 +26,18 @@ jobs:
           .venv\Scripts\python.exe -m pip install "pip-audit>=2.9,<3"
       - name: Audit installed dependencies
         run: .venv/Scripts/python.exe -m pip_audit --skip-editable --format json --output dependency-audit.json
+      - name: Summarise affected dependencies
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path dependency-audit.json) {
+            $report = Get-Content dependency-audit.json -Raw | ConvertFrom-Json
+            foreach ($dep in $report.dependencies) {
+              foreach ($vuln in $dep.vulns) {
+                Write-Host "$($dep.name) $($dep.version) | $($vuln.id) | fixed: $($vuln.fix_versions -join ', ')"
+              }
+            }
+          }
       - name: Upload scan report
         if: always()
         uses: actions/upload-artifact@v4

@@ -103,3 +103,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Chat archive backend passes encryption and roundtrip tests. No automatic memory retrieval/cloud sharing. Archive UI next.
 
 - Local conversation archive UI now available; full Windows CI pending.
+
+- First vulnerability audit run 51977447462 correctly failed: 23 known vulnerabilities in 3 packages. Report retained; affected package/version and fixed-version summary added to CI logs for triage. No findings have been suppressed.

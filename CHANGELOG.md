@@ -125,3 +125,5 @@
 - Added an explicitly saved, encrypted local conversation archive with bounded validated message history and deletion; included in backup database list.
 
 - Added local chat archive controls with explicit save, list, restore confirmation and delete. Restoring never triggers inference or cloud requests.
+
+- Added CI dependency-audit package/version and fix-version summary to make failed checks actionable without suppressing them.
