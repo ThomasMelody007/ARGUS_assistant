@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 import tempfile
 import unittest
 from pathlib import Path
@@ -8,7 +9,7 @@ class MigrationTests(unittest.TestCase):
     def test_existing_settings_retained(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / 'old.sqlite'
-            with sqlite3.connect(path) as db:
+            with closing(sqlite3.connect(path)) as connection, connection as db:
                 db.execute('CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
                 db.execute('INSERT INTO settings VALUES (?,?)', ('theme','light'))
             self.assertEqual(get_setting(path, 'theme'), 'light')

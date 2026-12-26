@@ -11,3 +11,5 @@ Windows CI run 51972063646 passed for configuration and migrations. Windows batc
 Desktop interface milestone started: branded shell, navigation, dashboard and theme selector implemented. Qt UI execution and appearance need Windows CI verification; unsupported sections display Planned.
 
 Credential adapter now explicitly uses Windows Credential Manager (no plaintext fallback). CI exercises a disposable test credential; real vault test pending. Action registry verifies trusted action risk independently of model output; wiring will occur as actions are implemented.
+
+CI 51972419822 passed runtime smoke and build. CI 51972496700 exposed a Windows-only locked SQLite file in the migration test fixture. Fixed by closing temporary connections explicitly; retest pending.
