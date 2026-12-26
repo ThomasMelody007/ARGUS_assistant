@@ -19,3 +19,5 @@ UI now includes theme and dashboard preferences, shortcuts, optional tray contro
 AI foundation: actual CPU/RAM detection and NVIDIA GPU/VRAM metrics (if nvidia-smi is installed), with conservative hardware-based model size guidance. AMD/Intel VRAM and real model performance remain unverified. Hardware tests passed locally.
 
 Local AI transport implemented: Ollama loopback model discovery, cloud tag filtering, streaming, cancellation and bounded contexts. Protocol tests pass locally against a test server; no real model inference verified yet.
+
+Local AI chat UI now connects to installed Ollama models, streams responses, maintains session-only context and supports cancellation. Requires explicit confirmation cloud features were disabled; real Ollama inference and GUI test pending. Persistent conversation storage deferred until encrypted storage is ready.

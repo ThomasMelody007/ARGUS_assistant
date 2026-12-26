@@ -16,3 +16,4 @@
 - Add configurable dashboard cards, a compact quick-access window, keyboard shortcuts, tray controls and status feedback.
 - Add hardware detection and conservative local-model size recommendations.
 - Add local-only Ollama model discovery and streaming chat transport with protocol tests and setup documentation.
+- Add local chat interface with model selection, streaming, cancellation, session context and clear unavailable states.

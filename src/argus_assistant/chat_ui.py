@@ -1,0 +1,159 @@
+from queue import Queue, Empty
+from threading import Event
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import (
+    QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPlainTextEdit, QComboBox,
+    QPushButton, QCheckBox,
+)
+from .ai import Ollama, Cancelled
+
+class ChatPage(QWidget):
+    def __init__(self, runtime, provider=None):
+        super().__init__()
+        self.runtime = runtime
+        self.provider = provider or Ollama()
+        self.history = []
+        self.events = Queue()
+        self.cancel = Event()
+        self.busy = False
+        self.answer = ""
+        layout = QVBoxLayout(self)
+        self.status = QLabel("Connect to local Ollama to discover installed models.")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        controls = QHBoxLayout()
+        self.models = QComboBox()
+        self.models.setAccessibleName("Local model")
+        controls.addWidget(self.models, 1)
+        self.refresh = QPushButton("Find models")
+        self.refresh.clicked.connect(self.discover)
+        controls.addWidget(self.refresh)
+        layout.addLayout(controls)
+        self.consent = QCheckBox("I have disabled Ollama cloud features")
+        layout.addWidget(self.consent)
+        self.consent.toggled.connect(self.update_buttons)
+        self.models.currentIndexChanged.connect(self.update_buttons)
+        self.transcript = QPlainTextEdit()
+        self.transcript.setReadOnly(True)
+        self.transcript.setAccessibleName("Conversation")
+        layout.addWidget(self.transcript, 1)
+        self.prompt = QPlainTextEdit()
+        self.prompt.setPlaceholderText("Type your message…")
+        self.prompt.setAccessibleName("Message")
+        self.prompt.setMaximumHeight(100)
+        layout.addWidget(self.prompt)
+        actions = QHBoxLayout()
+        self.send = QPushButton("Send")
+        self.send.clicked.connect(self.submit)
+        actions.addWidget(self.send)
+        self.stop = QPushButton("Cancel")
+        self.stop.clicked.connect(self.cancel.set)
+        actions.addWidget(self.stop)
+        self.clear = QPushButton("New chat")
+        self.clear.clicked.connect(self.reset)
+        actions.addWidget(self.clear)
+        layout.addLayout(actions)
+        layout.addWidget(QLabel("Conversation stays in this session. No automatic tools or file access."))
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.poll)
+        self.timer.start(50)
+        self.update_buttons()
+
+    def update_buttons(self, *_):
+        self.send.setEnabled(not self.busy and self.consent.isChecked() and self.models.count() > 0)
+        self.refresh.setEnabled(not self.busy)
+        self.stop.setEnabled(self.busy)
+        self.clear.setEnabled(not self.busy)
+        self.models.setEnabled(not self.busy)
+        self.consent.setEnabled(not self.busy)
+
+    def discover(self):
+        if self.busy:
+            return
+        self.busy = True
+        self.status.setText("Checking local Ollama…")
+        self.update_buttons()
+        def work():
+            try:
+                self.events.put(("models", self.provider.models()))
+            except Exception:
+                self.events.put(("error", "Local Ollama is unavailable. Start it and install a local model."))
+        self.runtime.tasks.submit(work)
+
+    def reset(self):
+        if not self.busy:
+            self.history.clear()
+            self.transcript.clear()
+            self.status.setText("New conversation")
+
+    def submit(self):
+        prompt = self.prompt.toPlainText().strip()
+        if self.busy or not self.consent.isChecked() or not self.models.currentText() or not prompt:
+            return
+        if len(prompt) > 8000:
+            self.status.setText("Message exceeds 8,000 characters.")
+            return
+        if len(self.history) >= 200:
+            self.status.setText("Start a new conversation to continue.")
+            return
+        model = self.models.currentText()
+        self.prompt.clear()
+        self.answer = ""
+        self.cancel = Event()
+        self.history.append({"role": "user", "content": prompt})
+        context = list(self.history[-39:])
+        while sum(len(m["content"]) for m in context) > 24000 and len(context) > 1:
+            context.pop(0)
+        while context and context[0]["role"] == "assistant":
+            context.pop(0)
+        self.busy = True
+        self.status.setText("Generating locally…")
+        self.update_buttons()
+        self.render()
+        def work():
+            try:
+                for chunk in self.provider.stream(model, context, self.cancel):
+                    self.events.put(("chunk", chunk))
+                self.events.put(("done", None))
+            except Cancelled:
+                self.events.put(("error", "Response cancelled."))
+            except Exception:
+                self.events.put(("error", "Local generation failed. Check Ollama and the selected model."))
+        self.runtime.tasks.submit(work)
+
+    def render(self):
+        text = "\n\n".join(("You" if m["role"] == "user" else "ARGUS") + "\n" + m["content"] for m in self.history)
+        if self.answer:
+            text += "\n\nARGUS\n" + self.answer
+        self.transcript.setPlainText(text)
+        bar = self.transcript.verticalScrollBar()
+        bar.setValue(bar.maximum())
+
+    def poll(self):
+        changed = False
+        for _ in range(128):
+            try:
+                kind, value = self.events.get_nowait()
+            except Empty:
+                break
+            if kind == "chunk":
+                self.answer += value
+                changed = True
+            else:
+                if kind == "models":
+                    self.models.clear()
+                    self.models.addItems(value)
+                    self.status.setText("Select an installed model." if value else "No installed local models found.")
+                elif kind == "done":
+                    self.history.append({"role": "assistant", "content": self.answer})
+                    self.answer = ""
+                    self.status.setText("Response complete")
+                    changed = True
+                elif kind == "error":
+                    self.answer = ""
+                    self.status.setText(value)
+                    changed = True
+                self.busy = False
+                self.update_buttons()
+        if changed:
+            self.render()

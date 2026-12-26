@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QSystemTrayIcon, QMenu, QStyle, QDialog, QCheckBox,
 )
 from . import __version__
+from .chat_ui import ChatPage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -95,6 +96,7 @@ class MainWindow(QMainWindow):
         nav_layout.addWidget(label(f"Development build  ·  {__version__}", "muted"))
         outer.addWidget(sidebar)
         self.dashboard_cards = {}
+        self.chat_page = None
         self.stack = QStackedWidget()
         outer.addWidget(self.stack, 1)
         for section, description in SECTIONS.items():
@@ -111,7 +113,7 @@ class MainWindow(QMainWindow):
                 body.addWidget(self.clock)
                 for key, title, value, detail in [
                     ("workspace", "Application", "Local workspace", "Data stored on this device."),
-                    ("ai", "AI providers", "Not configured", "AI integration is a future milestone."),
+                    ("ai", "AI providers", "Not configured", "Open AI Chat to connect to a local Ollama model."),
                     ("connections", "Connected services", "None connected", "External data is not yet available."),
                 ]:
                     card = panel(title, value, detail)
@@ -121,6 +123,9 @@ class MainWindow(QMainWindow):
                 quick = QPushButton("Quick access")
                 quick.clicked.connect(self.show_quick)
                 body.addWidget(quick)
+            elif section == "AI Chat":
+                self.chat_page = ChatPage(runtime)
+                body.addWidget(self.chat_page, 1)
             elif section == "Settings":
                 body.addWidget(label("Appearance"))
                 self.theme = QComboBox()
@@ -208,6 +213,8 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage("Dashboard preferences saved", 3000)
 
     def closeEvent(self, event):
+        if self.chat_page is not None:
+            self.chat_page.cancel.set()
         if self._tray is not None:
             self._tray.hide()
         if self._quick is not None:
