@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Local ARGUS installer diagnostics and preserved incomplete environments
+.argus-logs/
+.venv-broken-*/

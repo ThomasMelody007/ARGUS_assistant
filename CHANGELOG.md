@@ -227,3 +227,5 @@
 - Verified configurable briefing contents and local personal knowledge search in Windows CI (128 tests); added a dedicated static coding analysis desktop test.
 
 - Recorded verified Windows run 52006855165 (129 tests), including upcoming deadlines and approved recorded finance summary.
+
+- Fixed silent double-click install/run failures: detect compatible 64-bit Python via PATH or launcher, preserve and repair incomplete environments, automatic repair on Run, visible errors, pip checks and local diagnostic logs. Build likewise prompts on failure.

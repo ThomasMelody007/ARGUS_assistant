@@ -1,0 +1,61 @@
+name: Windows launcher regression
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '*.bat'
+      - 'scripts/bootstrap.bat'
+      - 'src/argus_assistant/__main__.py'
+      - '.github/workflows/launcher-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  launcher:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Fresh extraction, broken environment, automatic Run repair
+        shell: pwsh
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'ARGUS Assistant extracted source'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          git archive --format=zip --output="$env:RUNNER_TEMP\argus-launcher.zip" HEAD
+          Expand-Archive -LiteralPath "$env:RUNNER_TEMP\argus-launcher.zip" -DestinationPath $root
+          Push-Location $root
+          New-Item -ItemType Directory -Path '.venv' | Out-Null
+          Set-Content -LiteralPath '.venv\preserve.txt' -Value 'original incomplete environment'
+          cmd /c "RUN.bat --smoke-test"
+          if ($LASTEXITCODE -ne 0) {
+            if (Test-Path '.argus-logs\run.log') { Get-Content '.argus-logs\run.log' }
+            throw 'Automatic repair and startup failed'
+          }
+          $preserved = Get-ChildItem -Directory -Force -Filter '.venv-broken-*' | Where-Object { Test-Path (Join-Path $_.FullName 'preserve.txt') }
+          if (-not $preserved) { throw 'Incomplete environment was not preserved' }
+          $actual = & .venv\Scripts\python.exe -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')"
+          if ($actual -ne '${{ matrix.python-version }}') { throw "Expected PATH Python; got $actual" }
+          if (-not (Test-Path '.argus-logs\run.log')) { throw 'Startup diagnostic log missing' }
+          cmd /c "INSTALL.bat --no-pause"
+          if ($LASTEXITCODE -ne 0) { throw 'Idempotent installation failed' }
+          cmd /c "RUN.bat --smoke-test"
+          if ($LASTEXITCODE -ne 0) { throw 'Second launch failed' }
+          Pop-Location
+      - name: Incomplete extraction fails visibly
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'ARGUS incomplete source'
+          New-Item -ItemType Directory -Path $root | Out-Null
+          Copy-Item INSTALL.bat,RUN.bat -Destination $root
+          Push-Location $root
+          $output = cmd /c "INSTALL.bat --no-pause" 2>&1 | Out-String
+          if ($LASTEXITCODE -eq 0 -or $output -notmatch 'source folder is incomplete') { throw "Missing-source diagnostic not found: $output" }
+          $output = cmd /c "RUN.bat --no-pause" 2>&1 | Out-String
+          if ($LASTEXITCODE -eq 0 -or $output -notmatch 'Extract the complete repository ZIP') { throw "Missing-source run diagnostic not found: $output" }
+          Pop-Location

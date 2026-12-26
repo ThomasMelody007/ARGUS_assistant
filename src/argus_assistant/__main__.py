@@ -1,4 +1,6 @@
 import sys
+import traceback
+import logging
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 from .runtime import Runtime
@@ -10,6 +12,7 @@ def main():
     try:
         runtime = Runtime.start()
     except Exception:
+        traceback.print_exc()
         if not smoke:
             QMessageBox.critical(None, "ARGUS Assistant", "Could not start local storage. Check application.log and available disk space.")
         return 1
@@ -19,6 +22,12 @@ def main():
         if smoke:
             QTimer.singleShot(200, app.quit)
         return app.exec()
+    except Exception:
+        logging.getLogger(__name__).exception("Desktop startup or execution failed")
+        traceback.print_exc()
+        if not smoke:
+            QMessageBox.critical(None, "ARGUS Assistant", "The desktop could not start. Check application.log or .argus-logs/run.log in the source folder.")
+        return 1
     finally:
         runtime.close()
 

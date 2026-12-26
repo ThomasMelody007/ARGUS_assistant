@@ -100,3 +100,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added dedicated desktop test confirming the syntax analysis does not execute selected code. Windows CI pending.
 
 - Current roadmap checkpoint: 139 checked of 370 checklist items (including verified local preview scope); 231 remain open. Continue with unresolved requirements, and never treat this ratio as a production-readiness measure.
+
+- User reported source INSTALL/RUN would not launch. Existing scripts required the Python 3.11 launcher and silently closed on failures. Added compatible interpreter detection, non-destructive environment repair, automatic installation from Run, persistent local diagnostics and visible failure prompts. Awaiting Windows regression validation; user-specific root cause not yet confirmed.

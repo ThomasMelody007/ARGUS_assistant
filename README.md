@@ -9,11 +9,11 @@ assistant, built in Python and PySide6 for the ARGUS ecosystem.
 
 ## Getting started on Windows
 
-1. Install Python 3.11 (64-bit) and Git.
-2. Clone this repository or download its contents.
+1. Install 64-bit Python 3.11 (recommended; 3.12–3.14 also detected). Git is optional for downloaded ZIPs.
+2. Clone this repository or download its ZIP and **extract the complete folder** before opening any batch file.
 3. Double-click `INSTALL.bat` to create a local virtual environment and install
    dependencies.
-4. Double-click `RUN.bat` to start the app.
+4. Double-click `RUN.bat` to start the app. If the environment is missing or incomplete, Run automatically starts installation/repair.
 5. For a development executable, use `BUILD.bat` and find the application
    folder under `dist/ARGUS-Assistant/`. The folder must remain intact.
 6. For a clean Git checkout, `UPDATE.bat` performs a fast-forward pull and
@@ -43,6 +43,12 @@ The build also includes optional user-level PowerShell installation/removal scri
 | Agents/Automations | Fixed local summaries, deterministic specialist suggestions, individual sensitive-action consent, allowlisted daily system summary |
 | Skills Marketplace | Local declarative manifest installation/removal; no downloaded executable extensions |
 | Settings | Theme, card visibility, provider privacy gate, optional screen-privacy PIN, local activity and private backup export, verification and recovery extraction to a new folder |
+
+## If installation or launch fails
+
+The updated batch files keep the window open on errors and show the failing step.
+Installation details are written to `.argus-logs/install.log`; application startup output is written to `.argus-logs/run.log`. These are in your extracted project folder and may include private local paths.
+If you need a Python-free launch, download the `ARGUS-Assistant-Windows` artifact from a successful [Windows build](https://github.com/ThomasMelody007/ARGUS_assistant/actions/workflows/ci.yml), extract the entire artifact and open `ARGUS-Assistant.exe` alongside its `_internal` directory.
 
 ## Optional services
 
