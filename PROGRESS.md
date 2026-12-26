@@ -133,3 +133,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Actual Windows offscreen screenshots revealed missing glyphs; added licensed bundled Open Sans fonts, explicit registration and package-data collection. Re-render and visual validation pending.
 
 - Dashboard now shows actual local system and optional provider status rather than static placeholders. Visual re-render pending.
+
+- Expanded trusted local specialists and deterministic routing suggestions; no model-based delegation or autonomous multi-agent execution yet.

@@ -155,3 +155,5 @@
 - Bundled the unmodified Apache-licensed Open Sans regular/bold fonts and their license/notice, registered through Qt at runtime and included in PyInstaller builds to address offscreen missing-glyph rendering.
 
 - Refined dashboard into a compact two-column status grid with live CPU/RAM and real provider state, plus direct navigation actions. Improved tab, input, table, progress bar and scrollbar styling.
+
+- Added productivity, habits and cached global-intelligence specialists plus explainable intent-based specialist suggestions. Suggestions never execute actions or grant approval.

@@ -1,7 +1,7 @@
 from threading import Event
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QComboBox,QPushButton,QPlainTextEdit,QMessageBox
-from .agents import default_registry
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QComboBox,QPushButton,QPlainTextEdit,QMessageBox,QLineEdit
+from .agents import default_registry,suggest_agent
 from .security import Risk
 
 class AgentsPage(QWidget):
@@ -16,6 +16,12 @@ class AgentsPage(QWidget):
         self.choice=QComboBox()
         self.choice.addItems(list(self.risks))
         layout.addWidget(self.choice)
+        self.intent=QLineEdit()
+        self.intent.setPlaceholderText("Describe the summary you need")
+        layout.addWidget(self.intent)
+        suggest=QPushButton("Suggest a specialist")
+        suggest.clicked.connect(self.suggest)
+        layout.addWidget(suggest)
         self.status=QLabel("Fixed-function local specialists. Sensitive summaries require approval each time.")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
@@ -32,6 +38,14 @@ class AgentsPage(QWidget):
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.setInterval(150)
+
+    def suggest(self):
+        name=suggest_agent(self.intent.text())
+        if name and name in self.risks:
+            self.choice.setCurrentText(name)
+            self.status.setText(f"Suggested: {name}. Review it, then choose Run; no agent has executed.")
+        else:
+            self.status.setText("No single clear specialist. Choose one manually.")
 
     def start(self):
         if self.future is not None:
