@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [52006740887](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006740887), commit `c46d226` — **128 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
+**Last verified Windows run:** [52006855165](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006855165), commit `b0534fd` — **129 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
 **Latest verified dependency scan:** [51979413480](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979413480) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. Calendar dependency scan also passed.
 **Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; run 51980465214 passed and the rendered compact screenshot was visually checked. This is offscreen UI validation, not physical accessibility certification.
 
@@ -91,10 +91,12 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Added configurable daily briefing section selection and compact output; disabled sections are not accessed, and omitted list entries are disclosed. Windows CI passed in run 52006740887.
 
-- Added upcoming seven-day deadlines and explicitly approved manual account balances/recurring-outflow estimates to daily briefing. No predictions or confirmed payment claims; backend tests passed.
+- Added upcoming seven-day deadlines and explicitly approved manual account balances/recurring-outflow estimates to daily briefing. No confirmed payment claims; backend and Windows CI passed in run 52006855165.
 
 - Current available local backend run: 95 tests, one expected Windows registry-only skip, 22 dependency-limited modules reserved for Windows CI. Added dedicated knowledge-source selection UI test.
 
 - Added static Python syntax/structure analysis, proof fixture that selected code is not executed, and tightened project scan bounds/junction exclusion. Backend passed; full Windows CI pending.
 
 - Added dedicated desktop test confirming the syntax analysis does not execute selected code. Windows CI pending.
+
+- Current roadmap checkpoint: 139 checked of 370 checklist items (including verified local preview scope); 231 remain open. Continue with unresolved requirements, and never treat this ratio as a production-readiness measure.
