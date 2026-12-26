@@ -4,6 +4,7 @@ from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView
 from .osiris import Osiris, ObservationStore
 from .forecast_ui import ForecastPage
+from .earthquakes import EarthquakeClient
 
 class IntelligencePage(QWidget):
     def __init__(self,runtime):
@@ -11,6 +12,7 @@ class IntelligencePage(QWidget):
         self.runtime = runtime
         self.future = None
         self.last_request = None
+        self.last_usgs = None
         layout = QVBoxLayout(self)
         self.status = QLabel("OSIRIS data is not connected. Refresh makes read-only requests to the selected host.")
         self.status.setWordWrap(True)
@@ -21,6 +23,9 @@ class IntelligencePage(QWidget):
         self.refresh = QPushButton("Collect aggregate intelligence")
         self.refresh.clicked.connect(self.collect)
         layout.addWidget(self.refresh)
+        self.usgs = QPushButton("Collect USGS earthquake counts (public feed)")
+        self.usgs.clicked.connect(self.collect_usgs)
+        layout.addWidget(self.usgs)
         self.table = QTableWidget(0,4)
         self.table.setHorizontalHeaderLabels(["Metric","Count","Provider time (UTC)","Coverage / freshness"])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -71,6 +76,23 @@ class IntelligencePage(QWidget):
             return values,failures
         self.future = self.runtime.tasks.submit(work)
 
+    def collect_usgs(self):
+        if not self.runtime.config.external_allowed():
+            self.status.setText("External connections are disabled in Settings.")
+            return
+        if self.future is not None or (self.last_usgs is not None and time.monotonic()-self.last_usgs<60):
+            self.status.setText("Allow 60 seconds between USGS requests.")
+            return
+        self.last_usgs = time.monotonic()
+        self.usgs.setEnabled(False)
+        self.refresh.setEnabled(False)
+        self.status.setText("Requesting USGS public earthquake summary…")
+        def work():
+            values = EarthquakeClient().fetch(approved=True)
+            ObservationStore(self.runtime.config.root/"osiris.db").append(values)
+            return values,[]
+        self.future=self.runtime.tasks.submit(work)
+
     def poll(self):
         if self.future is not None and self.future.done():
             try:
@@ -87,3 +109,4 @@ class IntelligencePage(QWidget):
                 self.status.setText("Intelligence collection failed; no fabricated counts shown.")
             self.future = None
         self.refresh.setEnabled(self.future is None and (self.last_request is None or time.monotonic()-self.last_request>=60))
+        self.usgs.setEnabled(self.future is None and (self.last_usgs is None or time.monotonic()-self.last_usgs>=60))
