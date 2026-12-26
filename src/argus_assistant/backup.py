@@ -1,9 +1,10 @@
 """Copy local databases without exporting credential-vault secrets."""
-from contextlib import closing
+from contextlib import closing, contextmanager
 from datetime import datetime,timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import json,sqlite3,zipfile
+import json,sqlite3,zipfile,shutil
+from .file_management import create_folder
 
 DATABASES=("settings.db","memory.db","planner.db","finance.db","investments.db","osiris.db","habits.db","timetable.db","chat.db","goals.db","briefing.db","email-drafts.db","research.db")
 
@@ -39,8 +40,9 @@ def create_backup(root,target):
             raise
         return len(files)
 
-def verify_backup(path):
-    """Verify archive structure and database consistency without restoring files."""
+@contextmanager
+def _verified_files(path):
+    """Extract only allowed database names into temporary storage and verify."""
     path=Path(path)
     if not path.is_file() or path.stat().st_size>512*1024*1024:
         raise ValueError("Backup is unavailable or exceeds verification size limit")
@@ -64,4 +66,21 @@ def verify_backup(path):
                 db.execute("PRAGMA trusted_schema=OFF")
                 if db.execute("PRAGMA quick_check").fetchone()!=("ok",):
                     raise ValueError("Database failed consistency check")
-        return len(listed)
+        yield Path(temp), listed
+
+def verify_backup(path):
+    """Verify archive structure and consistency without restoring files."""
+    with _verified_files(path) as (_, names):
+        return len(names)
+
+def restore_to_new_folder(path,parent,name,approved=False):
+    """Export verified databases into a new recovery folder; never replace active data."""
+    if approved is not True:
+        raise PermissionError("Explicit recovery approval required")
+    with _verified_files(path) as (root,names):
+        destination=create_folder(parent,name,approved=True)
+        # If copying fails, leave the new folder for inspection rather than deleting data.
+        for name in names:
+            with (root/name).open("rb") as source,(destination/name).open("xb") as target:
+                shutil.copyfileobj(source,target,65536)
+        return len(names)

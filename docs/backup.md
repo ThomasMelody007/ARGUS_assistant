@@ -8,10 +8,10 @@ is not itself encrypted, so keep it private. Each database is copied independent
 
 Recovery is currently manual and intended only for the same Windows account
 with the original credential-vault keys still present. Close ARGUS completely
-before recovery, keep a separate copy of the current workspace, inspect the ZIP
-manifest and copy only the listed databases to the workspace. Never replace or
+before recovery, keep a separate copy of the current workspace, use Settings → Extract verified recovery to new folder, then inspect the extracted
+databases before copying only the listed databases to the workspace. Never replace or
 delete the original vault keys. If those keys are lost, encrypted records cannot
-be recovered through this backup. Automated recovery, cross-device migration
+be recovered through this backup. Automatic replacement of active data, cross-device migration
 and comprehensive recovery validation are not yet implemented.
 
 Settings includes Verify existing backup. This verifies the archive manifest,
@@ -19,3 +19,9 @@ allowed database filenames and SQLite consistency in a temporary directory,
 without overwriting the current workspace. It does not prove the original
 credential-vault keys are available. A test recovers encrypted records using
 the original fixture key and confirms recovery fails without that key.
+
+Recovery extraction always creates a new directory and refuses an existing one.
+It verifies the archive and SQLite consistency before extraction. The active workspace
+is never modified. A failed disk operation may leave a partial new folder; inspect it
+and do not use it as a complete recovery. Verification is not authentication of the
+archive or proof that encryption keys are still available.

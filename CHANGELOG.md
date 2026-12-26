@@ -209,3 +209,5 @@
 - Verified personal goals, briefing history, weekly review scheduling, email drafts and document discovery in Windows CI (up to 111 tests). Added desktop interaction coverage for file-action confirmation and document discovery.
 
 - Added read-only Windows registered application inventory from current-user and machine uninstall registry metadata, with deduplication and bounded results. No uninstall strings, executable paths or commands are read. Store/portable applications may be omitted.
+
+- Added recovery extraction to a new explicitly approved folder, validating archive structure and database consistency first. Never replaces active workspace or existing recovery directories; original vault keys still required.

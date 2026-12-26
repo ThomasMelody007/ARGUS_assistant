@@ -46,3 +46,20 @@ class BackupTests(unittest.TestCase):
             with zipfile.ZipFile(bad,"w") as archive:
                 archive.writestr("../escape.txt","bad")
             with self.assertRaises(ValueError):verify_backup(bad)
+
+    def test_restore_into_new_folder_no_overwrite(self):
+        from argus_assistant.backup import restore_to_new_folder
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve()
+            set_setting(root/'settings.db','theme','dark')
+            target=root/'backup.zip'
+            create_backup(root,target)
+            with self.assertRaises(PermissionError):restore_to_new_folder(target,root,'recovery')
+            self.assertFalse((root/'recovery').exists())
+            self.assertEqual(restore_to_new_folder(target,root,'recovery',True),1)
+            from argus_assistant.storage import get_setting
+            self.assertEqual(get_setting(root/'recovery'/'settings.db','theme'),'dark')
+            set_setting(root/'recovery'/'settings.db','theme','light')
+            with self.assertRaises(FileExistsError):restore_to_new_folder(target,root,'recovery',True)
+            self.assertEqual(get_setting(root/'recovery'/'settings.db','theme'),'light')
+            self.assertEqual(get_setting(root/'settings.db','theme'),'dark')
