@@ -5,4 +5,5 @@
 - Establish development instructions and progress tracking.
 - Add Python package, initial desktop launch window and SQLite preferences.
 - Add Windows install, run, build and update scripts.
-- Add settings tests and Windows CI build workflow; verification pending.
+- Initial Windows CI tests and build passed.
+- Add OS credential adapter, deny-by-default sensitive permission primitives and background task executor with tests.

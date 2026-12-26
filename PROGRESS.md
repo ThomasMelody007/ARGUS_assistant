@@ -1,3 +1,3 @@
 # Development progress
 
-v0.1.0 in progress. Python 3.11 package, initial PySide6 launch window, SQLite settings, Windows scripts and CI configured. CI results pending. Settings storage is for non-sensitive preferences only. Secure credentials, migrations, permission enforcement, logging and background tasks remain outstanding. No advanced features implemented.
+v0.1.0 in progress. Initial Windows CI run 51970658346 succeeded for commit 7d701f9. Added credential adapter, permission primitives and background task executor; new tests pending CI. Actual Windows credential vault verification and enforcement at future action boundaries remain outstanding. Database migrations, logging and architecture review remain outstanding.
