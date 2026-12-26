@@ -93,3 +93,5 @@
 - Added optional user-level PowerShell installation and removal scripts to Windows build artifacts; CI now installs, launches and uninstalls the packaged executable in an isolated temporary location.
 
 - Added manual watchlists, dividend records, per-currency known-value allocation percentages and bounded manual price history.
+
+- Added investment watchlist, dividend-entry and portfolio allocation/history desktop controls, explicitly labelled manual data.

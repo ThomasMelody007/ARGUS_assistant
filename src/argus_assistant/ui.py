@@ -25,6 +25,7 @@ from .finance_ui import FinancePage
 from .budget_ui import BudgetPage
 from .osiris_ui import IntelligencePage
 from .investments_ui import InvestmentsPage
+from .portfolio_ui import PortfolioTrackingPage
 from .integration_ui import IntegrationsPage
 from .agents_ui import AgentsPage
 from .automation_ui import AutomationPage, SkillPage
@@ -171,7 +172,11 @@ class MainWindow(QMainWindow):
             elif section == "Global Intelligence":
                 body.addWidget(IntelligencePage(runtime), 1)
             elif section == "Investments":
-                body.addWidget(InvestmentsPage(runtime), 1)
+                invest_tabs = QTabWidget()
+                invest_page = InvestmentsPage(runtime)
+                invest_tabs.addTab(invest_page, "Portfolio & projections")
+                invest_tabs.addTab(PortfolioTrackingPage(invest_page.service), "Watchlist & history")
+                body.addWidget(invest_tabs, 1)
             elif section == "Finance":
                 finance_tabs = QTabWidget()
                 finance_page = FinancePage(runtime)
