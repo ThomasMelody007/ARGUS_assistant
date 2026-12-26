@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [51979955495](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979955495) passed 95 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [51980465214](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51980465214) passed 97 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -224,7 +224,7 @@ Develop personal organisation capabilities.
 - [x] Stage 8 — Habit tracking.
 - [ ] Stage 9 — Personal goal tracking.
 - [x] Stage 10 — University timetable.
-- [ ] Stage 11 — University assignment management.
+- [x] Stage 11 — University assignment management.
 - [x] Stage 12 — Daily and weekly schedules.
 - [x] Stage 13 — Personal notes.
 - [ ] Stage 14 — Recurring routines.

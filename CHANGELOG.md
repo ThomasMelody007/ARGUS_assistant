@@ -187,3 +187,5 @@
 - Prevented the local chat status label from consuming excessive vertical space and tightened the visibility test to the actual scrolling viewport after inspecting the compact screenshot.
 
 - Added encrypted university assignments with module, required deadline and notes, completion tracking, due reminders and briefing integration.
+
+- Added encrypted personal goals with manual progress, optional target dates, editable notes, completion/overdue status, and backup coverage. Clarified that due reminders include assignments.

@@ -12,11 +12,11 @@ class RemindersPage(QWidget):
         self.tracker=ReminderTracker()
         self.future=None
         layout=QVBoxLayout(self)
-        self.enabled=QCheckBox("Notify me when local tasks are due while ARGUS is running")
+        self.enabled=QCheckBox("Notify me when local tasks or assignments are due while ARGUS is running")
         self.enabled.setChecked(get_setting(runtime.config.database,"task_reminders","false")=="true")
         self.enabled.toggled.connect(self.save)
         layout.addWidget(self.enabled)
-        self.status=QLabel("Notifications contain only the number of newly due tasks, not their titles.")
+        self.status=QLabel("Notifications contain only the number of newly due tasks and assignments, not their titles.")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
         self.timer=QTimer(self)
@@ -32,8 +32,8 @@ class RemindersPage(QWidget):
             try:
                 count=self.future.result()
                 if self.enabled.isChecked() and count:
-                    self.notify(f"{count} local task(s) due. Open Tasks to review.")
-                    self.status.setText(f"{count} new due task(s) detected.")
+                    self.notify(f"{count} local task(s)/assignment(s) due. Open Tasks to review.")
+                    self.status.setText(f"{count} new due task(s)/assignment(s) detected.")
             except Exception:
                 self.status.setText("Task reminders unavailable: secure storage could not be opened.")
             self.future=None
