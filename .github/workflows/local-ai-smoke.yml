@@ -1,0 +1,43 @@
+name: Isolated local AI model smoke
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'src/argus_assistant/ai.py'
+      - 'scripts/smoke_local_model.py'
+      - '.github/workflows/local-ai-smoke.yml'
+permissions:
+  contents: read
+jobs:
+  offline-model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Provision official runtime and two small public models
+        run: |
+          docker pull ollama/ollama
+          image=$(docker image inspect ollama/ollama --format '{{.Id}}')
+          echo "Runtime image: $image"
+          docker run -d --name argus-ollama -e OLLAMA_NO_CLOUD=1 -e OLLAMA_HOST=127.0.0.1:11434 -v argus-models:/root/.ollama "$image"
+          for i in $(seq 1 30); do
+            if docker exec argus-ollama ollama list; then break; fi
+            sleep 1
+          done
+          docker exec argus-ollama ollama pull smollm2:135m-instruct-q3_K_S
+          docker exec argus-ollama ollama pull smollm2:135m-instruct-q2_K
+          docker rm -f argus-ollama
+          docker run -d --network none --name argus-offline -e OLLAMA_NO_CLOUD=1 -e OLLAMA_HOST=127.0.0.1:11434 -v argus-models:/root/.ollama "$image"
+      - name: Verify isolated offline inference with actual application adapter
+        run: |
+          test "$(docker inspect argus-offline --format '{{.HostConfig.NetworkMode}}')" = "none"
+          pid=$(docker inspect argus-offline --format '{{.State.Pid}}')
+          sudo nsenter -t "$pid" -n -- runuser -u "$(id -un)" -- env "PYTHONPATH=$PWD/src" "$(command -v python)" scripts/smoke_local_model.py
+      - name: Cleanup disposable runtime
+        if: always()
+        run: |
+          docker rm -f argus-ollama argus-offline 2>/dev/null || true
+          docker volume rm argus-models 2>/dev/null || true
