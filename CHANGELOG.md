@@ -248,3 +248,4 @@
 - Expose local intelligence observation history with source-specific filtering, count, collection timestamp and provider quality; separate public feeds and historical research into functional tabs.
 - Add separate chronological model calibration before holdout, empirical error bands and observed holdout coverage, with training/holdout feature correlation diagnostics and explicit non-guarantee language.
 - Add portfolio concentration and user-defined asset-type price shock scenarios using priced manual holdings per currency, grouping duplicate recorded symbols and explicitly excluding unknown underlying exposures.
+- Stabilise the Windows desktop test lifecycle with a shared offscreen QApplication, per-test timer shutdown and deferred native window disposal after a Qt access violation.
