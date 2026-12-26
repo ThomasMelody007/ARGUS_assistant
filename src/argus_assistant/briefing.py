@@ -2,11 +2,11 @@ from datetime import datetime, timezone, timedelta
 from .recurring import potential_recurring
 from .system_monitor import Sampler
 
-BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable"))
+BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence"))
 
 EXTERNAL_SECTIONS = ("Weather", "Email", "News", "Travel", "Banking", "Investments", "Fitness", "Global intelligence")
 
-def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False):
+def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None):
     sections = BRIEFING_SECTIONS if sections is None else frozenset(sections)
     if not sections.issubset(BRIEFING_SECTIONS):
         raise ValueError("Unknown briefing section")
@@ -74,9 +74,22 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             lines += [f"{currency}: known value {values['known_value']:,.2f}, P&L {values['known_pnl']:,.2f}, unpriced {values['unpriced']}" for currency,values in totals.items()] or ["No recorded holdings."]
         except Exception:
             lines += ["", "Investments: encrypted records unavailable"]
+    if "intelligence" in sections and intelligence is not None:
+        lines += ["", "Global intelligence · last stored aggregate observations (not live)"]
+        try:
+            rows=intelligence.latest(100)
+            entries=[]
+            for row in rows:
+                received=datetime.fromisoformat(row.retrieved_at)
+                age=now.astimezone(timezone.utc)-received.astimezone(timezone.utc)
+                freshness="Stored snapshot >15 min old or clock mismatch" if age.total_seconds()>900 or age.total_seconds()<0 else "Recently collected snapshot"
+                entries.append(f"• {row.metric}: {row.count} · {row.quality} · {freshness} · collected {row.retrieved_at} · {row.source}")
+            lines += capped(entries) or ["No stored aggregate observations. Collect data in Global Intelligence first."]
+        except Exception:
+            lines += ["Stored intelligence history unavailable."]
     if "unavailable" in sections:
         lines += ["", "Not connected or implemented in this build:"]
-        lines += [f"• {section}" for section in EXTERNAL_SECTIONS if (section != "Weather" or ("weather" in sections and weather is None)) and (section != "Banking" or ledger is None) and (section != "Investments" or portfolio is None)]
+        lines += [f"• {section}" for section in EXTERNAL_SECTIONS if (section != "Weather" or ("weather" in sections and weather is None)) and (section != "Banking" or ledger is None) and (section != "Investments" or portfolio is None) and (section != "Global intelligence" or intelligence is None or "intelligence" not in sections)]
     return "\n".join(lines)
 
 def should_run(now, scheduled_hour, scheduled_minute, last_date):

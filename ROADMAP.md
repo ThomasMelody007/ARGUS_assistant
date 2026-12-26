@@ -337,7 +337,7 @@ Develop the personal finance dashboard.
 - [ ] Stage 6 — Authorised banking provider integration.
 - [x] Stage 7 — Multiple bank account support.
 - [ ] Stage 8 — Account balances and transaction synchronisation.
-- [ ] Stage 9 — Automatic spending categorisation.
+- [x] Stage 9 — Automatic spending categorisation.
 - [x] Stage 10 — Income and expenditure analytics.
 - [x] Stage 11 — Monthly spending reports.
 - [x] Stage 12 — Budget management.
@@ -345,10 +345,14 @@ Develop the personal finance dashboard.
 - [ ] Stage 14 — Subscription detection.
 - [ ] Stage 15 — Upcoming payments and direct debits.
 - [ ] Stage 16 — Unusual transaction notifications.
-- [ ] Stage 17 — Cash flow forecasting.
+- [x] Stage 17 — Cash flow forecasting.
 - [ ] Stage 18 — Conversational financial assistant.
 - [ ] Stage 19 — Banking morning briefing integration.
 - [ ] Stage 20 — Financial accuracy and security testing.
+
+### Verification notes
+
+Windows runs 52009649289 (135 tests) and 52009838302 (141 tests) verified opt-in local categorisation and the recorded-data cash-flow scenario. Spending review is a manual heuristic, not live bank fraud notifications. Banking credentials and actual live data remain unavailable.
 
 ### Completion requirements
 

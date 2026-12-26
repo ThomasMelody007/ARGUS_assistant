@@ -242,3 +242,4 @@
 - Introduce a per-account 30-day cash flow scenario from three complete calendar months of entered activity; exclude future-dated entries and suppress forecasts for insufficient history.
 - Add combined recorded account and manually valued portfolio totals by currency, negative-balance liabilities, excluded-unpriced counts and explicitly saved encrypted valuation snapshots.
 - Add explicitly requested USGS public earthquake aggregate data, independent of OSIRIS, with timestamp validation, response bounds, availability states and a separate live feed smoke workflow.
+- Include opt-in last-stored global intelligence counts, collection age and attribution in daily briefings without making automatic network requests.

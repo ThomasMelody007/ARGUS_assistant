@@ -9,6 +9,7 @@ from .weather import WeatherClient, coordinates
 from .finance import Ledger
 from .investments import Portfolio
 from .timetable import Timetable
+from .osiris import ObservationStore
 
 class BriefingPage(QWidget):
     def __init__(self, runtime, speak_callback):
@@ -49,6 +50,11 @@ class BriefingPage(QWidget):
             self.sections[key]=box
             row.addWidget(box)
         layout.addLayout(row)
+        intel=QCheckBox("Include last stored global intelligence counts (no live requests)")
+        intel.setChecked(get_setting(self.path,"briefing_section_intelligence","false")=="true")
+        intel.toggled.connect(lambda checked:set_setting(self.path,"briefing_section_intelligence","true" if checked else "false"))
+        self.sections["intelligence"]=intel
+        layout.addWidget(intel)
         self.compact=QCheckBox("Compact briefing (up to three entries per list)")
         self.compact.setChecked(get_setting(self.path,"briefing_compact","false")=="true")
         self.compact.toggled.connect(lambda checked:set_setting(self.path,"briefing_compact","true" if checked else "false"))
@@ -127,7 +133,8 @@ class BriefingPage(QWidget):
                     portfolio=Portfolio(self.runtime.config.root/"investments.db",Credentials())
                 except Exception:
                     pass
-            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable,sections=sections,compact=compact)
+            intelligence=ObservationStore(self.runtime.config.root/"osiris.db") if "intelligence" in sections else None
+            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable,sections=sections,compact=compact,intelligence=intelligence)
         self.future = self.runtime.tasks.submit(work)
 
     def poll(self):

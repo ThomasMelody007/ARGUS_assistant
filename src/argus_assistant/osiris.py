@@ -121,3 +121,20 @@ class ObservationStore:
             return [Observation(*row) for row in rows]
         finally:
             con.close()
+
+    def latest(self, limit=20):
+        """Most recent recorded observation for each metric and source, not a live query."""
+        if not self.path.exists():
+            return []
+        con = sqlite3.connect(self.path)
+        try:
+            rows=con.execute("""
+                SELECT metric,count,retrieved_at,provider_at,source,quality FROM (
+                    SELECT *, ROW_NUMBER() OVER (
+                        PARTITION BY metric,source ORDER BY retrieved_at DESC,rowid DESC
+                    ) AS ranked FROM observations
+                ) WHERE ranked=1 ORDER BY retrieved_at DESC,metric,source LIMIT ?
+                """,(min(max(int(limit),1),100),)).fetchall()
+            return [Observation(*row) for row in rows]
+        finally:
+            con.close()

@@ -64,3 +64,25 @@ class BriefingCustomisationTests(unittest.TestCase):
         self.assertIn('Task 2',text)
         self.assertNotIn('Task 3',text)
         self.assertIn('3 more',text)
+
+
+class IntelligenceBriefingTests(unittest.TestCase):
+    def test_latest_stored_data_and_age_no_live_request(self):
+        import tempfile
+        from pathlib import Path
+        from argus_assistant.osiris import ObservationStore, Observation
+        with tempfile.TemporaryDirectory() as tmp:
+            store=ObservationStore(Path(tmp)/"osiris.db")
+            now=datetime(2026,12,26,8,tzinfo=timezone.utc)
+            store.append([
+                Observation("Reported aircraft",10,"2026-12-25T12:00:00+00:00",None,"source","Timestamp unavailable"),
+                Observation("Reported aircraft",11,"2026-12-26T07:00:00+00:00",None,"source","Timestamp unavailable"),
+                Observation("USGS earthquakes",2,"2026-12-26T07:58:00+00:00",None,"other","USGS reported"),
+            ])
+            text=build_briefing(now=now,sections={"intelligence"},intelligence=store)
+            self.assertIn("Reported aircraft: 11",text)
+            self.assertNotIn("Reported aircraft: 10",text)
+            self.assertIn("Stored snapshot >15 min old",text)
+            self.assertIn("Recently collected snapshot",text)
+            self.assertIn("not live",text)
+            self.assertNotIn("Reported aircraft",build_briefing(now=now,sections=set(),intelligence=store))
