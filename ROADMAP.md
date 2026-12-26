@@ -109,16 +109,16 @@ Implement the main artificial intelligence system.
 - [ ] Stage 1 — CPU, GPU, RAM and VRAM detection.
 - [ ] Stage 2 — AI hardware compatibility assessment.
 - [ ] Stage 3 — AI model recommendation engine.
-- [ ] Stage 4 — Local AI provider integration.
+- [x] Stage 4 — Local AI provider integration.
 - [x] Stage 5 — Cloud AI provider framework.
 - [x] Stage 6 — Secure provider configuration.
-- [ ] Stage 7 — AI model selection and switching.
+- [x] Stage 7 — AI model selection and switching.
 - [x] Stage 8 — AI chat interface.
 - [x] Stage 9 — Streaming AI responses.
 - [x] Stage 10 — Conversation history.
 - [x] Stage 11 — Context management.
 - [x] Stage 12 — Response cancellation and error recovery.
-- [ ] Stage 13 — Offline AI mode.
+- [x] Stage 13 — Offline AI mode.
 - [x] Stage 14 — Cloud processing consent.
 - [ ] Stage 15 — Task-based model routing.
 - [ ] Stage 16 — Hardware and AI performance testing.

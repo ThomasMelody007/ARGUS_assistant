@@ -2,6 +2,9 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Verify actual local Ollama streaming and model switching in a network-isolated CI environment using two preloaded models.
+- Add native read-only Windows DXGI dedicated/shared GPU memory inventory for AMD, Intel and NVIDIA; retain NVIDIA telemetry and report unavailable metrics honestly.
+
 - Establish development instructions and progress tracking.
 - Add Python package, initial desktop launch window and SQLite preferences.
 - Add Windows install, run, build and update scripts.

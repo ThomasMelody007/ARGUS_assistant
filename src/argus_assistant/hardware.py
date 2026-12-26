@@ -14,6 +14,8 @@ class GPU:
     vram_mib: int
     usage_percent: int | None = None
     temperature_c: int | None = None
+    source: str = "NVIDIA SMI"
+    shared_mib: int | None = None
 
 @dataclass(frozen=True)
 class Hardware:
@@ -40,6 +42,22 @@ def parse_nvidia(output):
         result.append(GPU(row[0].strip(), memory, _integer(row[2]), _integer(row[3])))
     return tuple(result)
 
+def merge_adapters(telemetry, adapters):
+    """Preserve NVIDIA metrics and supplement adapter inventory without guessing shared VRAM."""
+    output=list(telemetry)
+    used=set()
+    for adapter in adapters:
+        name=adapter.name.strip()
+        match=next((i for i,gpu in enumerate(telemetry) if i not in used and gpu.name.casefold()==name.casefold()),None)
+        shared=adapter.shared_bytes//1024**2
+        if match is not None:
+            used.add(match)
+            gpu=output[match]
+            output[match]=GPU(gpu.name,gpu.vram_mib,gpu.usage_percent,gpu.temperature_c,"NVIDIA SMI + DXGI",shared)
+        else:
+            output.append(GPU(name,adapter.dedicated_bytes//1024**2,source="Windows DXGI",shared_mib=shared))
+    return tuple(output)
+
 def detect_hardware():
     gpus = ()
     nvidia = shutil.which("nvidia-smi")
@@ -52,6 +70,12 @@ def detect_hardware():
             )
             gpus = parse_nvidia(process.stdout)
         except (OSError, subprocess.SubprocessError):
+            pass
+    if os.name == "nt":
+        try:
+            from .windows_gpu import enumerate_adapters
+            gpus=merge_adapters(gpus,enumerate_adapters())
+        except (OSError,ValueError,RuntimeError):
             pass
     memory = psutil.virtual_memory()
     return Hardware(platform.processor() or platform.machine(), os.cpu_count() or 1,

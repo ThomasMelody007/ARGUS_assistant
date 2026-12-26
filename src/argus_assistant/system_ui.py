@@ -73,8 +73,8 @@ class SystemPage(QWidget):
                 hw = self.future.result()
                 self.report_data = hw
                 self.export.setEnabled(True)
-                gpu_info = "\n".join(f"{g.name} · {g.vram_mib/1024:.1f} GiB VRAM · usage {g.usage_percent if g.usage_percent is not None else 'unavailable'} · temperature {g.temperature_c if g.temperature_c is not None else 'unavailable'}" for g in hw.gpus)
-                self.hardware.setText(f"{hw.cpu} · {hw.logical_cores} logical cores\nRAM {hw.ram_bytes/GIB:.1f} GiB\n{gpu_info or 'NVIDIA GPU metrics unavailable; other GPUs are not yet supported.'}\nModel guidance: {recommend_size(hw)}")
+                gpu_info = "\n".join(f"{g.name} · {g.vram_mib/1024:.1f} GiB dedicated VRAM · {g.source} · usage {g.usage_percent if g.usage_percent is not None else 'unavailable'} · temperature {g.temperature_c if g.temperature_c is not None else 'unavailable'}" for g in hw.gpus)
+                self.hardware.setText(f"{hw.cpu} · {hw.logical_cores} logical cores\nRAM {hw.ram_bytes/GIB:.1f} GiB\n{gpu_info or 'No hardware GPU inventory available.'}\nModel guidance: {recommend_size(hw)}\nGPU runtime compatibility is not verified; shared memory is not counted as dedicated VRAM.")
             except Exception:
                 self.hardware.setText("Could not detect hardware.")
             self.future = None

@@ -46,8 +46,9 @@ def health_report(sample,hardware,now=None):
            f"Storage: {sample.disk_free/gib:.2f} GiB free · {sample.disk_percent:.1f}% used",
            "GPU readings:"]
     for gpu in hardware.gpus:
-        lines.append(f"{gpu.name} · {gpu.vram_mib} MiB VRAM · utilization {gpu.usage_percent if gpu.usage_percent is not None else 'unavailable'} · temperature {gpu.temperature_c if gpu.temperature_c is not None else 'unavailable'} °C")
+        lines.append(f"{gpu.name} · {gpu.vram_mib} MiB dedicated VRAM · {gpu.source} · utilization {gpu.usage_percent if gpu.usage_percent is not None else 'unavailable'} · temperature {gpu.temperature_c if gpu.temperature_c is not None else 'unavailable'} °C")
     if not hardware.gpus:
         lines.append("GPU readings unavailable.")
+    lines.append("Shared system memory is not dedicated VRAM. GPU compute compatibility is not verified by inventory.")
     lines.append("This is a point-in-time diagnostic snapshot, not a hardware health guarantee.")
     return "\n".join(lines)
