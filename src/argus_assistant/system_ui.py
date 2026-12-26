@@ -1,0 +1,58 @@
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QProgressBar, QPushButton
+from .hardware import detect_hardware, recommend_size, GIB
+from .system_monitor import Sampler
+
+class SystemPage(QWidget):
+    def __init__(self, runtime):
+        super().__init__()
+        self.runtime = runtime
+        self.sampler = Sampler()
+        self.future = None
+        layout = QVBoxLayout(self)
+        self.cpu = QProgressBar()
+        self.ram = QProgressBar()
+        self.disk = QProgressBar()
+        for title, bar in [("CPU usage", self.cpu), ("Memory usage", self.ram), ("System storage", self.disk)]:
+            layout.addWidget(QLabel(title))
+            bar.setRange(0, 100)
+            layout.addWidget(bar)
+        self.detail = QLabel("Waiting for live readings")
+        layout.addWidget(self.detail)
+        self.hardware = QLabel("Hardware detection has not been requested.")
+        self.hardware.setWordWrap(True)
+        layout.addWidget(self.hardware)
+        self.refresh = QPushButton("Detect hardware and recommend model")
+        self.refresh.clicked.connect(self.detect)
+        layout.addWidget(self.refresh)
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.update)
+        self.timer.start(1000)
+        self.update()
+
+    def detect(self):
+        if self.future is not None:
+            return
+        self.refresh.setEnabled(False)
+        self.hardware.setText("Detecting hardware…")
+        self.future = self.runtime.tasks.submit(detect_hardware)
+
+    def update(self):
+        try:
+            sample = self.sampler.sample()
+            for bar, value in [(self.cpu,sample.cpu_percent),(self.ram,sample.memory_percent),(self.disk,sample.disk_percent)]:
+                bar.setValue(round(value))
+            network = ("Network rate unavailable" if sample.sent_per_second is None else
+                       f"Network upload {sample.sent_per_second/1024:.1f} KiB/s · download {sample.received_per_second/1024:.1f} KiB/s")
+            self.detail.setText(f"RAM {sample.memory_used/GIB:.1f}/{sample.memory_total/GIB:.1f} GiB · disk free {sample.disk_free/GIB:.1f} GiB\n{network}")
+        except (OSError, RuntimeError):
+            self.detail.setText("System statistics unavailable.")
+        if self.future is not None and self.future.done():
+            try:
+                hw = self.future.result()
+                gpu_info = "\n".join(f"{g.name} · {g.vram_mib/1024:.1f} GiB VRAM · usage {g.usage_percent if g.usage_percent is not None else 'unavailable'} · temperature {g.temperature_c if g.temperature_c is not None else 'unavailable'}" for g in hw.gpus)
+                self.hardware.setText(f"{hw.cpu} · {hw.logical_cores} logical cores\nRAM {hw.ram_bytes/GIB:.1f} GiB\n{gpu_info or 'NVIDIA GPU metrics unavailable; other GPUs are not yet supported.'}\nModel guidance: {recommend_size(hw)}")
+            except Exception:
+                self.hardware.setText("Could not detect hardware.")
+            self.future = None
+            self.refresh.setEnabled(True)

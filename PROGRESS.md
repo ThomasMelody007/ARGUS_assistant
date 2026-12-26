@@ -27,3 +27,5 @@ Verified: Windows CI 51972723147 and 51972793060 passed, including native vault,
 Memory foundation: encrypted records in a separate SQLite database, with key stored through native credentials, explicit CRUD and keyword search. Local encryption roundtrip and missing-key preservation tests passed using a test credential backend. Semantic retrieval, GUI and live vault-backed memory verification remain outstanding.
 
 Memory UI wired to encrypted store. Editing, search, export and deletion are explicit user actions; offscreen test pending.
+
+Windows CI runs 51972878418, 51972955685 and 51973035647 passed hardware, local protocol and chat UI tests. System page now displays actual CPU, RAM, storage and network throughput with on-demand hardware detection; tests pending latest CI.
