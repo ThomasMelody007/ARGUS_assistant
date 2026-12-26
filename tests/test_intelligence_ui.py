@@ -1,0 +1,53 @@
+import os
+os.environ.setdefault("QT_QPA_PLATFORM","offscreen")
+from datetime import datetime,timezone
+from PySide6.QtWidgets import QApplication
+from argus_assistant.config import Config
+from argus_assistant.runtime import Runtime
+from argus_assistant.osiris import Observation,ObservationStore
+from argus_assistant import osiris_ui
+
+
+def test_public_intelligence_permissions_history_and_failure(tmp_path,monkeypatch):
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    calls=[]
+    stamp=datetime.now(timezone.utc).isoformat()
+    def quakes(self,*,approved=False):
+        assert approved is True
+        calls.append("USGS")
+        return [Observation("USGS reported earthquakes",2,stamp,stamp,"USGS","reported")]
+    def unavailable(self,*,approved=False):
+        assert approved is True
+        calls.append("CISA")
+        raise RuntimeError("provider unavailable")
+    monkeypatch.setattr(osiris_ui.EarthquakeClient,"fetch",quakes)
+    monkeypatch.setattr(osiris_ui.CyberCatalogClient,"fetch",unavailable)
+    page=osiris_ui.IntelligencePage(runtime)
+    try:
+        page.collect_usgs()
+        page.collect_cyber()
+        assert calls==[] and page.future is None
+        assert "disabled" in page.status.text()
+        runtime.config.set_external_allowed(True)
+        page.collect_usgs()
+        page.future.result(timeout=5)
+        page.poll()
+        assert page.table.rowCount()==1
+        assert page.table.item(0,0).text()=="USGS reported earthquakes"
+        assert ObservationStore(tmp_path/"osiris.db").history("USGS reported earthquakes")[0].count==2
+        page.collect_usgs()
+        assert calls==["USGS"]
+        page.collect_cyber()
+        try:
+            page.future.result(timeout=5)
+        except RuntimeError:
+            pass
+        page.poll()
+        assert calls==["USGS","CISA"]
+        assert page.table.rowCount()==0
+        assert "no fabricated counts" in page.status.text()
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()
