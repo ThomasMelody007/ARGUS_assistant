@@ -143,3 +143,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Git status backend now tested against a real temporary local repository; index bytes remain unchanged. GitHub authentication and mutation workflows remain unimplemented.
 
 - Local Git status visible in desktop Coding page. Remote GitHub integration, repository edits, and automated command execution remain open.
+
+- Verified the adaptive-tab local chat screenshot from artifact 17924660377: prompt and send/cancel/new-chat controls are fully visible at 1280×800. Added light and compact screenshot coverage.

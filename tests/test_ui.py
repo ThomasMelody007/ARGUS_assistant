@@ -1,6 +1,7 @@
 import os
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtWidgets import QApplication
+from PySide6.QtCore import QPoint
 from argus_assistant.config import Config
 from argus_assistant.runtime import Runtime
 from argus_assistant.ui import MainWindow, SECTIONS
@@ -25,6 +26,12 @@ def test_navigation_and_theme(tmp_path):
         window.open_section("Dashboard")
         assert window.stack.currentIndex() == 0
         assert not window._quick.isVisible()
+        window.resize(1280,800)
+        window.open_section("AI Chat")
+        app.processEvents()
+        send=window.chat_page.send
+        assert send.isVisible()
+        assert send.mapTo(window,QPoint(0,0)).y()+send.height() <= window.height()
     finally:
         window.close()
         runtime.close()

@@ -165,3 +165,5 @@
 - Added bounded read-only Git branch/tracked-change inspection for explicitly approved local repositories, disabling fsmonitor and optional index writes; no remote or arbitrary Git commands.
 
 - Added read-only Git status tab to Coding with explicit repository root selection and tracked-change/branch display.
+
+- Added light-theme and compact-window visual previews, plus a regression assertion that the local chat send control is within the desktop viewport at 1280×800.

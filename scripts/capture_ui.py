@@ -23,6 +23,17 @@ def main():
                 app.processEvents()
                 if not window.grab().save(str(target/(name+".png"))):
                     raise RuntimeError("Failed to render "+section)
+            window.theme.setCurrentText("light")
+            window.open_section("Dashboard")
+            app.processEvents()
+            if not window.grab().save(str(target/"dashboard-light.png")):
+                raise RuntimeError("Failed to render light theme")
+            window.theme.setCurrentText("dark")
+            window.resize(950,650)
+            window.open_section("AI Chat")
+            app.processEvents()
+            if not window.grab().save(str(target/"ai-chat-compact.png")):
+                raise RuntimeError("Failed to render compact chat")
         finally:
             window.close()
             runtime.close()
