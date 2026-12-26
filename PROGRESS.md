@@ -71,3 +71,5 @@ Integrations UI shows only imported aggregate snapshots and source time, with no
 Agent foundation: four fixed local specialist actions (system, briefing, finance, investment); explicit approval for sensitive data; no agent-planned arbitrary commands, no financial transfers/trades. Tests pass locally. LLM orchestration, collaboration and persistent scheduling remain open.
 
 - Specialist agent desktop page wired to trusted registry; local backend tests and syntax checks passed, Windows UI integration queued.
+
+- Declarative skill manifest parsing, read-only execution validation and daily scheduling policy implemented with unit tests; catalogue and automation UI next.

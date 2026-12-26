@@ -43,3 +43,5 @@
 - Add trusted specialist agent registry and metadata-only audit logging with explicit sensitive-data approval and cancellation.
 
 - Added a specialist-agent desktop interface with per-run approval for personal summaries and result cancellation.
+
+- Added a strictly allowlisted, versioned declarative skill format and schedule evaluation; no downloaded executable code.
