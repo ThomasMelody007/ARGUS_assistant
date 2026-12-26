@@ -121,3 +121,5 @@
 - Added a separate Windows dependency vulnerability scan workflow using pip-audit, with a retained JSON report and unsuppressed scan failure.
 
 - Recorded successful 77-test Windows build including user-level installation and removal, and documented the provider privacy control and newer local feature coverage.
+
+- Added an explicitly saved, encrypted local conversation archive with bounded validated message history and deletion; included in backup database list.
