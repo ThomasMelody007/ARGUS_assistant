@@ -12,6 +12,10 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install -e ".[dev]"
       - run: python -m pytest -q
+      - name: Desktop smoke test
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python -m argus_assistant --smoke-test
       - run: python -m PyInstaller --noconfirm --windowed --name ARGUS-Assistant --paths src scripts/launch.py
       - uses: actions/upload-artifact@v4
         with:
