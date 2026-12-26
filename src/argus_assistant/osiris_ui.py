@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButt
 from .osiris import Osiris, ObservationStore
 from .forecast_ui import ForecastPage
 from .earthquakes import EarthquakeClient
+from .cyber_catalog import CyberCatalogClient
 
 class IntelligencePage(QWidget):
     def __init__(self,runtime):
@@ -13,6 +14,7 @@ class IntelligencePage(QWidget):
         self.future = None
         self.last_request = None
         self.last_usgs = None
+        self.last_cyber = None
         layout = QVBoxLayout(self)
         self.status = QLabel("OSIRIS data is not connected. Refresh makes read-only requests to the selected host.")
         self.status.setWordWrap(True)
@@ -26,6 +28,9 @@ class IntelligencePage(QWidget):
         self.usgs = QPushButton("Collect USGS earthquake counts (public feed)")
         self.usgs.clicked.connect(self.collect_usgs)
         layout.addWidget(self.usgs)
+        self.cyber = QPushButton("Collect CISA defensive vulnerability counts")
+        self.cyber.clicked.connect(self.collect_cyber)
+        layout.addWidget(self.cyber)
         self.table = QTableWidget(0,4)
         self.table.setHorizontalHeaderLabels(["Metric","Count","Provider time (UTC)","Coverage / freshness"])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
@@ -77,18 +82,26 @@ class IntelligencePage(QWidget):
         self.future = self.runtime.tasks.submit(work)
 
     def collect_usgs(self):
+        self.collect_public(EarthquakeClient(), "USGS", "last_usgs")
+
+    def collect_cyber(self):
+        self.collect_public(CyberCatalogClient(), "CISA", "last_cyber")
+
+    def collect_public(self, client, label, timestamp):
         if not self.runtime.config.external_allowed():
             self.status.setText("External connections are disabled in Settings.")
             return
-        if self.future is not None or (self.last_usgs is not None and time.monotonic()-self.last_usgs<60):
-            self.status.setText("Allow 60 seconds between USGS requests.")
+        last=getattr(self,timestamp)
+        if self.future is not None or (last is not None and time.monotonic()-last<60):
+            self.status.setText(f"Allow 60 seconds between {label} requests.")
             return
-        self.last_usgs = time.monotonic()
+        setattr(self,timestamp,time.monotonic())
         self.usgs.setEnabled(False)
+        self.cyber.setEnabled(False)
         self.refresh.setEnabled(False)
-        self.status.setText("Requesting USGS public earthquake summary…")
+        self.status.setText(f"Requesting {label} public aggregate data…")
         def work():
-            values = EarthquakeClient().fetch(approved=True)
+            values = client.fetch(approved=True)
             ObservationStore(self.runtime.config.root/"osiris.db").append(values)
             return values,[]
         self.future=self.runtime.tasks.submit(work)
@@ -110,3 +123,4 @@ class IntelligencePage(QWidget):
             self.future = None
         self.refresh.setEnabled(self.future is None and (self.last_request is None or time.monotonic()-self.last_request>=60))
         self.usgs.setEnabled(self.future is None and (self.last_usgs is None or time.monotonic()-self.last_usgs>=60))
+        self.cyber.setEnabled(self.future is None and (self.last_cyber is None or time.monotonic()-self.last_cyber>=60))

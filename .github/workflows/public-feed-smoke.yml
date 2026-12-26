@@ -1,9 +1,10 @@
-name: Public earthquake feed smoke
+name: Public intelligence feed smoke
 on:
   workflow_dispatch:
   push:
     paths:
       - 'src/argus_assistant/earthquakes.py'
+      - 'src/argus_assistant/cyber_catalog.py'
       - '.github/workflows/public-feed-smoke.yml'
 permissions:
   contents: read
@@ -26,4 +27,23 @@ jobs:
           assert len(rows) == 2 and rows[0].count >= rows[1].count >= 0
           assert all("Stale" not in row.quality for row in rows)
           print("USGS live feed passed schema and freshness validation")
+          PY
+
+  cisa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate actual public CISA catalog
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.cyber_catalog import CyberCatalogClient
+          rows = CyberCatalogClient().fetch(approved=True)
+          assert len(rows) == 2 and rows[0].count >= rows[1].count >= 0
+          print("CISA live catalog passed schema validation")
           PY
