@@ -61,3 +61,5 @@
 - Added Windows regression coverage for cloud request denial, explicit approval and prompt-only transmission.
 
 - Added encrypted category budgets and manual savings goals with separate currencies, month-specific expenditure and exact Decimal calculations.
+
+- Added the Finance budgets and goals tab for category limits, month selection, manual savings progress and currency-labelled values.

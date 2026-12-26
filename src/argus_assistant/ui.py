@@ -16,6 +16,7 @@ from .briefing_ui import BriefingPage
 from .research_ui import ResearchPage
 from .coding_ui import CodingPage
 from .finance_ui import FinancePage
+from .budget_ui import BudgetPage
 from .osiris_ui import IntelligencePage
 from .investments_ui import InvestmentsPage
 from .integration_ui import IntegrationsPage
@@ -166,7 +167,11 @@ class MainWindow(QMainWindow):
             elif section == "Investments":
                 body.addWidget(InvestmentsPage(runtime), 1)
             elif section == "Finance":
-                body.addWidget(FinancePage(runtime), 1)
+                finance_tabs = QTabWidget()
+                finance_page = FinancePage(runtime)
+                finance_tabs.addTab(finance_page, "Accounts & transactions")
+                finance_tabs.addTab(BudgetPage(finance_page.service), "Budgets & goals")
+                body.addWidget(finance_tabs, 1)
             elif section == "Coding":
                 body.addWidget(CodingPage(runtime, self.use_voice_text), 1)
             elif section == "Research":
