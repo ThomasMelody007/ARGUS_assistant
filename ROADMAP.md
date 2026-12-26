@@ -400,7 +400,7 @@ Integrate global situational awareness into ARGUS Assistant.
 
 - [x] Stage 1 — Review and verify OSIRIS API documentation.
 - [x] Stage 2 — OSIRIS connection framework.
-- [ ] Stage 3 — Hosted OSIRIS support.
+- [x] Stage 3 — Hosted OSIRIS support.
 - [ ] Stage 4 — Self-hosted OSIRIS support.
 - [x] Stage 5 — Intelligence collection and normalisation.
 - [ ] Stage 6 — Interactive global intelligence map.
@@ -423,7 +423,7 @@ Integrate global situational awareness into ARGUS Assistant.
 
 ### Verification notes
 
-Windows runs 52010053991 (147 tests), 52010199348 (149 tests) and 52010347323 (152 tests) verified aggregate earthquake transport, opt-in stored-intelligence briefing and provider permission/failure handling. Live public USGS/CISA smoke 52010301081 passed; live OSIRIS remains unverified. Natural-disaster and cyber-intelligence stages are partial because only seismicity and defensive catalog aggregates are implemented.
+Windows runs 52010053991 (147 tests), 52010199348 (149 tests) and 52010347323 (152 tests) verified aggregate earthquake transport, opt-in stored-intelligence briefing and provider permission/failure handling. Live public USGS/CISA smoke 52010301081 passed; hosted OSIRIS stats/commercial/maritime were additionally verified in live public run 52011238236. Self-hosted actual OSIRIS installation and coverage remain unverified. Natural-disaster and cyber-intelligence stages are partial because only seismicity and defensive catalog aggregates are implemented.
 
 ### Completion requirements
 
@@ -456,15 +456,19 @@ Develop the advanced financial prediction and global economic analysis engine.
 - [ ] Stage 19 — Prediction history.
 - [x] Stage 20 — Actual outcome comparison.
 - [x] Stage 21 — Prediction accuracy evaluation.
-- [ ] Stage 22 — Forecast uncertainty and calibration.
+- [x] Stage 22 — Forecast uncertainty and calibration.
 - [ ] Stage 23 — Model performance deterioration detection.
-- [ ] Stage 24 — Portfolio diversification analysis.
+- [x] Stage 24 — Portfolio diversification analysis.
 - [ ] Stage 25 — Portfolio risk assessment.
-- [ ] Stage 26 — Scenario-based portfolio impact estimates.
+- [x] Stage 26 — Scenario-based portfolio impact estimates.
 - [ ] Stage 27 — Personalised financial intelligence alerts.
 - [ ] Stage 28 — Evidence-based forecast explanations.
 - [ ] Stage 29 — Predictive intelligence morning briefing.
 - [ ] Stage 30 — Statistical validity and reliability testing.
+
+### Verification notes
+
+Windows run 52010964313 (160 tests, packaged/install smoke) verified historical fitting/calibration/holdout, empirical coverage, descriptive instrument concentration and hypothetical asset-type shocks. These are limited to imported historical series and manually priced holdings; live market data, full risk assessment and predictive reliability remain open.
 
 ### Completion requirements
 

@@ -38,7 +38,7 @@ The build also includes optional user-level PowerShell installation/removal scri
 | Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets, saving goals, estimated recurring outflows, opt-in categorisation, unusual payment review, recorded cash flow and combined valuation snapshots |
 | Investments | Manual holdings and prices, valuations, P&L, watchlists, dividends, manual price history, allocations, mathematical projections, descriptive concentration and hypothetical asset-type price changes |
 | Research/Coding | Selected-file extraction, cited evidence reports and explicitly saved encrypted local evidence history, local embeddings, optional public web research; read-only source inventory and Git status |
-| Global Intelligence | OSIRIS aggregate API adapter, USGS earthquake and CISA KEV public aggregate feeds, source-filtered observation history, external map link and historical CSV forecast benchmark with empirical calibration |
+| Global Intelligence | OSIRIS aggregate API adapter, USGS earthquake and CISA KEV public aggregate feeds, source-filtered observation history dialog, external map link and historical CSV forecast benchmark with empirical calibration |
 | Integrations | ARGUS System telemetry export import; proposed aggregate schemas for other ARGUS products |
 | Agents/Automations | Fixed local summaries, deterministic specialist suggestions, individual sensitive-action consent, allowlisted daily system summary |
 | Skills Marketplace | Local declarative manifest installation/removal; no downloaded executable extensions |
@@ -61,7 +61,7 @@ If you need a Python-free launch, download the `ARGUS-Assistant-Windows` artifac
   recording/transcription. Real audio devices and speech recognition accuracy
   need physical-device verification.
 - **OSIRIS:** the preview consumes aggregate API responses and opens the external
-  map. Hosted requests require optional external providers to be enabled. Live OSIRIS access, licensing and coverage are not verified.
+  map. Hosted requests require optional external providers to be enabled. Hosted OSIRIS stats, commercial aviation and maritime access passed actual public smoke tests; self-hosted instance, licensing, data coverage and full reliability remain unverified.
 - **Public intelligence:** USGS and CISA public feed smoke tests passed against actual services. Collection requires enabling external connections and clicking the corresponding button; neither needs an API key. See [source details](docs/osiris.md).
 - **Banking/brokerage:** no live bank or broker accounts are connected. All
   financial calculations are based on manual/imported data. No trades or

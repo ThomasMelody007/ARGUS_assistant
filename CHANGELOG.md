@@ -256,3 +256,4 @@
 - Add independent live hosted OSIRIS aggregate endpoint verification without exposing flight, vessel or individual records in test logs.
 - Test actual self-hosted loopback HTTP transport with an isolated fixture server, including malformed and unavailable feeds.
 - Add a bounded, session-only notification history, accessible from the dashboard, with clear action and suppression of status/tray notifications while the privacy lock is active.
+- Record successful 160-test Windows packaged release smoke and verified live hosted OSIRIS endpoint results; distinguish completed local calibrations and scenarios from still-open full risk and coverage requirements.

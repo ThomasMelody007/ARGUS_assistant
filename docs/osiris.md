@@ -6,7 +6,7 @@ The public platform documentation at https://www.osirisai.live/docs describes th
 - /api/flights: count commercial aircraft only; individual records are discarded.
 - /api/maritime: reported ship and port totals; individual records are discarded.
 
-Counts are observations of a feed, not verified totals for the real world. Missing counts are omitted rather than imputed, timestamps and stale data are labelled. Provider coverage, licensing and real API reachability still need live verification. Do not use the feed as a trading signal without validated historical analysis.
+Counts are observations of a feed, not verified totals for the real world. Missing counts are omitted rather than imputed, timestamps and stale data are labelled. Provider coverage and licensing still need verification. Hosted API reachability for all three supported endpoints was verified on 26 December 2026 in run 52011238236; a real self-hosted OSIRIS installation has not been verified. Do not use the feed as a trading signal without validated historical analysis.
 
 ## Independent public feeds
 
@@ -28,5 +28,5 @@ network collection.
 
 Observation history filters by both metric and source. The optional daily
 briefing reads the latest stored values only, including their age and provenance.
-No live requests occur during briefing generation. For physical emergencies,
+No live requests occur during briefing generation. The source-filtered history dialog opens on demand from Global Intelligence. For physical emergencies,
 use the relevant official warning services, not this aggregate desktop view.
