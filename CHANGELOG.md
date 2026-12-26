@@ -149,3 +149,5 @@
 - Added Windows CI rendering of an empty, isolated desktop workspace and five UI screenshots for visual review, separately from executable artifacts.
 
 - Added optional public-web research transport with source-annotation processing, escaped text, safe inline HTTPS citation links and required individual approval.
+
+- Added a separate optional public-web research tab with provider consent, source-annotation links and no automatic sharing of local documents or saved chats.

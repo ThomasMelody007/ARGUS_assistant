@@ -22,6 +22,7 @@ from .planner import Planner
 from .security import Credentials
 from .briefing_ui import BriefingPage
 from .research_ui import ResearchPage
+from .web_research_ui import WebResearchPage
 from .coding_ui import CodingPage
 from .finance_ui import FinancePage
 from .budget_ui import BudgetPage
@@ -194,7 +195,10 @@ class MainWindow(QMainWindow):
             elif section == "Coding":
                 body.addWidget(CodingPage(runtime, self.use_voice_text), 1)
             elif section == "Research":
-                body.addWidget(ResearchPage(runtime), 1)
+                research_tabs=QTabWidget()
+                research_tabs.addTab(ResearchPage(runtime),"Local documents")
+                research_tabs.addTab(WebResearchPage(runtime),"Optional web research")
+                body.addWidget(research_tabs,1)
             elif section == "Daily Briefing":
                 body.addWidget(BriefingPage(runtime, self.open_voice_text), 1)
             elif section == "Calendar":
