@@ -9,6 +9,7 @@ from . import __version__
 from .chat_ui import ChatPage
 from .memory_ui import MemoryPage
 from .system_ui import SystemPage
+from .voice_ui import VoicePage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -99,6 +100,7 @@ class MainWindow(QMainWindow):
         outer.addWidget(sidebar)
         self.dashboard_cards = {}
         self.chat_page = None
+        self.voice_page = None
         self.stack = QStackedWidget()
         outer.addWidget(self.stack, 1)
         for section, description in SECTIONS.items():
@@ -128,6 +130,9 @@ class MainWindow(QMainWindow):
             elif section == "AI Chat":
                 self.chat_page = ChatPage(runtime)
                 body.addWidget(self.chat_page, 1)
+            elif section == "Voice Assistant":
+                self.voice_page = VoicePage(runtime, self.use_voice_text)
+                body.addWidget(self.voice_page, 1)
             elif section == "System":
                 body.addWidget(SystemPage(runtime))
             elif section == "Memory":
@@ -218,7 +223,15 @@ class MainWindow(QMainWindow):
         self.dashboard_cards[key].setVisible(checked)
         self.statusBar().showMessage("Dashboard preferences saved", 3000)
 
+    def use_voice_text(self, text):
+        if self.chat_page is not None:
+            self.chat_page.prompt.setPlainText(text)
+            self.open_section("AI Chat")
+
     def closeEvent(self, event):
+        if self.voice_page is not None:
+            self.voice_page.cancel.set()
+            self.voice_page.stop_speech()
         if self.chat_page is not None:
             self.chat_page.cancel.set()
         if self._tray is not None:

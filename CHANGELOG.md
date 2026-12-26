@@ -22,3 +22,4 @@
 - Add encrypted memory manager interface with search, editing, deletion confirmation and explicit plaintext export warning.
 - Add live system monitoring with CPU, memory, storage and network statistics, plus hardware model guidance.
 - Implement optional offline Vosk audio transcription and bounded opt-in microphone capture.
+- Add opt-in voice page with local model selection, recording controls, transcription, Windows SAPI speech and chat handoff.
