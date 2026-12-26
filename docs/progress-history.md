@@ -246,4 +246,3 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Calendar import uses icalendar parser for timed UTC/timezone-aware events. Recurring, all-day, floating and malformed events are skipped rather than guessed. New dependency and fixture tests require Windows CI; no live calendar sync yet.
 
 - Manual ICS calendar import exposed to the Calendar tab. Windows CI validates the new parser and dependency audit; no live sync or recurrence import.
-
