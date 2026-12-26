@@ -46,6 +46,7 @@ from .intelligence_history_ui import IntelligenceHistoryPage
 from .forecast_ui import ForecastPage
 from .investments_ui import InvestmentsPage
 from .portfolio_ui import PortfolioTrackingPage
+from .portfolio_risk_ui import PortfolioRiskPage
 from .integration_ui import IntegrationsPage
 from .agents_ui import AgentsPage
 from .automation_ui import AutomationPage, SkillPage
@@ -263,6 +264,7 @@ class MainWindow(QMainWindow):
                 invest_page = InvestmentsPage(runtime)
                 invest_tabs.addTab(invest_page, "Portfolio and projections")
                 invest_tabs.addTab(PortfolioTrackingPage(invest_page.service), "Watchlist and history")
+                invest_tabs.addTab(PortfolioRiskPage(invest_page.service), "Concentration and scenarios")
                 body.addWidget(invest_tabs, 1)
             elif section == "Finance":
                 finance_tabs = AdaptiveTabs()

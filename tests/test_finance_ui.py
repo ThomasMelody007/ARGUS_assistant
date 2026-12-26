@@ -96,3 +96,19 @@ def test_net_worth_page(tmp_path):
         assert "No saved valuation snapshots" in page.history.toPlainText()
     finally:
         page.close()
+
+
+def test_portfolio_risk_scenario(tmp_path):
+    from argus_assistant.investments import Portfolio
+    from argus_assistant.portfolio_risk_ui import PortfolioRiskPage
+    app=QApplication.instance() or QApplication([])
+    portfolio=Portfolio(tmp_path/"portfolio.db",Vault())
+    portfolio.add("TEST","Stock","GBP","1","10","100")
+    page=PortfolioRiskPage(lambda:portfolio)
+    try:
+        page.inputs["Stock"].setValue(-10)
+        page.refresh()
+        assert "Hypothetical value 90.00" in page.output.toPlainText()
+        assert "concentration index 1.000" in page.output.toPlainText()
+    finally:
+        page.close()

@@ -1,0 +1,49 @@
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QDoubleSpinBox,QPushButton,QPlainTextEdit
+from .portfolio_risk import analyse,KINDS
+
+
+class PortfolioRiskPage(QWidget):
+    def __init__(self,service):
+        super().__init__()
+        self.service=service
+        layout=QVBoxLayout(self)
+        note=QLabel("Recorded price concentration and hypothetical price change by asset type, not a risk rating, market forecast or investment recommendation. Unpriced holdings and underlying fund exposure are excluded; currencies are not converted.")
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        row=QHBoxLayout()
+        self.inputs={}
+        for kind in KINDS:
+            widget=QDoubleSpinBox()
+            widget.setRange(-100,100)
+            widget.setDecimals(2)
+            widget.setSuffix("%")
+            self.inputs[kind]=widget
+            row.addWidget(QLabel(kind))
+            row.addWidget(widget)
+        layout.addLayout(row)
+        run=QPushButton("Calculate concentration and scenario")
+        run.clicked.connect(self.refresh)
+        layout.addWidget(run)
+        self.output=QPlainTextEdit()
+        self.output.setReadOnly(True)
+        layout.addWidget(self.output,1)
+
+    def refresh(self):
+        try:
+            rows=analyse(self.service().holdings(),{kind:box.value() for kind,box in self.inputs.items()})
+            results=[]
+            for row in rows:
+                lines=[f"{row['currency']} · known value {row['known']:,.2f} · unpriced holdings {row['unpriced']}",
+                       f"Hypothetical value {row['scenario']:,.2f} · change {row['change']:+,.2f}"]
+                if row["largest"] is None:
+                    lines.append("Insufficient priced value to measure concentration.")
+                else:
+                    lines.append(f"Largest recorded instrument {row['largest']:.1%} · concentration index {row['hhi']:.3f} (1 = all known value in one instrument)")
+                    lines.extend(f"{symbol} ({kind}): {value:.1%}" for (symbol,kind),value in sorted(row["weights"].items(),key=lambda item:item[1],reverse=True)[:20])
+                    if len(row["weights"])>20:
+                        lines.append(f"{len(row['weights'])-20} additional instruments not shown.")
+                    lines.append("Asset types: "+", ".join(f"{kind} {value:.1%}" for kind,value in sorted(row["kind_weights"].items())))
+                results.append("\n".join(lines))
+            self.output.setPlainText("\n\n".join(results) or "No holdings recorded.")
+        except Exception:
+            self.output.setPlainText("Portfolio unavailable or invalid scenario assumptions.")
