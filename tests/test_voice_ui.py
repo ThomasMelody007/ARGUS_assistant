@@ -42,3 +42,31 @@ def test_microphone_discovery_does_not_record_and_selected_device_is_used(tmp_pa
         page.cancel.set()
         page.close()
         runtime.close()
+
+
+def test_voice_privacy_stops_and_prevents_audio(tmp_path):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    page=voice_ui.VoicePage(runtime,lambda _:None)
+    page.speaker=Mock()
+    page.voice_list=[object()]
+    try:
+        page.model_dir=str(tmp_path)
+        page.buttons()
+        page.speech_state(SimpleNamespace(name="Speaking"))
+        assert "Speaking locally" in page.speech_status.text()
+        page.set_workspace_locked(True)
+        assert page.cancel.is_set() and not page.record.isEnabled()
+        page.speaker.stop.assert_called_once()
+        page.say()
+        page.speaker.say.assert_not_called()
+        page.set_workspace_locked(False)
+        assert page.record.isEnabled()
+        # Unlock never restarts audio.
+        page.speaker.say.assert_not_called()
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

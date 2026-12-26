@@ -266,3 +266,4 @@
 - Add explicitly requested GDACS multi-hazard counts by returned unique event type and orange/red alert category; include official attribution, provider time or unavailable state and bounded feed coverage.
 - Record verified public GDACS and weather access, update provider documentation and development/test conventions, extend desktop consent and retention test to GDACS.
 - Add on-demand microphone enumeration without opening streams, 16 kHz mono capability checks, input-device selection, genuine local recording indication after stream opening and explicit stopping feedback.
+- Show speech engine speaking/idle/paused/error state separately from microphone status; privacy lock cancels local recognition, stops speech and disables audio until explicit post-unlock action.

@@ -14,6 +14,7 @@ class VoicePage(QWidget):
         self.runtime = runtime
         self.send_to_chat = send_to_chat
         self.speaker = None
+        self.workspace_locked=False
         self.model_dir = None
         self.future = None
         self.discovery = None
@@ -58,6 +59,9 @@ class VoicePage(QWidget):
         enable = QPushButton("Enable Windows speech output")
         enable.clicked.connect(self.enable_speech)
         layout.addWidget(enable)
+        self.speech_status=QLabel("Speech output off")
+        self.speech_status.setWordWrap(True)
+        layout.addWidget(self.speech_status)
         self.voices = QComboBox()
         self.voices.setAccessibleName("Voice")
         self.voices.currentIndexChanged.connect(self.set_voice)
@@ -84,14 +88,14 @@ class VoicePage(QWidget):
         self.buttons()
 
     def buttons(self):
-        ready = self.model_dir is not None and self.future is None and self.discovery is None
+        ready = not self.workspace_locked and self.model_dir is not None and self.future is None and self.discovery is None
         index=self.microphone.currentIndex()
         supported=not self.input_rows or (0<=index<len(self.input_rows) and self.input_rows[index]["supported"])
         self.record.setEnabled(ready and supported)
         self.file.setEnabled(ready)
         self.stop.setEnabled(self.future is not None)
-        self.detect.setEnabled(self.future is None and self.discovery is None)
-        self.microphone.setEnabled(self.future is None and self.discovery is None)
+        self.detect.setEnabled(not self.workspace_locked and self.future is None and self.discovery is None)
+        self.microphone.setEnabled(not self.workspace_locked and self.future is None and self.discovery is None)
 
     def choose_model(self):
         directory = QFileDialog.getExistingDirectory(self, "Select extracted Vosk model")
@@ -101,7 +105,7 @@ class VoicePage(QWidget):
             self.buttons()
 
     def discover(self):
-        if self.discovery is not None or self.future is not None:
+        if self.workspace_locked or self.discovery is not None or self.future is not None:
             return
         self.status.setText("Detecting microphones without opening an audio stream…")
         self.discovery=self.runtime.tasks.submit(input_devices)
@@ -123,7 +127,7 @@ class VoicePage(QWidget):
         self.buttons()
 
     def transcribe_file(self):
-        if self.future is not None or self.model_dir is None:
+        if self.workspace_locked or self.future is not None or self.model_dir is None:
             return
         path, _ = QFileDialog.getOpenFileName(self, "Select offline audio", "", "WAV (*.wav)")
         if path:
@@ -168,7 +172,7 @@ class VoicePage(QWidget):
             self.buttons()
 
     def enable_speech(self):
-        if self.speaker is not None:
+        if self.workspace_locked or self.speaker is not None:
             return
         try:
             from PySide6.QtTextToSpeech import QTextToSpeech
@@ -176,10 +180,11 @@ class VoicePage(QWidget):
                 self.status.setText("Windows SAPI speech engine unavailable.")
                 return
             self.speaker = QTextToSpeech("sapi", self)
+            self.speaker.stateChanged.connect(self.speech_state)
             self.voice_list = self.speaker.availableVoices()
             self.voices.addItems([voice.name() for voice in self.voice_list])
             self.speak.setEnabled(bool(self.voice_list))
-            self.status.setText("Windows speech output enabled" if self.voice_list else "No installed SAPI voices found")
+            self.speech_status.setText("Windows speech output ready" if self.voice_list else "No installed SAPI voices found")
         except Exception:
             self.status.setText("Windows speech output unavailable.")
 
@@ -187,8 +192,23 @@ class VoicePage(QWidget):
         if self.speaker is not None and 0 <= index < len(self.voice_list):
             self.speaker.setVoice(self.voice_list[index])
 
+    def speech_state(self,state):
+        name=getattr(state,"name","")
+        messages={"Speaking":"Speaking locally","Ready":"Speech ready · output idle",
+                  "Paused":"Speech paused","Error":"Speech engine error","Synthesizing":"Preparing speech"}
+        self.speech_status.setText(messages.get(name,"Speech engine state changed"))
+
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        if locked:
+            self.stop_recording()
+            self.stop_speech()
+            self.speech_status.setText("Speech stopped for privacy lock")
+        self.speak.setEnabled(not locked and self.speaker is not None and bool(getattr(self,"voice_list",[])))
+        self.buttons()
+
     def say(self):
-        if self.speaker is not None:
+        if not self.workspace_locked and self.speaker is not None:
             self.speaker.setRate(self.rate.value()/10)
             self.speaker.setVolume(self.volume.value()/100)
             self.speaker.say(self.text.toPlainText()[:10000])

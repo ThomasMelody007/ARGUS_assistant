@@ -26,6 +26,7 @@ def test_workspace_lock_hides_and_restores_with_pin(tmp_path):
         runtime.config.set_privacy_lock_enabled(True)
         window.lock_workspace()
         assert window._locked and window.centralWidget().isHidden()
+        assert window.voice_page.workspace_locked and window.voice_page.cancel.is_set()
         window.notify("Private task notification")
         assert "Private task" not in window.statusBar().currentMessage()
         assert window.notifications.items()[0][1]=="Private task notification"
@@ -42,6 +43,7 @@ def test_workspace_lock_hides_and_restores_with_pin(tmp_path):
         dialog.unlock()
         app.processEvents()
         assert not window._locked and not window.centralWidget().isHidden()
+        assert not window.voice_page.workspace_locked
         window.notify("Unlocked notification")
         assert "Unlocked notification" in window.statusBar().currentMessage()
     finally:

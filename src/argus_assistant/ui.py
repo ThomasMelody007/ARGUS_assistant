@@ -449,6 +449,8 @@ class MainWindow(QMainWindow):
             return
         self._locked=True
         self.statusBar().clearMessage()
+        if self.voice_page is not None:
+            self.voice_page.set_workspace_locked(True)
         if self._quick is not None:
             self._quick.hide()
         self.centralWidget().hide()
@@ -458,6 +460,8 @@ class MainWindow(QMainWindow):
 
     def unlock_workspace(self):
         self._locked=False
+        if self.voice_page is not None:
+            self.voice_page.set_workspace_locked(False)
         self.centralWidget().show()
         self._lock_dialog=None
 
