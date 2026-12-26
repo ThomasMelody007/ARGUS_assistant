@@ -38,6 +38,8 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
+**Preview checkpoint:** Windows CI run [51975522461](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51975522461) passed 57 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+
 ---
 
 # Phase 1 — Core Foundations
@@ -85,8 +87,8 @@ Develop the main ARGUS Assistant interface.
 - [ ] Stage 8 — Notification system.
 - [ ] Stage 9 — Loading and startup experience.
 - [ ] Stage 10 — System tray integration.
-- [ ] Stage 11 — Keyboard shortcuts.
-- [ ] Stage 12 — Compact floating assistant.
+- [x] Stage 11 — Keyboard shortcuts.
+- [x] Stage 12 — Compact floating assistant.
 - [x] Stage 13 — Customisable dashboard layout.
 - [ ] Stage 14 — Responsive layout and accessibility testing.
 
@@ -108,16 +110,16 @@ Implement the main artificial intelligence system.
 - [ ] Stage 2 — AI hardware compatibility assessment.
 - [ ] Stage 3 — AI model recommendation engine.
 - [ ] Stage 4 — Local AI provider integration.
-- [ ] Stage 5 — Cloud AI provider framework.
-- [ ] Stage 6 — Secure provider configuration.
+- [x] Stage 5 — Cloud AI provider framework.
+- [x] Stage 6 — Secure provider configuration.
 - [ ] Stage 7 — AI model selection and switching.
-- [ ] Stage 8 — AI chat interface.
-- [ ] Stage 9 — Streaming AI responses.
+- [x] Stage 8 — AI chat interface.
+- [x] Stage 9 — Streaming AI responses.
 - [ ] Stage 10 — Conversation history.
-- [ ] Stage 11 — Context management.
-- [ ] Stage 12 — Response cancellation and error recovery.
+- [x] Stage 11 — Context management.
+- [x] Stage 12 — Response cancellation and error recovery.
 - [ ] Stage 13 — Offline AI mode.
-- [ ] Stage 14 — Cloud processing consent.
+- [x] Stage 14 — Cloud processing consent.
 - [ ] Stage 15 — Task-based model routing.
 - [ ] Stage 16 — Hardware and AI performance testing.
 
@@ -131,18 +133,18 @@ Users can communicate with a supported local AI model, configure available cloud
 
 Implement persistent personal intelligence.
 
-- [ ] Stage 1 — Short-term memory.
-- [ ] Stage 2 — Long-term memory.
+- [x] Stage 1 — Short-term memory.
+- [x] Stage 2 — Long-term memory.
 - [ ] Stage 3 — Personal preference storage.
 - [ ] Stage 4 — Semantic knowledge store.
 - [ ] Stage 5 — Relevant memory retrieval.
 - [ ] Stage 6 — Personalised AI responses.
 - [ ] Stage 7 — Important dates and personal goals.
 - [ ] Stage 8 — Project and routine memory.
-- [ ] Stage 9 — Memory management interface.
-- [ ] Stage 10 — Memory search and editing.
-- [ ] Stage 11 — Memory deletion and export.
-- [ ] Stage 12 — Sensitive memory encryption.
+- [x] Stage 9 — Memory management interface.
+- [x] Stage 10 — Memory search and editing.
+- [x] Stage 11 — Memory deletion and export.
+- [x] Stage 12 — Sensitive memory encryption.
 - [ ] Stage 13 — Memory permissions.
 - [ ] Stage 14 — Memory accuracy and privacy testing.
 
@@ -166,7 +168,7 @@ Develop the JARVIS-inspired voice assistant.
 - [ ] Stage 6 — "Hey ARGUS" activation.
 - [ ] Stage 7 — Continuous conversational mode.
 - [ ] Stage 8 — Voice interruption support.
-- [ ] Stage 9 — Voice speed and volume controls.
+- [x] Stage 9 — Voice speed and volume controls.
 - [ ] Stage 10 — Voice selection.
 - [ ] Stage 11 — Listening and speaking indicators.
 - [ ] Stage 12 — Animated voice visualisation.
@@ -192,11 +194,11 @@ Enable ARGUS to interact with Windows safely.
 - [ ] Stage 6 — System volume controls.
 - [ ] Stage 7 — Supported Windows settings controls.
 - [ ] Stage 8 — Running process management.
-- [ ] Stage 9 — CPU and RAM monitoring.
+- [x] Stage 9 — CPU and RAM monitoring.
 - [ ] Stage 10 — GPU monitoring.
 - [ ] Stage 11 — Temperature monitoring.
-- [ ] Stage 12 — Storage and hardware information.
-- [ ] Stage 13 — Network activity monitoring.
+- [x] Stage 12 — Storage and hardware information.
+- [x] Stage 13 — Network activity monitoring.
 - [ ] Stage 14 — System health reports.
 - [ ] Stage 15 — Approved command and script execution.
 - [ ] Stage 16 — Voice-controlled computer commands.
@@ -212,12 +214,12 @@ ARGUS can perform approved computer actions, provide genuine hardware statistics
 
 Develop personal organisation capabilities.
 
-- [ ] Stage 1 — Personal calendar.
+- [x] Stage 1 — Personal calendar.
 - [ ] Stage 2 — External calendar integration.
 - [ ] Stage 3 — Email provider integration.
 - [ ] Stage 4 — Email summaries.
 - [ ] Stage 5 — Email drafting.
-- [ ] Stage 6 — Task management.
+- [x] Stage 6 — Task management.
 - [ ] Stage 7 — Reminders and alarms.
 - [ ] Stage 8 — Habit tracking.
 - [ ] Stage 9 — Personal goal tracking.
@@ -240,22 +242,22 @@ Users can manage their schedules, tasks, university commitments and personal org
 
 Develop the personalised daily intelligence briefing.
 
-- [ ] Stage 1 — Briefing generation framework.
-- [ ] Stage 2 — Date and time information.
+- [x] Stage 1 — Briefing generation framework.
+- [x] Stage 2 — Date and time information.
 - [ ] Stage 3 — Weather integration.
 - [ ] Stage 4 — Calendar and timetable summaries.
 - [ ] Stage 5 — Email summaries.
-- [ ] Stage 6 — Deadlines and task summaries.
+- [x] Stage 6 — Deadlines and task summaries.
 - [ ] Stage 7 — Personalised news integration.
 - [ ] Stage 8 — Traffic and travel information.
-- [ ] Stage 9 — Computer health summaries.
-- [ ] Stage 10 — Configurable briefing schedule.
+- [x] Stage 9 — Computer health summaries.
+- [x] Stage 10 — Configurable briefing schedule.
 - [ ] Stage 11 — Customisable briefing contents.
-- [ ] Stage 12 — Written briefing generation.
+- [x] Stage 12 — Written briefing generation.
 - [ ] Stage 13 — Spoken briefing generation.
 - [ ] Stage 14 — Briefing history.
 - [ ] Stage 15 — Source links and freshness indicators.
-- [ ] Stage 16 — Scheduling and reliability testing.
+- [x] Stage 16 — Scheduling and reliability testing.
 
 Financial, fitness and global intelligence sections will be activated as their respective integrations become available.
 
@@ -272,12 +274,12 @@ ARGUS can generate scheduled and manually requested briefings using genuine avai
 Develop advanced research capabilities.
 
 - [ ] Stage 1 — Internet research provider framework.
-- [ ] Stage 2 — Source collection and citation system.
+- [x] Stage 2 — Source collection and citation system.
 - [ ] Stage 3 — Local document discovery.
 - [ ] Stage 4 — PDF document analysis.
 - [ ] Stage 5 — Word document analysis.
 - [ ] Stage 6 — Excel spreadsheet analysis.
-- [ ] Stage 7 — Text document analysis.
+- [x] Stage 7 — Text document analysis.
 - [ ] Stage 8 — Document summarisation.
 - [ ] Stage 9 — Multiple-document comparison.
 - [ ] Stage 10 — Local semantic document indexing.
@@ -286,7 +288,7 @@ Develop advanced research capabilities.
 - [ ] Stage 13 — Research report generation.
 - [ ] Stage 14 — Research history.
 - [ ] Stage 15 — Source reliability and freshness assessment.
-- [ ] Stage 16 — Malicious document instruction protection.
+- [x] Stage 16 — Malicious document instruction protection.
 - [ ] Stage 17 — Research accuracy testing.
 
 ### Completion requirements
@@ -299,8 +301,8 @@ ARGUS can research topics, analyse supported documents and generate source-groun
 
 Develop the integrated coding assistant.
 
-- [ ] Stage 1 — Coding workspace.
-- [ ] Stage 2 — Programming language detection.
+- [x] Stage 1 — Coding workspace.
+- [x] Stage 2 — Programming language detection.
 - [ ] Stage 3 — Code generation.
 - [ ] Stage 4 — Code explanation.
 - [ ] Stage 5 — Local project creation.
@@ -327,17 +329,17 @@ ARGUS can analyse approved projects, generate code, run tests and interact with 
 
 Develop the personal finance dashboard.
 
-- [ ] Stage 1 — Financial database architecture.
-- [ ] Stage 2 — Manual account management.
-- [ ] Stage 3 — Manual transaction entry.
-- [ ] Stage 4 — Bank statement imports.
-- [ ] Stage 5 — Duplicate transaction detection.
+- [x] Stage 1 — Financial database architecture.
+- [x] Stage 2 — Manual account management.
+- [x] Stage 3 — Manual transaction entry.
+- [x] Stage 4 — Bank statement imports.
+- [x] Stage 5 — Duplicate transaction detection.
 - [ ] Stage 6 — Authorised banking provider integration.
-- [ ] Stage 7 — Multiple bank account support.
+- [x] Stage 7 — Multiple bank account support.
 - [ ] Stage 8 — Account balances and transaction synchronisation.
 - [ ] Stage 9 — Automatic spending categorisation.
-- [ ] Stage 10 — Income and expenditure analytics.
-- [ ] Stage 11 — Monthly spending reports.
+- [x] Stage 10 — Income and expenditure analytics.
+- [x] Stage 11 — Monthly spending reports.
 - [ ] Stage 12 — Budget management.
 - [ ] Stage 13 — Savings goals.
 - [ ] Stage 14 — Subscription detection.
@@ -358,19 +360,19 @@ Manual financial management and supported statement imports work correctly. Live
 
 Develop the investment monitoring platform.
 
-- [ ] Stage 1 — Investment portfolio database.
-- [ ] Stage 2 — Manual investment entry.
+- [x] Stage 1 — Investment portfolio database.
+- [x] Stage 2 — Manual investment entry.
 - [ ] Stage 3 — Stock and ETF support.
 - [ ] Stage 4 — Fund and cryptocurrency support.
 - [ ] Stage 5 — Market data provider integration.
 - [ ] Stage 6 — Live and delayed price indicators.
-- [ ] Stage 7 — Portfolio valuation.
-- [ ] Stage 8 — Profit and loss calculations.
+- [x] Stage 7 — Portfolio valuation.
+- [x] Stage 8 — Profit and loss calculations.
 - [ ] Stage 9 — Historical performance tracking.
 - [ ] Stage 10 — Dividend tracking.
 - [ ] Stage 11 — Portfolio allocation charts.
 - [ ] Stage 12 — Investment watchlists.
-- [ ] Stage 13 — Adjustable investment growth projections.
+- [x] Stage 13 — Adjustable investment growth projections.
 - [ ] Stage 14 — Supported investment platform integrations.
 - [ ] Stage 15 — Combined net worth tracking.
 - [ ] Stage 16 — Personalised investment news.
@@ -388,15 +390,15 @@ Portfolio calculations are accurate, price freshness is clearly displayed and no
 
 Integrate global situational awareness into ARGUS Assistant.
 
-- [ ] Stage 1 — Review and verify OSIRIS API documentation.
-- [ ] Stage 2 — OSIRIS connection framework.
+- [x] Stage 1 — Review and verify OSIRIS API documentation.
+- [x] Stage 2 — OSIRIS connection framework.
 - [ ] Stage 3 — Hosted OSIRIS support.
 - [ ] Stage 4 — Self-hosted OSIRIS support.
-- [ ] Stage 5 — Intelligence collection and normalisation.
+- [x] Stage 5 — Intelligence collection and normalisation.
 - [ ] Stage 6 — Interactive global intelligence map.
 - [ ] Stage 7 — Intelligence layer controls.
-- [ ] Stage 8 — Aggregate aviation intelligence.
-- [ ] Stage 9 — Maritime and shipping intelligence.
+- [x] Stage 8 — Aggregate aviation intelligence.
+- [x] Stage 9 — Maritime and shipping intelligence.
 - [ ] Stage 10 — Port congestion monitoring.
 - [ ] Stage 11 — Satellite imagery integration.
 - [ ] Stage 12 — Natural disaster monitoring.
@@ -406,7 +408,7 @@ Integrate global situational awareness into ARGUS Assistant.
 - [ ] Stage 16 — Cyber threat intelligence.
 - [ ] Stage 17 — Global supply chain intelligence.
 - [ ] Stage 18 — Energy and commodity intelligence.
-- [ ] Stage 19 — Historical intelligence storage.
+- [x] Stage 19 — Historical intelligence storage.
 - [ ] Stage 20 — Intelligence notifications.
 - [ ] Stage 21 — Global intelligence briefing integration.
 - [ ] Stage 22 — Data licensing, freshness and reliability testing.
@@ -426,7 +428,7 @@ Develop the advanced financial prediction and global economic analysis engine.
 - [ ] Stage 3 — Timestamp alignment and data validation.
 - [ ] Stage 4 — Economic event classification.
 - [ ] Stage 5 — Market correlation analysis.
-- [ ] Stage 6 — Statistical benchmark models.
+- [x] Stage 6 — Statistical benchmark models.
 - [ ] Stage 7 — Anomaly detection.
 - [ ] Stage 8 — Feature engineering.
 - [ ] Stage 9 — Machine learning forecasting models.
@@ -436,12 +438,12 @@ Develop the advanced financial prediction and global economic analysis engine.
 - [ ] Stage 13 — Supply chain risk analysis.
 - [ ] Stage 14 — Energy and commodity market analysis.
 - [ ] Stage 15 — Industry and company exposure analysis.
-- [ ] Stage 16 — Historical backtesting.
-- [ ] Stage 17 — Look-ahead bias and data leakage prevention.
+- [x] Stage 16 — Historical backtesting.
+- [x] Stage 17 — Look-ahead bias and data leakage prevention.
 - [ ] Stage 18 — Paper trading environment.
 - [ ] Stage 19 — Prediction history.
-- [ ] Stage 20 — Actual outcome comparison.
-- [ ] Stage 21 — Prediction accuracy evaluation.
+- [x] Stage 20 — Actual outcome comparison.
+- [x] Stage 21 — Prediction accuracy evaluation.
 - [ ] Stage 22 — Forecast uncertainty and calibration.
 - [ ] Stage 23 — Model performance deterioration detection.
 - [ ] Stage 24 — Portfolio diversification analysis.
@@ -468,7 +470,7 @@ Connect ARGUS Assistant to the wider ARGUS ecosystem.
 
 - [ ] Stage 1 — Standardised ARGUS integration protocol.
 - [ ] Stage 2 — Application availability detection.
-- [ ] Stage 3 — Integration configuration interface.
+- [x] Stage 3 — Integration configuration interface.
 - [ ] Stage 4 — Authentication and permission framework.
 - [ ] Stage 5 — ARGUS System integration.
 - [ ] Stage 6 — ARGUS Sentinel integration.
@@ -493,31 +495,31 @@ ARGUS Assistant can communicate with supported ARGUS applications through verifi
 
 Develop the advanced agent orchestration system.
 
-- [ ] Stage 1 — Agent architecture.
-- [ ] Stage 2 — Agent registration framework.
-- [ ] Stage 3 — Agent-specific permissions.
+- [x] Stage 1 — Agent architecture.
+- [x] Stage 2 — Agent registration framework.
+- [x] Stage 3 — Agent-specific permissions.
 - [ ] Stage 4 — Agent model selection.
 - [ ] Stage 5 — Personal Assistant Agent.
-- [ ] Stage 6 — Morning Briefing Agent.
-- [ ] Stage 7 — Finance Agent.
-- [ ] Stage 8 — Investment Monitoring Agent.
+- [x] Stage 6 — Morning Briefing Agent.
+- [x] Stage 7 — Finance Agent.
+- [x] Stage 8 — Investment Monitoring Agent.
 - [ ] Stage 9 — Research Agent.
 - [ ] Stage 10 — Coding Agent.
 - [ ] Stage 11 — Cyber Security Agent.
 - [ ] Stage 12 — Productivity Agent.
-- [ ] Stage 13 — System Monitoring Agent.
+- [x] Stage 13 — System Monitoring Agent.
 - [ ] Stage 14 — Fitness Agent.
 - [ ] Stage 15 — News Agent.
 - [ ] Stage 16 — Document Agent.
 - [ ] Stage 17 — Automation Agent.
 - [ ] Stage 18 — Automatic agent routing.
 - [ ] Stage 19 — Multi-agent collaboration.
-- [ ] Stage 20 — Background task processing.
+- [x] Stage 20 — Background task processing.
 - [ ] Stage 21 — Scheduled agent execution.
-- [ ] Stage 22 — Agent activity dashboard.
-- [ ] Stage 23 — Task cancellation and error recovery.
+- [x] Stage 22 — Agent activity dashboard.
+- [x] Stage 23 — Task cancellation and error recovery.
 - [ ] Stage 24 — Custom voice-controlled automations.
-- [ ] Stage 25 — User approval workflows.
+- [x] Stage 25 — User approval workflows.
 - [ ] Stage 26 — Agent permission and reliability testing.
 
 ### Completion requirements
@@ -530,23 +532,23 @@ Specialist agents can complete approved tasks independently or collaboratively w
 
 Develop an expandable skills ecosystem.
 
-- [ ] Stage 1 — Skills architecture.
-- [ ] Stage 2 — Skill manifest format.
+- [x] Stage 1 — Skills architecture.
+- [x] Stage 2 — Skill manifest format.
 - [ ] Stage 3 — Developer SDK.
 - [ ] Stage 4 — Custom Python skill support.
-- [ ] Stage 5 — Skill discovery and registration.
+- [x] Stage 5 — Skill discovery and registration.
 - [ ] Stage 6 — Marketplace interface.
 - [ ] Stage 7 — Public skills catalogue.
-- [ ] Stage 8 — Skill installation and removal.
+- [x] Stage 8 — Skill installation and removal.
 - [ ] Stage 9 — Dependency management.
 - [ ] Stage 10 — Skill update management.
-- [ ] Stage 11 — Skill permission system.
+- [x] Stage 11 — Skill permission system.
 - [ ] Stage 12 — Isolated skill execution.
 - [ ] Stage 13 — Skill security verification.
 - [ ] Stage 14 — Community extension support.
 - [ ] Stage 15 — Custom automation builder.
-- [ ] Stage 16 — Example skills.
-- [ ] Stage 17 — Developer and API documentation.
+- [x] Stage 16 — Example skills.
+- [x] Stage 17 — Developer and API documentation.
 - [ ] Stage 18 — Marketplace security testing.
 
 ### Completion requirements
@@ -571,14 +573,14 @@ Review and strengthen security across the entire application.
 - [ ] Stage 8 — Agent permission review.
 - [ ] Stage 9 — Cloud processing consent review.
 - [ ] Stage 10 — Offline privacy mode.
-- [ ] Stage 11 — Activity and audit log interface.
+- [x] Stage 11 — Activity and audit log interface.
 - [ ] Stage 12 — Data export and deletion review.
 - [ ] Stage 13 — Prompt injection protection testing.
 - [ ] Stage 14 — Third-party extension isolation testing.
 - [ ] Stage 15 — Financial data protection review.
 - [ ] Stage 16 — External API security review.
 - [ ] Stage 17 — Dependency vulnerability scanning.
-- [ ] Stage 18 — Sensitive action confirmation testing.
+- [x] Stage 18 — Sensitive action confirmation testing.
 - [ ] Stage 19 — Backup and recovery verification.
 - [ ] Stage 20 — Security defect remediation.
 
@@ -605,7 +607,7 @@ Prepare ARGUS Assistant for stable distribution.
 - [ ] Stage 11 — Accessibility review.
 - [ ] Stage 12 — Comprehensive regression testing.
 - [ ] Stage 13 — End-to-end application testing.
-- [ ] Stage 14 — Windows executable packaging.
+- [x] Stage 14 — Windows executable packaging.
 - [ ] Stage 15 — Windows installer.
 - [ ] Stage 16 — Portable application distribution.
 - [ ] Stage 17 — Secure automatic updates.

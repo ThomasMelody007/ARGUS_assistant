@@ -1,5 +1,90 @@
 # ARGUS Assistant
 
-Your personal intelligence system.
+**Your personal intelligence system.** A privacy-oriented Windows desktop
+assistant, built in Python and PySide6 for the ARGUS ecosystem.
 
-Early development build. Requires Windows and Python 3.11. Run INSTALL.bat then RUN.bat. BUILD.bat creates a development executable. See SPECIFICATION.md, ROADMAP.md and PROGRESS.md. Advanced features are not implemented yet. Do not store sensitive data in this build.
+> Development preview (v0.1.0). Many local workflows are implemented and tested;
+> the complete specification is not yet delivered. Public and commercial API
+> access, physical hardware, security and release gates remain open.
+
+## Getting started on Windows
+
+1. Install Python 3.11 (64-bit) and Git.
+2. Clone this repository or download its contents.
+3. Double-click `INSTALL.bat` to create a local virtual environment and install
+   dependencies.
+4. Double-click `RUN.bat` to start the app.
+5. For a development executable, use `BUILD.bat` and find the application
+   folder under `dist/ARGUS-Assistant/`. The folder must remain intact.
+6. For a clean Git checkout, `UPDATE.bat` performs a fast-forward pull and
+   dependency refresh. Back up your data first; updating is not a release-grade
+   auto-updater.
+
+Successful [Windows Actions runs](https://github.com/ThomasMelody007/ARGUS_assistant/actions)
+produce an ARGUS-Assistant-Windows artifact containing the development executable.
+No stable installer or signed release has been published.
+
+## Current preview capabilities
+
+| Section | What is implemented |
+| --- | --- |
+| AI Chat | Local Ollama model discovery, streaming, session history, cancellation; optional single-prompt cloud tab |
+| Voice | Optional Vosk WAV transcription/recording, Windows SAPI speech and manual handoff |
+| Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA detection where available |
+| Calendar/Tasks | Encrypted events, tasks, notes and opt-in task reminders |
+| Daily Briefing | Local calendar, due tasks and health summary; daily generation while app stays open |
+| Memory | Encrypted user-managed records, keyword search, edit, export and deletion |
+| Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets and saving goals |
+| Investments | Manual holdings and prices, valuations, P&L and mathematical projections |
+| Research/Coding | Selected-file source extraction and search, read-only project inventory and review prompt preparation |
+| Global Intelligence | OSIRIS aggregate API adapter, observation history, external map link and historical CSV forecast benchmark |
+| Integrations | ARGUS System telemetry export import; proposed aggregate schemas for other ARGUS products |
+| Agents/Automations | Fixed local summaries, individual sensitive-action consent, allowlisted daily system summary |
+| Skills Marketplace | Local declarative manifest installation/removal; no downloaded executable extensions |
+| Settings | Theme, card visibility, local activity, private database backup export |
+
+## Optional services
+
+- **Ollama:** install Ollama separately, disable its cloud features and install a
+  local model suited to your detected hardware. See [Local AI](docs/local-ai.md).
+- **Cloud OpenAI:** supply your own supported API credentials and model ID.
+  Every prompt requires explicit approval. API usage may incur separate costs.
+  See [Cloud AI](docs/cloud-ai.md).
+- **Voice:** optional dependencies and an offline Vosk model are required for
+  recording/transcription. Real audio devices and speech recognition accuracy
+  need physical-device verification.
+- **OSIRIS:** the preview consumes aggregate API responses and opens the external
+  map. Live service access, data licensing and coverage are not verified.
+- **Banking/brokerage:** no live bank or broker accounts are connected. All
+  financial calculations are based on manual/imported data. No trades or
+  transactions are executed.
+
+## Data and privacy
+
+Data is kept under `%LOCALAPPDATA%\ARGUS Assistant`. Personal record encryption
+keys and API credentials use Windows Credential Manager. Do not delete vault
+keys if you need encrypted records. Explicit plaintext exports and backup ZIPs
+should be kept private. See [backup and recovery](docs/backup.md) and the
+[security review](docs/security.md) for limitations.
+
+## Development and verification
+
+```bat
+.venv\Scripts\python.exe -m pytest -q
+RUN.bat --smoke-test
+BUILD.bat
+```
+
+- [Specification](SPECIFICATION.md) — full product requirements
+- [Roadmap](ROADMAP.md) — milestones and verified checkboxes
+- [Progress](PROGRESS.md) — current implementation and open verification gates
+- [Changelog](CHANGELOG.md) — incremental changes
+- [Agent instructions](AGENTS.md) — workflow and security requirements
+- [Architecture](docs/architecture.md)
+- [Integrations](docs/integrations.md)
+- [Skills](docs/skills.md)
+
+The automated Windows workflow installs dependencies, runs regression tests,
+launches the Qt UI offscreen, builds a Windows executable, launches the packaged
+executable and saves the artifact. This is not equivalent to full physical
+hardware, external account or production-security verification.

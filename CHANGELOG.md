@@ -65,3 +65,5 @@
 - Added the Finance budgets and goals tab for category limits, month selection, manual savings progress and currency-labelled values.
 
 - Added personal notes and optional local due-task reminders with session deduplication and generic privacy-preserving notifications.
+
+- Updated setup, security and recovery documentation, roadmap verification scope and resumable project checkpoint; retained the historical progress record.
