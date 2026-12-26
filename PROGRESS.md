@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [52006501605](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006501605), commit `996e8be` — **123 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
+**Last verified Windows run:** [52006740887](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006740887), commit `c46d226` — **128 tests passed**, seven UI screenshots, source and packaged startup, installation and removal all succeeded.
 **Latest verified dependency scan:** [51979413480](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/51979413480) — passed. An earlier audit found 23 known vulnerabilities in pip, setuptools and pytest; upgraded version floors and rerun passed. Calendar dependency scan also passed.
 **Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; run 51980465214 passed and the rendered compact screenshot was visually checked. This is offscreen UI validation, not physical accessibility certification.
 
@@ -21,7 +21,7 @@ Full chronological implementation and verification records: [docs/progress-histo
 | Finance | Manual encrypted accounts, atomic statement import, balances, budgets, savings, estimated recurring outflows | Authorised banking, live reconciliation, auto categorisation, reports and cash-flow modelling |
 | Investments | Manual holdings, price history, valuations, P&L, allocations, dividends, watchlist and mathematical projections | Live prices, broker access, authenticated investment data and risk analysis |
 | Research | Bounded local document discovery/extraction, explicit evidence history, local knowledge search, summary prompt handoff, local embeddings, optional public web-search tab with validated clickable citations | Real model web research, OCR, robust source quality evaluation and persistent document index |
-| Coding | Scoped source inventory/preview and editable local review prompt, read-only Git status | GitHub authentication, approved edits, automated testing and terminal workflows |
+| Coding | Scoped source inventory/preview, static Python syntax checks and editable local review prompt, read-only Git status | GitHub authentication, approved edits, automated testing and terminal workflows |
 | Computer | System readings and report export, explicit Windows utility launch, registered application inventory, process list, scoped name search and approved file copying/folder creation | Actual utility launches on physical Windows, volume/settings, additional file controls and process management |
 | Global intelligence | OSIRIS aggregate adapters, historical observations, external map and cached specialist | Live API verification, embedded map/layers, partner data/licensing, additional feeds |
 | Predictive research | Chronological CSV benchmark, purge boundary, naive baselines, evaluated historical outcome | Data alignment, genuine validated forecast model, calibration, exposure and paper-trading simulation |
@@ -33,7 +33,7 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Resume next
 
-1. Check current Windows CI for research, file actions, registered app inventory and recovery extraction; resolve any regressions without suppressing findings.
+1. Check current Windows CI for upcoming briefing deadlines, knowledge-source UI and static Python analysis; resolve any regressions without suppressing findings.
 2. Continue remaining local roadmap features, especially accessibility and upgrade/recovery.
 3. Verify Ollama and physical audio/hardware, then authorised commercial provider access when available.
 4. Implement remaining external integrations with official scoped authentication and consent.
@@ -87,12 +87,14 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Added desktop recovery-approval test confirming denied extraction does nothing, approved extraction preserves current data and creates a separate recovery copy. Windows CI passed in run 52006501605.
 
-- Added local personal knowledge search with source opt-in (memories, notes, research) and bounded keyword-ranked excerpts. Backend tests passed; Windows CI pending. Persistent semantic indexing remains open.
+- Added local personal knowledge search with source opt-in (memories, notes, research) and bounded keyword-ranked excerpts. Windows CI passed in run 52006612304. Persistent semantic indexing remains open.
 
-- Added configurable daily briefing section selection and compact output; disabled sections are not accessed, and omitted list entries are disclosed. Backend passed; Windows verification pending.
+- Added configurable daily briefing section selection and compact output; disabled sections are not accessed, and omitted list entries are disclosed. Windows CI passed in run 52006740887.
 
 - Added upcoming seven-day deadlines and explicitly approved manual account balances/recurring-outflow estimates to daily briefing. No predictions or confirmed payment claims; backend tests passed.
 
 - Current available local backend run: 95 tests, one expected Windows registry-only skip, 22 dependency-limited modules reserved for Windows CI. Added dedicated knowledge-source selection UI test.
 
 - Added static Python syntax/structure analysis, proof fixture that selected code is not executed, and tightened project scan bounds/junction exclusion. Backend passed; full Windows CI pending.
+
+- Added dedicated desktop test confirming the syntax analysis does not execute selected code. Windows CI pending.

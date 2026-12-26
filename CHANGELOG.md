@@ -223,3 +223,5 @@
 - Verified Windows registered application discovery and recovery extraction (123 automated tests). Added a dedicated desktop test ensuring unselected personal knowledge sources are not displayed.
 
 - Added bounded read-only Python syntax/structure checks for selected source previews; never executes code. Strengthened project traversal bounds and junction exclusion, and disabled idle polling when no inventory job is running.
+
+- Verified configurable briefing contents and local personal knowledge search in Windows CI (128 tests); added a dedicated static coding analysis desktop test.

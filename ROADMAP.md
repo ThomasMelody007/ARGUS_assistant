@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [52006501605](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006501605) passed 123 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [52006740887](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52006740887) passed 128 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -252,7 +252,7 @@ Develop the personalised daily intelligence briefing.
 - [ ] Stage 8 — Traffic and travel information.
 - [x] Stage 9 — Computer health summaries.
 - [x] Stage 10 — Configurable briefing schedule.
-- [ ] Stage 11 — Customisable briefing contents.
+- [x] Stage 11 — Customisable briefing contents.
 - [x] Stage 12 — Written briefing generation.
 - [ ] Stage 13 — Spoken briefing generation.
 - [x] Stage 14 — Briefing history.
@@ -283,7 +283,7 @@ Develop advanced research capabilities.
 - [ ] Stage 8 — Document summarisation.
 - [x] Stage 9 — Multiple-document comparison.
 - [ ] Stage 10 — Local semantic document indexing.
-- [ ] Stage 11 — Personal knowledge base search.
+- [x] Stage 11 — Personal knowledge base search.
 - [ ] Stage 12 — Image analysis.
 - [x] Stage 13 — Research report generation.
 - [ ] Stage 14 — Research history.
