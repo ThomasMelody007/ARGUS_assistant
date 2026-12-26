@@ -75,3 +75,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Weekly timetable UI and daily briefing integration implemented; recurring entries use local wall-clock time and do not generate external events.
 
 - User-level Windows installation/removal scripts and isolated CI coverage added. These are script-based installers, not a signed MSI or production auto-updater. Native execution pending CI.
+
+- Investment tracking additions pass unit tests. Dividends are separate manual records; no live prices or dividend feed, and allocation excludes unpriced holdings.

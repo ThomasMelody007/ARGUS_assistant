@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, date
 from decimal import Decimal, InvalidOperation
 import json
 from .memory import MemoryStore
@@ -46,7 +46,10 @@ class Portfolio:
         if holding is None:
             raise ValueError("Holding does not exist")
         data={key:holding[key] for key in ("kind","currency","quantity","cost")}
-        data.update(price=str(number(price)),price_at=datetime.now(timezone.utc).isoformat(),source="Manual entry")
+        history=list(holding.get("price_history",[]))
+        if holding["price"] is not None:
+            history.append({"price":holding["price"],"at":holding["price_at"]})
+        data.update(price=str(number(price)),price_at=datetime.now(timezone.utc).isoformat(),source="Manual entry",price_history=history[-100:])
         self.store.save(holding["symbol"],json.dumps(data),"holding",ident)
 
     def remove(self,ident):
@@ -62,6 +65,32 @@ class Portfolio:
                 totals["known_value"]+=item["value"]
                 totals["known_pnl"]+=item["pnl"]
         return result
+
+    def allocation(self):
+        totals=self.totals()
+        rows=[]
+        for holding in self.holdings():
+            total=totals[holding["currency"]]["known_value"]
+            if holding["value"] is not None and total>0:
+                rows.append({"symbol":holding["symbol"],"currency":holding["currency"],"value":holding["value"],"percent":holding["value"]/total*100})
+        return rows
+
+    def watch(self,symbol,kind,currency):
+        if kind not in ("Stock","ETF","Fund","Crypto") or currency not in CURRENCIES:
+            raise ValueError("Unsupported type or currency")
+        return self.store.save(symbol.strip().upper(),json.dumps({"kind":kind,"currency":currency}),"watch")
+
+    def watchlist(self):
+        return [{"id":r["id"],"symbol":r["title"],**json.loads(r["content"])} for r in self.store.list() if r["category"]=="watch"]
+
+    def record_dividend(self,symbol,currency,day,amount):
+        if currency not in CURRENCIES or number(amount,2)<=0:
+            raise ValueError("Invalid dividend amount or currency")
+        day=date.fromisoformat(day).isoformat()
+        return self.store.save(symbol.strip().upper(),json.dumps({"currency":currency,"date":day,"amount":str(number(amount,2))}),"dividend")
+
+    def dividends(self):
+        return sorted([{"id":r["id"],"symbol":r["title"],**json.loads(r["content"])} for r in self.store.list() if r["category"]=="dividend"],key=lambda r:r["date"],reverse=True)
 
 def projection(initial,monthly,annual_rate,years):
     initial,monthly=number(initial,2),number(monthly,2)

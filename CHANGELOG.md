@@ -91,3 +91,5 @@
 - Added the weekly timetable tab and recurring daily timetable entries to local briefing generation.
 
 - Added optional user-level PowerShell installation and removal scripts to Windows build artifacts; CI now installs, launches and uninstalls the packaged executable in an isolated temporary location.
+
+- Added manual watchlists, dividend records, per-currency known-value allocation percentages and bounded manual price history.
