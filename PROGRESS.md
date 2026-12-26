@@ -137,3 +137,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Expanded trusted local specialists and deterministic routing suggestions; no model-based delegation or autonomous multi-agent execution yet.
 
 - Bundled original icon assets and wired the packaged executable icon. Build and visual verification pending.
+
+- Inspected all five Windows-rendered UI previews after font/dashboard changes. Text and dashboard cards now render correctly; AI Chat bottom controls needed better visible-tab sizing, addressed and re-render pending.

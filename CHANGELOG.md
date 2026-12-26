@@ -159,3 +159,5 @@
 - Added productivity, habits and cached global-intelligence specialists plus explainable intent-based specialist suggestions. Suggestions never execute actions or grant approval.
 
 - Added an original ARGUS application icon for the window, system tray and Windows executable; clarified tab labels.
+
+- Refined tab sizing to the currently visible page, improved checkbox contrast, and reduced chat input minimum height so local chat controls fit better at desktop dimensions.

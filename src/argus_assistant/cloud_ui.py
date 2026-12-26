@@ -33,6 +33,7 @@ class CloudPage(QWidget):
         self.model.setPlaceholderText("Model ID available in your API account")
         layout.addWidget(self.model)
         self.prompt=QPlainTextEdit()
+        self.prompt.setMaximumHeight(100)
         self.prompt.setPlaceholderText("Enter one prompt. Do not include private information unless you intend to transmit it.")
         layout.addWidget(self.prompt,1)
         self.send=QPushButton("Review and send to OpenAI")

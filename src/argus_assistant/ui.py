@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt, QDateTime, QTimer
+from PySide6.QtCore import Qt, QDateTime, QTimer, QSize
 from PySide6.QtGui import QAction, QKeySequence, QShortcut, QIcon
 from pathlib import Path
 from PySide6.QtWidgets import (
@@ -97,6 +97,9 @@ def stylesheet(theme, font_family="Open Sans"):
     QScrollBar::handle:vertical {{ background: {border}; border-radius: 5px; min-height: 25px; }}
     QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0; }}
     QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
+    QCheckBox::indicator {{ width: 15px; height: 15px; border: 1px solid {muted}; border-radius: 4px; background: {surface}; }}
+    QCheckBox::indicator:checked {{ background: #18a98c; border-color: #18a98c; }}
+    QCheckBox::indicator:disabled {{ border-color: {border}; }}
     """
 
 def label(text, role=None):
@@ -118,6 +121,26 @@ def panel(title, value, detail):
     layout.addWidget(frame.value_label)
     layout.addWidget(frame.detail_label)
     return frame
+
+class AdaptiveTabs(QTabWidget):
+    """Size the visible tab, not the largest hidden tab."""
+    def __init__(self):
+        super().__init__()
+        self.currentChanged.connect(lambda *_:self.updateGeometry())
+
+    def _hint(self,minimum=False):
+        widget=self.currentWidget()
+        if widget is None:
+            return super().minimumSizeHint() if minimum else super().sizeHint()
+        size=widget.minimumSizeHint() if minimum else widget.sizeHint()
+        header=self.tabBar().minimumSizeHint() if minimum else self.tabBar().sizeHint()
+        return QSize(max(size.width()+12,header.width()+8),size.height()+header.height()+12)
+
+    def sizeHint(self):
+        return self._hint()
+
+    def minimumSizeHint(self):
+        return self._hint(True)
 
 class MainWindow(QMainWindow):
     def __init__(self, runtime):
@@ -195,7 +218,7 @@ class MainWindow(QMainWindow):
             elif section == "AI Chat":
                 self.chat_page = ChatPage(runtime)
                 self.cloud_page = CloudPage(runtime)
-                ai_tabs = QTabWidget()
+                ai_tabs = AdaptiveTabs()
                 ai_tabs.addTab(self.chat_page, "Local Ollama")
                 ai_tabs.addTab(self.cloud_page, "Optional cloud")
                 ai_tabs.addTab(ArchivePage(runtime,self.chat_page,lambda:ai_tabs.setCurrentIndex(0)), "Local archives")
@@ -217,13 +240,13 @@ class MainWindow(QMainWindow):
             elif section == "Global Intelligence":
                 body.addWidget(IntelligencePage(runtime), 1)
             elif section == "Investments":
-                invest_tabs = QTabWidget()
+                invest_tabs = AdaptiveTabs()
                 invest_page = InvestmentsPage(runtime)
                 invest_tabs.addTab(invest_page, "Portfolio and projections")
                 invest_tabs.addTab(PortfolioTrackingPage(invest_page.service), "Watchlist and history")
                 body.addWidget(invest_tabs, 1)
             elif section == "Finance":
-                finance_tabs = QTabWidget()
+                finance_tabs = AdaptiveTabs()
                 finance_page = FinancePage(runtime)
                 finance_tabs.addTab(finance_page, "Accounts and transactions")
                 finance_tabs.addTab(BudgetPage(finance_page.service), "Budgets and goals")
@@ -232,26 +255,26 @@ class MainWindow(QMainWindow):
             elif section == "Coding":
                 body.addWidget(CodingPage(runtime, self.use_voice_text), 1)
             elif section == "Research":
-                research_tabs=QTabWidget()
+                research_tabs=AdaptiveTabs()
                 research_tabs.addTab(ResearchPage(runtime),"Local documents")
                 research_tabs.addTab(WebResearchPage(runtime),"Optional web research")
                 body.addWidget(research_tabs,1)
             elif section == "Daily Briefing":
                 body.addWidget(BriefingPage(runtime, self.open_voice_text), 1)
             elif section == "Calendar":
-                calendar_tabs = QTabWidget()
+                calendar_tabs = AdaptiveTabs()
                 calendar_tabs.addTab(PlannerPage(runtime, "event"), "Calendar")
                 calendar_tabs.addTab(TimetablePage(runtime), "Weekly timetable")
                 body.addWidget(calendar_tabs, 1)
             elif section == "Tasks":
-                planner_tabs = QTabWidget()
+                planner_tabs = AdaptiveTabs()
                 planner_tabs.addTab(PlannerPage(runtime, "task"), "Tasks")
                 planner_tabs.addTab(PlannerPage(runtime, "note"), "Personal notes")
                 planner_tabs.addTab(HabitsPage(runtime), "Habits")
                 planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify), "Reminders")
                 body.addWidget(planner_tabs, 1)
             elif section == "System":
-                system_tabs = QTabWidget()
+                system_tabs = AdaptiveTabs()
                 system_tabs.addTab(SystemPage(runtime), "Monitoring")
                 system_tabs.addTab(ComputerPage(runtime), "Computer utilities")
                 system_tabs.addTab(FileSearchPage(runtime), "File search")
