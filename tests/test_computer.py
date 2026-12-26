@@ -1,6 +1,6 @@
 import unittest
 from unittest.mock import patch
-from argus_assistant.computer import website_url,launch_utility,processes,open_settings
+from argus_assistant.computer import website_url,launch_utility,processes,open_settings,TrackedUtilities
 
 class ComputerTests(unittest.TestCase):
     def test_website_validation(self):
@@ -30,3 +30,24 @@ class ComputerTests(unittest.TestCase):
             launch.assert_not_called()
             open_settings("Sound",True)
             launch.assert_called_once_with("ms-settings:sound")
+
+
+    def test_tracked_utility_close_only_approved_owned_process(self):
+        from unittest.mock import Mock
+        child=Mock()
+        child.poll.return_value=None
+        registry=TrackedUtilities()
+        with patch("argus_assistant.computer.launch_utility",return_value=child) as launch, patch("argus_assistant.computer._close_visible_windows",return_value=1) as close:
+            self.assertEqual(registry.close("Notepad",True),0)
+            with self.assertRaises(PermissionError):registry.launch("Notepad")
+            launch.assert_not_called()
+            close.assert_not_called()
+            registry.launch("Notepad",True)
+            with self.assertRaises(RuntimeError):registry.launch("Notepad",True)
+            with self.assertRaises(PermissionError):registry.close("Notepad")
+            self.assertEqual(registry.close("Calculator",True),0)
+            close.assert_not_called()
+            self.assertEqual(registry.close("Notepad",True),1)
+            close.assert_called_once_with(child)
+            child.poll.return_value=0
+            self.assertEqual(registry.close("Notepad",True),0)

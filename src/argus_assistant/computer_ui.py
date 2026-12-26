@@ -2,13 +2,14 @@ from PySide6.QtCore import QTimer,QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QLineEdit,QPushButton,QPlainTextEdit,QMessageBox
 from .volume_ui import VolumeDialog
-from .computer import APPS,launch_utility,website_url,processes,SETTINGS_PAGES,open_settings
+from .computer import APPS,TrackedUtilities,website_url,processes,SETTINGS_PAGES,open_settings
 
 class ComputerPage(QWidget):
     def __init__(self,runtime):
         super().__init__()
         self.runtime=runtime
         self.future=None
+        self.utilities=TrackedUtilities()
         layout=QVBoxLayout(self)
         self.status=QLabel("Explicit Windows utilities and read-only process information. No shell commands.")
         self.status.setWordWrap(True)
@@ -18,7 +19,12 @@ class ComputerPage(QWidget):
         layout.addWidget(self.apps)
         launch=QPushButton("Open selected Windows utility")
         launch.clicked.connect(self.launch)
-        layout.addWidget(launch)
+        utility_row=QHBoxLayout()
+        utility_row.addWidget(launch)
+        close=QPushButton('Request close')
+        close.clicked.connect(self.close_utility)
+        utility_row.addWidget(close)
+        layout.addLayout(utility_row)
         settings_row=QHBoxLayout()
         self.settings_pages=QComboBox()
         self.settings_pages.addItems(list(SETTINGS_PAGES))
@@ -52,10 +58,20 @@ class ComputerPage(QWidget):
         if QMessageBox.question(self,"Open application",f"Open the Windows {name} utility?")!=QMessageBox.StandardButton.Yes:
             return
         try:
-            launch_utility(name,approved=True)
+            self.utilities.launch(name,approved=True)
             self.status.setText("Launch requested.")
         except Exception:
-            self.status.setText("Windows utility could not be opened.")
+            self.status.setText("Windows utility unavailable or a tracked instance is already running.")
+
+    def close_utility(self):
+        name=self.apps.currentText()
+        if QMessageBox.question(self,"Close application",f"Request a normal close for {name} opened by ARGUS? Save any unsaved work if prompted.")!=QMessageBox.StandardButton.Yes:
+            return
+        try:
+            count=self.utilities.close(name,approved=True)
+            self.status.setText(f"Close requested for {count} window(s). The application may ask to save work." if count else "No closable window belonging to an ARGUS-launched instance. Close it manually.")
+        except Exception:
+            self.status.setText("Normal close unavailable. No process was forcibly terminated.")
 
     def volume(self):
         dialog=VolumeDialog(self.runtime,self)
