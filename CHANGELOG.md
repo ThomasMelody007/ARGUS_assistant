@@ -169,3 +169,5 @@
 - Added light-theme and compact-window visual previews, plus a regression assertion that the local chat send control is within the desktop viewport at 1280×800.
 
 - Added bounded manual iCalendar import of explicitly selected timezone-aware, non-recurring timed events, with atomic duplicate detection and unsupported-event counts.
+
+- Added explicit local calendar import controls with background processing and imported/duplicate/unsupported event counts.

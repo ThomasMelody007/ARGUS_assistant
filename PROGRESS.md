@@ -147,3 +147,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Verified the adaptive-tab local chat screenshot from artifact 17924660377: prompt and send/cancel/new-chat controls are fully visible at 1280×800. Added light and compact screenshot coverage.
 
 - Calendar import uses icalendar parser for timed UTC/timezone-aware events. Recurring, all-day, floating and malformed events are skipped rather than guessed. New dependency and fixture tests require Windows CI; no live calendar sync yet.
+
+- Manual ICS calendar import exposed to the Calendar tab. Windows CI validates the new parser and dependency audit; no live sync or recurrence import.

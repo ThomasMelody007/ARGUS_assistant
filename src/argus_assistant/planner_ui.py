@@ -1,11 +1,12 @@
 from datetime import datetime, timezone
-from PySide6.QtCore import QDateTime, Qt
+from PySide6.QtCore import QDateTime, Qt, QTimer
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QListWidget, QListWidgetItem,
-    QLineEdit, QPlainTextEdit, QDateTimeEdit, QCheckBox, QMessageBox, QComboBox,
+    QLineEdit, QPlainTextEdit, QDateTimeEdit, QCheckBox, QMessageBox, QComboBox, QFileDialog,
 )
 from .planner import Planner
 from .security import Credentials
+from .calendar_import import import_ics
 
 class PlannerPage(QWidget):
     def __init__(self, runtime, kind, planner=None):
@@ -14,6 +15,7 @@ class PlannerPage(QWidget):
         self.kind = kind
         self.planner = planner
         self.records = {}
+        self.import_future=None
         layout = QVBoxLayout(self)
         self.status = QLabel("Load your encrypted local planner.")
         self.status.setWordWrap(True)
@@ -21,6 +23,13 @@ class PlannerPage(QWidget):
         refresh = QPushButton("Load / refresh")
         refresh.clicked.connect(self.refresh)
         layout.addWidget(refresh)
+        if kind=="event":
+            self.import_button=QPushButton("Import timed iCalendar events (.ics)")
+            self.import_button.clicked.connect(self.import_calendar)
+            layout.addWidget(self.import_button)
+            self.import_timer=QTimer(self)
+            self.import_timer.setInterval(250)
+            self.import_timer.timeout.connect(self.poll_import)
         self.items = QListWidget()
         self.items.setAccessibleName("Planner entries")
         self.items.currentItemChanged.connect(self.select)
@@ -124,3 +133,34 @@ class PlannerPage(QWidget):
                 self.refresh()
             except Exception:
                 self.status.setText("Could not delete entry.")
+
+
+    def import_calendar(self):
+        if self.import_future is not None:
+            return
+        path,_=QFileDialog.getOpenFileName(self,"Choose a local calendar export","","iCalendar (*.ics)")
+        if not path:
+            return
+        if QMessageBox.question(self,"Import calendar","Import timezone-aware timed events only? Recurring, cancelled, all-day and floating-time events are skipped.")!=QMessageBox.StandardButton.Yes:
+            return
+        try:
+            self.import_button.setEnabled(False)
+            self.import_future=self.runtime.tasks.submit(import_ics,self.service(),path)
+            self.import_timer.start()
+            self.status.setText("Importing calendar locally…")
+        except Exception:
+            self.import_button.setEnabled(True)
+            self.status.setText("Secure calendar storage unavailable.")
+
+    def poll_import(self):
+        if self.import_future is None or not self.import_future.done():
+            return
+        try:
+            added,duplicates,skipped=self.import_future.result()
+            self.refresh()
+            self.status.setText(f"{added} imported · {duplicates} duplicates · {skipped} unsupported/invalid events skipped.")
+        except Exception:
+            self.status.setText("Calendar import failed. Existing records were preserved.")
+        self.import_future=None
+        self.import_timer.stop()
+        self.import_button.setEnabled(True)
