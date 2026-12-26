@@ -18,6 +18,13 @@ def test_navigation_and_theme(tmp_path):
         window.theme.setCurrentText("light")
         assert runtime.config.theme() == "light"
         assert "#f2f5f7" in window.styleSheet()
+        window.set_card_visibility("ai", False)
+        assert not runtime.config.dashboard_card("ai")
+        window.show_quick()
+        assert window._quick.isVisible()
+        window.open_section("Dashboard")
+        assert window.stack.currentIndex() == 0
+        assert not window._quick.isVisible()
     finally:
         window.close()
         runtime.close()

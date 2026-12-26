@@ -13,3 +13,4 @@
 - Add branded desktop navigation, dashboard, persistent theme settings and explicit unavailable states.
 - Restrict default credential storage to Windows Credential Manager; verify roundtrip in Windows CI and add a trusted action registry.
 - Fix Windows SQLite test fixture file locking by explicitly closing connections.
+- Add configurable dashboard cards, a compact quick-access window, keyboard shortcuts, tray controls and status feedback.

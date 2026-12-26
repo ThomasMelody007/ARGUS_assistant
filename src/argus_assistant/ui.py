@@ -1,7 +1,9 @@
 from PySide6.QtCore import Qt, QDateTime, QTimer
+from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QListWidget,
     QStackedWidget, QFrame, QPushButton, QComboBox, QScrollArea, QListWidgetItem,
+    QSystemTrayIcon, QMenu, QStyle, QDialog, QCheckBox,
 )
 from . import __version__
 
@@ -92,6 +94,7 @@ class MainWindow(QMainWindow):
         nav_layout.addWidget(self.nav, 1)
         nav_layout.addWidget(label(f"Development build  ·  {__version__}", "muted"))
         outer.addWidget(sidebar)
+        self.dashboard_cards = {}
         self.stack = QStackedWidget()
         outer.addWidget(self.stack, 1)
         for section, description in SECTIONS.items():
@@ -106,9 +109,18 @@ class MainWindow(QMainWindow):
             if section == "Dashboard":
                 self.clock = label("", "value")
                 body.addWidget(self.clock)
-                body.addWidget(panel("Application", "Local workspace", "Data stored on this device."))
-                body.addWidget(panel("AI providers", "Not configured", "AI integration is a future milestone."))
-                body.addWidget(panel("Connected services", "None connected", "External data is not yet available."))
+                for key, title, value, detail in [
+                    ("workspace", "Application", "Local workspace", "Data stored on this device."),
+                    ("ai", "AI providers", "Not configured", "AI integration is a future milestone."),
+                    ("connections", "Connected services", "None connected", "External data is not yet available."),
+                ]:
+                    card = panel(title, value, detail)
+                    self.dashboard_cards[key] = card
+                    body.addWidget(card)
+                    card.setVisible(runtime.config.dashboard_card(key))
+                quick = QPushButton("Quick access")
+                quick.clicked.connect(self.show_quick)
+                body.addWidget(quick)
             elif section == "Settings":
                 body.addWidget(label("Appearance"))
                 self.theme = QComboBox()
@@ -117,6 +129,12 @@ class MainWindow(QMainWindow):
                 self.theme.setCurrentText(runtime.config.theme())
                 self.theme.currentTextChanged.connect(self.change_theme)
                 body.addWidget(self.theme)
+                body.addWidget(label("Dashboard cards"))
+                for key, title in [("workspace", "Local workspace"), ("ai", "AI provider status"), ("connections", "Connected services")]:
+                    toggle = QCheckBox(title)
+                    toggle.setChecked(runtime.config.dashboard_card(key))
+                    toggle.toggled.connect(lambda checked, key=key: self.set_card_visibility(key, checked))
+                    body.addWidget(toggle)
                 body.addWidget(label("Local data directory", "muted"))
                 body.addWidget(label(str(runtime.config.root)))
             else:
@@ -131,6 +149,70 @@ class MainWindow(QMainWindow):
         self.timer.timeout.connect(self.update_clock)
         self.timer.start(1000)
         self.update_clock()
+        self.statusBar().showMessage("Local workspace ready")
+        self._quick = None
+        self._tray = None
+        self._shortcuts = []
+        for sequence, callback in [("Ctrl+1", lambda: self.nav.setCurrentRow(0)), ("Ctrl+,", lambda: self.nav.setCurrentRow(len(SECTIONS)-1)), ("Ctrl+K", self.show_quick)]:
+            shortcut = QShortcut(QKeySequence(sequence), self)
+            shortcut.activated.connect(callback)
+            self._shortcuts.append(shortcut)
+        self.setup_tray()
+
+    def setup_tray(self):
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return
+        self._tray = QSystemTrayIcon(self.style().standardIcon(QStyle.StandardPixmap.SP_ComputerIcon), self)
+        self._tray.setToolTip("ARGUS Assistant")
+        menu = QMenu(self)
+        show = menu.addAction("Open ARGUS")
+        show.triggered.connect(self.restore_window)
+        quick = menu.addAction("Quick access")
+        quick.triggered.connect(self.show_quick)
+        hide = menu.addAction("Hide window")
+        hide.triggered.connect(self.hide)
+        quit_action = menu.addAction("Exit")
+        quit_action.triggered.connect(self.close)
+        self._tray.setContextMenu(menu)
+        self._tray.activated.connect(lambda reason: self.restore_window() if reason == QSystemTrayIcon.ActivationReason.DoubleClick else None)
+        self._tray.show()
+
+    def restore_window(self):
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def show_quick(self):
+        if self._quick is None:
+            self._quick = QDialog(self, Qt.WindowType.Tool | Qt.WindowType.WindowStaysOnTopHint)
+            self._quick.setWindowTitle("ARGUS · Quick access")
+            layout = QVBoxLayout(self._quick)
+            layout.addWidget(label("Quick access", "title"))
+            for name in ("Dashboard", "AI Chat", "Daily Briefing", "System", "Settings"):
+                button = QPushButton(name)
+                button.clicked.connect(lambda checked=False, name=name: self.open_section(name))
+                layout.addWidget(button)
+            self._quick.resize(320, 300)
+        self._quick.show()
+        self._quick.raise_()
+
+    def open_section(self, name):
+        self.restore_window()
+        self.nav.setCurrentRow(list(SECTIONS).index(name))
+        if self._quick is not None:
+            self._quick.hide()
+
+    def set_card_visibility(self, key, checked):
+        self.runtime.config.set_dashboard_card(key, checked)
+        self.dashboard_cards[key].setVisible(checked)
+        self.statusBar().showMessage("Dashboard preferences saved", 3000)
+
+    def closeEvent(self, event):
+        if self._tray is not None:
+            self._tray.hide()
+        if self._quick is not None:
+            self._quick.close()
+        super().closeEvent(event)
 
     def update_clock(self):
         self.clock.setText(QDateTime.currentDateTime().toString("dddd, d MMMM yyyy  ·  HH:mm:ss"))
@@ -138,3 +220,4 @@ class MainWindow(QMainWindow):
     def change_theme(self, theme):
         self.runtime.config.set_theme(theme)
         self.setStyleSheet(stylesheet(theme))
+        self.statusBar().showMessage("Theme saved", 3000)
