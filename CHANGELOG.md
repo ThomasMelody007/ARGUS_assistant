@@ -6,4 +6,5 @@
 - Add Python package, initial desktop launch window and SQLite preferences.
 - Add Windows install, run, build and update scripts.
 - Initial Windows CI tests and build passed.
-- Add OS credential adapter, deny-by-default sensitive permission primitives and background task executor with tests.
+- Add OS credential adapter, sensitive permission primitives and background task executor.
+- Add validated configuration, versioned SQLite migrations and rotating application logging.

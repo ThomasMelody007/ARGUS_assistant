@@ -2,13 +2,21 @@ import sqlite3
 from pathlib import Path
 from contextlib import contextmanager
 
+SCHEMA_VERSION = 1
+
 @contextmanager
 def database(path: Path):
     path.parent.mkdir(parents=True, exist_ok=True)
     connection = sqlite3.connect(path)
     try:
         with connection:
-            connection.execute('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+            connection.execute("BEGIN IMMEDIATE")
+            version = connection.execute("PRAGMA user_version").fetchone()[0]
+            if version > SCHEMA_VERSION:
+                raise RuntimeError("Database requires a newer application")
+            if version < 1:
+                connection.execute('CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)')
+                connection.execute("PRAGMA user_version = 1")
             yield connection
     finally:
         connection.close()
