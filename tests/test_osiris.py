@@ -1,0 +1,31 @@
+import tempfile
+import unittest
+from pathlib import Path
+from argus_assistant.osiris import Osiris, ObservationStore
+
+class Fixture(Osiris):
+    def _get(self,endpoint):
+        if endpoint == "/api/stats":
+            return {"stats":{"flights":42,"weather":3,"incidents":None,"sats":False},"timestamp":"2020-01-01T00:00:00Z"}
+        if endpoint == "/api/flights":
+            return {"commercial_flights":[{"id":"not-stored"},{"id":"also-not-stored"}]}
+        return {"total_ships":8,"total_ports":4}
+
+class OsirisTests(unittest.TestCase):
+    def test_aggregate_counts_and_storage(self):
+        api = Fixture()
+        observations = api.stats()+api.commercial()+api.maritime()
+        self.assertEqual([x.count for x in observations],[42,3,2,8,4])
+        self.assertIn("Stale",observations[0].quality)
+        self.assertIn("unavailable",observations[2].quality)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp)/"intel.db"
+            store = ObservationStore(path)
+            store.append(observations)
+            self.assertEqual(store.history("Commercial aircraft")[0].count,2)
+            self.assertNotIn(b"not-stored",path.read_bytes())
+    def test_origin_restrictions(self):
+        for bad in ["http://example.com","https://osirisai.live@example.com","http://127.0.0.1:3000/api"]:
+            with self.assertRaises(ValueError):
+                Osiris(bad)
+        self.assertEqual(Osiris("http://localhost:3000").origin,"http://127.0.0.1:3000")

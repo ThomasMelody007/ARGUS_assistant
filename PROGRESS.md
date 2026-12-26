@@ -51,3 +51,5 @@ Coding page supports approved project selection, language-labelled source previe
 Finance foundation: encrypted manual accounts and transactions, GBP/USD/EUR separated balances, monthly income/spending and CSV import with duplicate reporting. Tests pass locally. No bank connections or live data. Identical transactions without provider IDs may be reported as duplicates; manual entry remains available.
 
 Finance UI wired to encrypted ledger. Manual account balances and transaction totals are calculated only from entered/imported records; actual Open Banking authorisation not implemented. UI verification pending.
+
+OSIRIS docs and upstream response shapes verified; implemented hosted/loopback read-only aggregate adapter, stale indicators and historical storage. Fixture tests passed locally. Live endpoint reachability, coverage/licensing and map remain unverified.

@@ -32,3 +32,4 @@
 - Add project inspection UI and user-reviewed local chat code-review handoff.
 - Implement encrypted manual banking ledger, exact decimal calculations, separate currency balances and CSV duplicate reporting.
 - Add finance workspace for manual accounts, transaction entry, CSV imports, balances and monthly summaries.
+- Add documented OSIRIS aggregate statistics, aviation and maritime adapters and timestamped observation database.
