@@ -18,3 +18,14 @@ class CodingTests(unittest.TestCase):
             for path in ("../outside.py", "token.py", ".git/internal.py"):
                 with self.assertRaises(ValueError):
                     read_source(root, path)
+
+    def test_static_analysis_does_not_execute(self):
+        from argus_assistant.coding import python_analysis
+        with tempfile.TemporaryDirectory() as d:
+            marker=Path(d)/"must-not-exist.txt"
+            source=f"from pathlib import Path\nPath({str(marker)!r}).write_text('not executed')\ndef example():\n    return 1\n"
+            self.assertIn("1 function(s)",python_analysis(source))
+            self.assertFalse(marker.exists())
+            self.assertIn("syntax check failed",python_analysis("return 1"))
+            self.assertIn("syntax check failed",python_analysis("def broken(\n"))
+            with self.assertRaises(ValueError):python_analysis("x"*300000)

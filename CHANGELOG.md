@@ -221,3 +221,5 @@
 - Expanded daily briefing to include upcoming dated assignments/tasks over seven days and, only when personal finance is explicitly approved, recorded balances and near-term recurring-outflow estimates. Clearly labels estimates as unconfirmed and records as non-live.
 
 - Verified Windows registered application discovery and recovery extraction (123 automated tests). Added a dedicated desktop test ensuring unselected personal knowledge sources are not displayed.
+
+- Added bounded read-only Python syntax/structure checks for selected source previews; never executes code. Strengthened project traversal bounds and junction exclusion, and disabled idle polling when no inventory job is running.

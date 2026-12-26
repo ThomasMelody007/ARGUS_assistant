@@ -94,3 +94,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added upcoming seven-day deadlines and explicitly approved manual account balances/recurring-outflow estimates to daily briefing. No predictions or confirmed payment claims; backend tests passed.
 
 - Current available local backend run: 95 tests, one expected Windows registry-only skip, 22 dependency-limited modules reserved for Windows CI. Added dedicated knowledge-source selection UI test.
+
+- Added static Python syntax/structure analysis, proof fixture that selected code is not executed, and tightened project scan bounds/junction exclusion. Backend passed; full Windows CI pending.

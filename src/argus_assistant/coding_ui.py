@@ -1,6 +1,7 @@
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QFileDialog, QPlainTextEdit, QListWidget, QListWidgetItem
-from .coding import inventory, read_source
+from .coding import inventory, read_source, python_analysis
+from pathlib import Path
 
 class CodingPage(QWidget):
     def __init__(self, runtime, use_chat):
@@ -13,6 +14,7 @@ class CodingPage(QWidget):
         layout = QVBoxLayout(self)
         self.info = QLabel("Select a project to inspect its source locally. No files are modified or executed.")
         self.info.setWordWrap(True)
+        self.info.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.info)
         self.open = QPushButton("Open project")
         self.open.clicked.connect(self.select_project)
@@ -29,9 +31,13 @@ class CodingPage(QWidget):
         self.review.clicked.connect(self.prepare_review)
         self.review.setEnabled(False)
         layout.addWidget(self.review)
+        self.syntax=QPushButton("Check selected Python syntax and structure")
+        self.syntax.setEnabled(False)
+        self.syntax.clicked.connect(self.check_syntax)
+        layout.addWidget(self.syntax)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(150)
+        self.timer.setInterval(150)
 
     def select_project(self):
         if self.future is not None:
@@ -39,9 +45,15 @@ class CodingPage(QWidget):
         directory = QFileDialog.getExistingDirectory(self, "Select approved project folder")
         if directory:
             self.root = directory
+            self.files.clear()
+            self.preview.clear()
+            self.selected=None
+            self.review.setEnabled(False)
+            self.syntax.setEnabled(False)
             self.open.setEnabled(False)
             self.info.setText("Inspecting selected project…")
             self.future = self.runtime.tasks.submit(inventory, directory)
+            self.timer.start()
 
     def poll(self):
         if self.future is not None and self.future.done():
@@ -50,28 +62,41 @@ class CodingPage(QWidget):
                 self.files.clear()
                 self.preview.clear()
                 self.review.setEnabled(False)
+                self.syntax.setEnabled(False)
                 for file in files:
                     item = QListWidgetItem(f"{file.relative_path} · {file.language}")
                     item.setData(Qt.ItemDataRole.UserRole, file.relative_path)
                     self.files.addItem(item)
-                self.info.setText(f"{len(files)} eligible source files (inventory limited to 1,500).")
+                self.info.setText(f"{len(files)} eligible source files (up to 1,500 results / 25,000 paths scanned).")
             except Exception:
                 self.info.setText("Project could not be inspected.")
             self.future = None
+            self.timer.stop()
             self.open.setEnabled(True)
 
     def select_file(self, item, previous=None):
         if item is None:
             self.review.setEnabled(False)
+            self.syntax.setEnabled(False)
+            self.selected=None
             return
         self.selected = item.data(Qt.ItemDataRole.UserRole)
         try:
             content = read_source(self.root, self.selected)
             self.preview.setPlainText(content)
             self.review.setEnabled(True)
+            self.syntax.setEnabled(Path(self.selected).suffix.casefold()==".py")
         except Exception:
             self.preview.setPlainText("Source unavailable or too large for preview.")
             self.review.setEnabled(False)
+            self.syntax.setEnabled(False)
+
+    def check_syntax(self):
+        if self.selected and self.syntax.isEnabled():
+            try:
+                self.info.setText(python_analysis(self.preview.toPlainText()))
+            except ValueError as exc:
+                self.info.setText(str(exc))
 
     def prepare_review(self):
         if not self.selected:
