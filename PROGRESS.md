@@ -41,3 +41,5 @@ Tasks and calendar are wired to the encrypted planner; Windows UI verification p
 Local briefing collects actual planner events, due tasks and system stats, with daily generation while running and user-controlled voice handoff. External feeds and history remain outstanding; scheduling/content tests passed locally.
 
 Research domain: explicit selected-file extraction for text, PDF, DOCX and XLSX; source locations and keyword rank, bounded file/content limits. TXT/DOCX/XLSX tests pass locally. Scanned PDFs/OCR and internet research remain outstanding.
+
+Research UI supports local multi-document selection and keyword search with file/location citations. No data is automatically submitted to AI. Latest GUI tests pending CI.

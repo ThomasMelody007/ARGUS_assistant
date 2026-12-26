@@ -27,3 +27,4 @@
 - Add encrypted desktop task and calendar pages with local time display, deadline entry and task completion.
 - Add genuine local daily briefing, configurable in-app daily generation and voice handoff; list unavailable external sources.
 - Add bounded local PDF, Word, Excel and text extraction with source-located keyword research.
+- Add local research workspace with explicit document selection, asynchronous extraction and source-labelled search results.

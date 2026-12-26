@@ -1,0 +1,68 @@
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QFileDialog
+from .research import extract, search
+
+class ResearchPage(QWidget):
+    def __init__(self, runtime):
+        super().__init__()
+        self.runtime = runtime
+        self.passages = []
+        self.future = None
+        layout = QVBoxLayout(self)
+        self.status = QLabel("Select up to 10 local documents. Files are read only; not sent externally.")
+        self.status.setWordWrap(True)
+        layout.addWidget(self.status)
+        self.add = QPushButton("Select documents")
+        self.add.clicked.connect(self.select)
+        layout.addWidget(self.add)
+        row = QHBoxLayout()
+        self.query = QLineEdit()
+        self.query.setPlaceholderText("Search document contents")
+        self.query.returnPressed.connect(self.search)
+        row.addWidget(self.query)
+        button = QPushButton("Search")
+        button.clicked.connect(self.search)
+        row.addWidget(button)
+        layout.addLayout(row)
+        self.results = QPlainTextEdit()
+        self.results.setReadOnly(True)
+        layout.addWidget(self.results, 1)
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.poll)
+        self.timer.start(150)
+
+    def select(self):
+        if self.future is not None:
+            return
+        files, _ = QFileDialog.getOpenFileNames(self, "Choose documents", "", "Documents (*.txt *.md *.csv *.log *.pdf *.docx *.xlsx)")
+        if not files:
+            return
+        if len(files) > 10:
+            self.status.setText("Select no more than 10 documents at once.")
+            return
+        self.add.setEnabled(False)
+        self.status.setText("Reading selected files locally…")
+        def work():
+            passages, failed = [], 0
+            for file in files:
+                try:
+                    passages.extend(extract(file))
+                except Exception:
+                    failed += 1
+            return passages, failed
+        self.future = self.runtime.tasks.submit(work)
+
+    def poll(self):
+        if self.future is not None and self.future.done():
+            try:
+                self.passages, failures = self.future.result()
+                self.status.setText(f"Indexed {len(self.passages)} passages locally · {failures} file(s) unavailable. Search is limited to extracted text.")
+                self.results.clear()
+            except Exception:
+                self.status.setText("Document indexing failed.")
+            self.future = None
+            self.add.setEnabled(True)
+
+    def search(self):
+        results = search(self.passages, self.query.text())
+        self.results.setPlainText("\n\n".join(f"[{p.source} · {p.location}]\n{p.text[:2500]}" for p in results) or "No matches in the selected documents.")

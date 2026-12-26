@@ -12,6 +12,7 @@ from .system_ui import SystemPage
 from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
 from .briefing_ui import BriefingPage
+from .research_ui import ResearchPage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -135,6 +136,8 @@ class MainWindow(QMainWindow):
             elif section == "Voice Assistant":
                 self.voice_page = VoicePage(runtime, self.use_voice_text)
                 body.addWidget(self.voice_page, 1)
+            elif section == "Research":
+                body.addWidget(ResearchPage(runtime), 1)
             elif section == "Daily Briefing":
                 body.addWidget(BriefingPage(runtime, self.open_voice_text), 1)
             elif section in ("Calendar", "Tasks"):
