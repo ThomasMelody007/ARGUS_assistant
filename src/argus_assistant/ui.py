@@ -38,6 +38,7 @@ from .git_status_ui import GitStatusPage
 from .finance_ui import FinancePage
 from .budget_ui import BudgetPage
 from .recurring_ui import RecurringPage
+from .finance_insights_ui import FinanceInsightsPage
 from .osiris_ui import IntelligencePage
 from .investments_ui import InvestmentsPage
 from .portfolio_ui import PortfolioTrackingPage
@@ -261,6 +262,7 @@ class MainWindow(QMainWindow):
                 finance_tabs.addTab(finance_page, "Accounts and transactions")
                 finance_tabs.addTab(BudgetPage(finance_page.service), "Budgets and goals")
                 finance_tabs.addTab(RecurringPage(finance_page.service), "Recurring payments")
+                finance_tabs.addTab(FinanceInsightsPage(finance_page.service), "Spending review")
                 body.addWidget(finance_tabs, 1)
             elif section == "Coding":
                 coding_tabs=AdaptiveTabs()

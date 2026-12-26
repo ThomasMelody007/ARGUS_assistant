@@ -47,3 +47,20 @@ def test_category_opt_in(tmp_path):
         assert page.category.text()==""
     finally:
         page.close()
+
+
+def test_spending_review(tmp_path):
+    from datetime import date, timedelta
+    from argus_assistant.finance_insights_ui import FinanceInsightsPage
+    app = QApplication.instance() or QApplication([])
+    ledger = Ledger(tmp_path/"finance.db", Vault())
+    a = ledger.add_account("Cash")
+    for days in (90,60,35):
+        ledger.add_transaction(a,(date.today()-timedelta(days=days)).isoformat(),"Cafe","-10")
+    ledger.add_transaction(a,date.today().isoformat(),"Cafe","-80")
+    page=FinanceInsightsPage(lambda:ledger)
+    try:
+        page.refresh()
+        assert "GBP 80.00 vs earlier median 10.00" in page.output.toPlainText()
+    finally:
+        page.close()

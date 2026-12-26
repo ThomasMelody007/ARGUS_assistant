@@ -111,3 +111,6 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Added opt-in spending categorisation for blank manual/CSV categories using exact normalised description, account, amount direction and consistent earlier manually labelled history. Inferred labels are visibly marked and not reused as training history; no historical records are altered. Six finance backend tests passed, including new ambiguity, future-date, CSV and account-isolation tests; desktop regression pending Windows CI. Roadmap stage remains open until verified.
 - UI redesign remains deferred: saved user visual references inform a later distinct ARGUS dark command-centre layout, finance dashboard, voice visualisation and global intelligence view. Prioritise functioning workflows and data integrations first.
+
+- Added local unusual-spending review tab using recent transactions, prior distinct payment dates, a median baseline and account/currency isolation. Not a fraud detector or a real-time bank notification. Two targeted backend tests passed; dedicated desktop regression queued. Full notification roadmap stage remains open.
+- Windows builds 52008854597 and 52009047259 completed successfully after the runtime-probe installer fix.
