@@ -49,3 +49,5 @@
 - Added local skill installation/removal and an opt-in daily automation desktop page; schedules run only while the app is open.
 
 - Added a bounded local application activity viewer and privacy status guidance, plus a Windows UI regression test for skill installation, execution and removal.
+
+- Added consistent SQLite backup export excluding vault credentials and logs, with documented same-account recovery limitations.

@@ -77,3 +77,5 @@ Agent foundation: four fixed local specialist actions (system, briefing, finance
 - Local skill and automation pages implemented. Only system monitoring may be scheduled; arbitrary executable extensions and community marketplace are not implemented. Windows UI tests pending.
 
 - Settings now exposes recent metadata-only application activity; this is a local diagnostics log, not tamper-proof audit evidence. Automation UI regression test added to CI.
+
+- SQLite backup foundation passes local backup-content tests; automatic recovery and vault-key portability not implemented.
