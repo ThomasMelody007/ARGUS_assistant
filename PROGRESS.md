@@ -17,3 +17,5 @@ CI 51972419822 passed runtime smoke and build. CI 51972496700 exposed a Windows-
 UI now includes theme and dashboard preferences, shortcuts, optional tray controls, status feedback and compact quick access. Qt offscreen tests updated; physical tray verification remains pending.
 
 AI foundation: actual CPU/RAM detection and NVIDIA GPU/VRAM metrics (if nvidia-smi is installed), with conservative hardware-based model size guidance. AMD/Intel VRAM and real model performance remain unverified. Hardware tests passed locally.
+
+Local AI transport implemented: Ollama loopback model discovery, cloud tag filtering, streaming, cancellation and bounded contexts. Protocol tests pass locally against a test server; no real model inference verified yet.
