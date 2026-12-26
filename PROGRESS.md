@@ -67,3 +67,5 @@ Predictive UI exposes manual dated dataset evaluation and every holdout predicti
 Ecosystem: reviewed available System/Sentinel/Performance/Identity repositories. System export parser matches actual implementation; other products have a documented proposed aggregate interchange schema, not live integration. Vision schema unverified. Local parser tests passed.
 
 Integrations UI shows only imported aggregate snapshots and source time, with no live connection claims.
+
+Agent foundation: four fixed local specialist actions (system, briefing, finance, investment); explicit approval for sensitive data; no agent-planned arbitrary commands, no financial transfers/trades. Tests pass locally. LLM orchestration, collaboration and persistent scheduling remain open.

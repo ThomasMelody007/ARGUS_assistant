@@ -40,3 +40,4 @@
 - Add historical evaluation interface with chronological holdout outcomes, benchmark errors and explicit limitations.
 - Add read-only ARGUS System telemetry import and validated aggregate snapshot interchange format.
 - Add approved local ARGUS snapshot import workspace with clear non-live status.
+- Add trusted specialist agent registry and metadata-only audit logging with explicit sensitive-data approval and cancellation.
