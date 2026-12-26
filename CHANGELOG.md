@@ -83,3 +83,5 @@
 - Added per-run opt-in encrypted manual finance and investment summaries in daily briefings; scheduled briefings never automatically include financial records.
 
 - Added encrypted daily habit tracking, undo, streak and last-seven-day completion calculations; habit database included in private backups.
+
+- Added an encrypted Habits tab in Tasks for manual daily completions, streaks, weekly counts and explicit deletion.

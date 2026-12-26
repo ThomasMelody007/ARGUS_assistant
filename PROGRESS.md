@@ -67,3 +67,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Manual finance and investment summaries integrated into explicit individual briefing requests; automated schedules remain financial-data-free.
 
 - Daily habits backend and history tested locally; desktop controls next.
+
+- Habit tracking desktop tab implemented; Windows UI smoke verification queued.

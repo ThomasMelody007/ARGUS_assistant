@@ -14,6 +14,7 @@ from .computer_ui import ComputerPage
 from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
 from .reminders_ui import RemindersPage
+from .habits_ui import HabitsPage
 from .planner import Planner
 from .security import Credentials
 from .briefing_ui import BriefingPage
@@ -188,6 +189,7 @@ class MainWindow(QMainWindow):
                 planner_tabs = QTabWidget()
                 planner_tabs.addTab(PlannerPage(runtime, "task"), "Tasks")
                 planner_tabs.addTab(PlannerPage(runtime, "note"), "Personal notes")
+                planner_tabs.addTab(HabitsPage(runtime), "Habits")
                 planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify), "Reminders")
                 body.addWidget(planner_tabs, 1)
             elif section == "System":
