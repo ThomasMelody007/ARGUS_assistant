@@ -86,3 +86,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added verified recovery extraction into a separate new folder, refusing existing target and requiring approval. Backend tests passed; physical key recovery and active workspace migration remain open.
 
 - Added desktop recovery-approval test confirming denied extraction does nothing, approved extraction preserves current data and creates a separate recovery copy. Windows CI pending.
+
+- Added local personal knowledge search with source opt-in (memories, notes, research) and bounded keyword-ranked excerpts. Backend tests passed; Windows CI pending. Persistent semantic indexing remains open.

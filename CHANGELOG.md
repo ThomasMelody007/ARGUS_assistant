@@ -213,3 +213,5 @@
 - Added recovery extraction to a new explicitly approved folder, validating archive structure and database consistency first. Never replaces active workspace or existing recovery directories; original vault keys still required.
 
 - Added a Windows desktop recovery-approval regression test and refreshed the verified milestone checkpoint (117 Windows tests).
+
+- Added explicit local knowledge search across selected encrypted memories, personal notes and saved research evidence. Bounded excerpts, source labels and unavailable-source reporting; no external requests or automatic model context.

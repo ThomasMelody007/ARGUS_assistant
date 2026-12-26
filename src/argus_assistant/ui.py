@@ -30,6 +30,7 @@ from .briefing_ui import BriefingPage
 from .briefing_history_ui import BriefingHistoryPage
 from .weekly_review_ui import WeeklyReviewPage
 from .research_ui import ResearchPage
+from .knowledge_ui import KnowledgePage
 from .document_discovery_ui import DocumentDiscoveryPage
 from .web_research_ui import WebResearchPage
 from .coding_ui import CodingPage
@@ -273,6 +274,7 @@ class MainWindow(QMainWindow):
                 research_tabs.addTab(DocumentDiscoveryPage(runtime), "Discover documents")
                 research_tabs.addTab(WebResearchPage(runtime),"Optional web research")
                 research_tabs.addTab(BriefingHistoryPage(runtime, local_research.results.toPlainText, kind="research"), "Local evidence history")
+                research_tabs.addTab(KnowledgePage(runtime), "Personal knowledge")
                 body.addWidget(research_tabs,1)
             elif section == "Daily Briefing":
                 briefing_tabs = AdaptiveTabs()
