@@ -90,3 +90,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added local personal knowledge search with source opt-in (memories, notes, research) and bounded keyword-ranked excerpts. Backend tests passed; Windows CI pending. Persistent semantic indexing remains open.
 
 - Added configurable daily briefing section selection and compact output; disabled sections are not accessed, and omitted list entries are disclosed. Backend passed; Windows verification pending.
+
+- Added upcoming seven-day deadlines and explicitly approved manual account balances/recurring-outflow estimates to daily briefing. No predictions or confirmed payment claims; backend tests passed.

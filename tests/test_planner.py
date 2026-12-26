@@ -55,3 +55,14 @@ class PlannerTests(unittest.TestCase):
             self.assertEqual(row["notes"], "Research notes")
             self.assertFalse(planner.due(now))
             self.assertNotIn(b"Security", path.read_bytes())
+
+    def test_upcoming_deadlines_exclude_completed_and_overdue(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            planner=Planner(Path(tmp)/"planner.db",Vault())
+            now=datetime.now(timezone.utc)
+            planner.add("task","Overdue",now-timedelta(days=1))
+            planner.add("assignment","Upcoming",now+timedelta(days=2),module="Security")
+            planner.add("task","Later",now+timedelta(days=8))
+            ident=planner.add("task","Completed",now+timedelta(days=1))
+            planner.set_done(ident)
+            self.assertEqual([r["title"] for r in planner.upcoming(now)],["Upcoming"])

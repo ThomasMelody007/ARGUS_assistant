@@ -1,4 +1,5 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
+from .recurring import potential_recurring
 from .system_monitor import Sampler
 
 BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable"))
@@ -24,10 +25,13 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             events = [row for row in planner.list("event")
                       if row["when"] and datetime.fromisoformat(row["when"]).astimezone(now.tzinfo).date() == today]
             due = planner.due(now)
+            upcoming = planner.upcoming(now)
             lines += ["", "Today's calendar"]
             lines += capped([f"• {datetime.fromisoformat(row['when']).astimezone(now.tzinfo).strftime('%H:%M')} — {row['title']}" for row in events]) or ["No local events today."]
             lines += ["", "Due tasks and assignments"]
             lines += capped([f"• {row.get('module', '') + ' — ' if row.get('module') else ''}{row['title']}" for row in due]) or ["No overdue local tasks or assignments."]
+            lines += ["", "Upcoming deadlines · next seven days"]
+            lines += capped([f"• {datetime.fromisoformat(row['when']).astimezone(now.tzinfo).strftime('%d %b %H:%M')} — {row.get('module', '') + ' — ' if row.get('module') else ''}{row['title']}" for row in upcoming]) or ["No upcoming dated tasks or assignments."]
         except Exception:
             lines += ["", "Planner: unavailable (secure storage could not be opened)"]
     if "timetable" in sections and timetable is not None:
@@ -52,6 +56,17 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             lines += [f"{currency}: income {values['income']:,.2f}, gross spending {values['spending']:,.2f}" for currency,values in amounts.items()] or ["No recorded transactions this month."]
         except Exception:
             lines += ["", "Finance: encrypted records unavailable"]
+        try:
+            balances=ledger.balances()
+            lines += ["", "Recorded account balances (not live)"]
+            lines += capped([f"• {r['name']}: {r['currency']} {r['balance']:,.2f}" for r in balances]) or ["No accounts recorded."]
+            start=now.date().isoformat()
+            end=(now.date()+timedelta(days=7)).isoformat()
+            outflows=[r for r in potential_recurring(ledger.transactions(),ledger.accounts()) if start<=r["next_estimate"]<=end]
+            lines += ["", "Estimated recurring outflows in the next seven days (not confirmed bills)"]
+            lines += capped([f"• {r['next_estimate']} — {r['description']} · {r['currency']} {r['amount']:,.2f}" for r in outflows]) or ["No matching estimates from recorded data."]
+        except Exception:
+            lines += ["", "Recorded balances or recurring estimates unavailable."]
     if portfolio is not None:
         try:
             totals=portfolio.totals()

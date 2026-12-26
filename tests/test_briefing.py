@@ -7,6 +7,8 @@ class Planner:
         return [{"when":"2026-12-26T09:00:00+00:00","title":"Lecture"}]
     def due(self, now):
         return [{"title":"Assignment"}]
+    def upcoming(self, now):
+        return [{"title":"Essay","when":"2026-12-28T09:00:00+00:00"}]
 
 class BriefingTests(unittest.TestCase):
     def test_content_and_unavailable_sources(self):
@@ -14,6 +16,7 @@ class BriefingTests(unittest.TestCase):
         text = build_briefing(Planner(), now=now)
         self.assertIn("Lecture", text)
         self.assertIn("Assignment", text)
+        self.assertIn("Essay",text)
         self.assertIn("Not connected", text)
         self.assertIn("Banking", text)
     def test_schedule_only_once_per_day(self):
@@ -28,6 +31,9 @@ class FinanceBriefingTests(unittest.TestCase):
         class Ledger:
             def month(self,month):
                 return {"GBP":{"income":Decimal("2"),"spending":Decimal("1")}}
+            def balances(self):return [{"name":"Manual account","currency":"GBP","balance":Decimal("10")}]
+            def transactions(self):return []
+            def accounts(self):return []
         class Portfolio:
             def totals(self):
                 return {"GBP":{"known_value":Decimal("30"),"known_pnl":Decimal("2"),"unpriced":0}}
@@ -35,6 +41,8 @@ class FinanceBriefingTests(unittest.TestCase):
         self.assertIn("Finance · manual records only",text)
         self.assertIn("gross spending 1.00",text)
         self.assertIn("known value 30.00",text)
+        self.assertIn("Manual account: GBP 10.00",text)
+        self.assertIn("not confirmed bills",text)
         self.assertNotIn("known value",build_briefing())
 
 
@@ -51,6 +59,7 @@ class BriefingCustomisationTests(unittest.TestCase):
         class Many:
             def list(self,kind):return []
             def due(self,now):return [{'title':f'Task {i}'} for i in range(6)]
+            def upcoming(self,now):return []
         text=build_briefing(Many(),sections={'planner'},compact=True)
         self.assertIn('Task 2',text)
         self.assertNotIn('Task 3',text)

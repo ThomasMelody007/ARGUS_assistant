@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 import json
 from .memory import MemoryStore
 
@@ -50,3 +50,10 @@ class Planner:
     def due(self, now=None):
         now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
         return [item for item in self.list() if item["kind"] in ("task", "assignment") and not item["done"] and item["when"] and datetime.fromisoformat(item["when"]) <= now]
+
+    def upcoming(self, now=None, days=7):
+        if type(days) is not int or not 1 <= days <= 30:
+            raise ValueError("Invalid upcoming deadline period")
+        now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+        end = now + timedelta(days=days)
+        return [item for item in self.list() if item["kind"] in ("task", "assignment") and not item["done"] and item["when"] and now < datetime.fromisoformat(item["when"]) <= end]
