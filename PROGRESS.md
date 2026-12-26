@@ -141,3 +141,5 @@ Do not publish a v1.0.0 release until the definition of done is satisfied.
 - Inspected all five Windows-rendered UI previews after font/dashboard changes. Text and dashboard cards now render correctly; AI Chat bottom controls needed better visible-tab sizing, addressed and re-render pending.
 
 - Git status backend now tested against a real temporary local repository; index bytes remain unchanged. GitHub authentication and mutation workflows remain unimplemented.
+
+- Local Git status visible in desktop Coding page. Remote GitHub integration, repository edits, and automated command execution remain open.

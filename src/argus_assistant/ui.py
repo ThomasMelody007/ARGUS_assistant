@@ -26,6 +26,7 @@ from .briefing_ui import BriefingPage
 from .research_ui import ResearchPage
 from .web_research_ui import WebResearchPage
 from .coding_ui import CodingPage
+from .git_status_ui import GitStatusPage
 from .finance_ui import FinancePage
 from .budget_ui import BudgetPage
 from .recurring_ui import RecurringPage
@@ -253,7 +254,10 @@ class MainWindow(QMainWindow):
                 finance_tabs.addTab(RecurringPage(finance_page.service), "Recurring payments")
                 body.addWidget(finance_tabs, 1)
             elif section == "Coding":
-                body.addWidget(CodingPage(runtime, self.use_voice_text), 1)
+                coding_tabs=AdaptiveTabs()
+                coding_tabs.addTab(CodingPage(runtime,self.use_voice_text),"Source review")
+                coding_tabs.addTab(GitStatusPage(runtime),"Local Git status")
+                body.addWidget(coding_tabs,1)
             elif section == "Research":
                 research_tabs=AdaptiveTabs()
                 research_tabs.addTab(ResearchPage(runtime),"Local documents")

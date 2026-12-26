@@ -163,3 +163,5 @@
 - Refined tab sizing to the currently visible page, improved checkbox contrast, and reduced chat input minimum height so local chat controls fit better at desktop dimensions.
 
 - Added bounded read-only Git branch/tracked-change inspection for explicitly approved local repositories, disabling fsmonitor and optional index writes; no remote or arbitrary Git commands.
+
+- Added read-only Git status tab to Coding with explicit repository root selection and tracked-change/branch display.
