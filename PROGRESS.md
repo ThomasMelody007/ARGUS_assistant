@@ -83,3 +83,5 @@ Agent foundation: four fixed local specialist actions (system, briefing, finance
 - Backup export is now available through Settings with an explicit warning and confirmation; Windows smoke verification pending.
 
 - OpenAI cloud transport verified against protocol fixtures only; no live API key or request. Cloud UI and secure key configuration next.
+
+- Optional OpenAI UI wired to secure key storage and individual prompt approval. Local Ollama remains default; actual cloud generation requires user-owned key and live verification.

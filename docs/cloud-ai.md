@@ -12,3 +12,8 @@ yet verified. No API key is bundled or committed.
 
 - https://developers.openai.com/api/docs/quickstart
 - https://developers.openai.com/api/docs/guides/streaming-responses
+
+In AI Chat, select Optional cloud, save an API key in Windows Credential Manager,
+enter a model ID, type a prompt, and approve that specific external request.
+The local chat tab retains a separate session. The cloud tab never transfers
+local conversation history, planner, memory, document or finance data by itself.

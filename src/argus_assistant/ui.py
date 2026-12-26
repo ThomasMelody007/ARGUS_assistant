@@ -3,10 +3,11 @@ from PySide6.QtGui import QAction, QKeySequence, QShortcut
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QHBoxLayout, QVBoxLayout, QLabel, QListWidget,
     QStackedWidget, QFrame, QPushButton, QComboBox, QScrollArea, QListWidgetItem,
-    QSystemTrayIcon, QMenu, QStyle, QDialog, QCheckBox, QPlainTextEdit,
+    QSystemTrayIcon, QMenu, QStyle, QDialog, QCheckBox, QPlainTextEdit, QTabWidget,
 )
 from . import __version__
 from .chat_ui import ChatPage
+from .cloud_ui import CloudPage
 from .memory_ui import MemoryPage
 from .system_ui import SystemPage
 from .voice_ui import VoicePage
@@ -141,7 +142,12 @@ class MainWindow(QMainWindow):
                 body.addWidget(quick)
             elif section == "AI Chat":
                 self.chat_page = ChatPage(runtime)
-                body.addWidget(self.chat_page, 1)
+                self.cloud_page = CloudPage(runtime)
+                ai_tabs = QTabWidget()
+                ai_tabs.addTab(self.chat_page, "Local Ollama")
+                ai_tabs.addTab(self.cloud_page, "Optional cloud")
+                self.ai_tabs = ai_tabs
+                body.addWidget(ai_tabs, 1)
             elif section == "Voice Assistant":
                 self.voice_page = VoicePage(runtime, self.use_voice_text)
                 body.addWidget(self.voice_page, 1)
@@ -281,10 +287,12 @@ class MainWindow(QMainWindow):
 
     def use_voice_text(self, text):
         if self.chat_page is not None:
+            self.ai_tabs.setCurrentIndex(0)
             self.chat_page.prompt.setPlainText(text)
             self.open_section("AI Chat")
 
     def closeEvent(self, event):
+        self.cloud_page.cancel.set()
         self.agents_page.cancel.set()
         self.automation_page.cancel.set()
         if self.voice_page is not None:
