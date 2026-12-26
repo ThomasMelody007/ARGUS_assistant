@@ -141,3 +141,5 @@
 - Added bounded local Ollama embedding transport and cosine-similarity text ranking, with strict numeric vector validation and local-model checks.
 
 - Added opt-in local embedding search controls in Research and Memory with loaded-record limits, explicit local-processing confirmation and similarity-labelled results.
+
+- Added loopback HTTP integration coverage for the local embedding endpoint and confirmed remote/cloud model tags cannot be used.
