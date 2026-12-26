@@ -448,6 +448,13 @@ class MainWindow(QMainWindow):
             self.chat_page.prompt.setPlainText(text)
             self.open_section("AI Chat")
 
+    def resizeEvent(self,event):
+        super().resizeEvent(event)
+        chat=getattr(self,"chat_page",None)
+        if chat is not None:
+            chat.transcript.setMaximumHeight(max(110,self.height()-420))
+            chat.prompt.setMaximumHeight(75 if self.height()<700 else 90)
+
     def closeEvent(self, event):
         if self._lock_dialog is not None:
             self._lock_dialog.done(QDialog.DialogCode.Rejected)

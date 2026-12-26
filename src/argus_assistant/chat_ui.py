@@ -3,7 +3,7 @@ from threading import Event
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPlainTextEdit, QComboBox,
-    QPushButton, QCheckBox,
+    QPushButton, QCheckBox, QSizePolicy,
 )
 from .ai import Ollama, Cancelled
 
@@ -35,7 +35,8 @@ class ChatPage(QWidget):
         self.models.currentIndexChanged.connect(self.update_buttons)
         self.transcript = QPlainTextEdit()
         self.transcript.setReadOnly(True)
-        self.transcript.setMinimumHeight(120)
+        self.transcript.setMinimumHeight(100)
+        self.transcript.setSizePolicy(QSizePolicy.Policy.Expanding,QSizePolicy.Policy.Ignored)
         self.transcript.setAccessibleName("Conversation")
         layout.addWidget(self.transcript, 1)
         self.prompt = QPlainTextEdit()

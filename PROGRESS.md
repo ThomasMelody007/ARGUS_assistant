@@ -46,3 +46,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - No financial trades/transfers, arbitrary AI tool execution, or downloaded Python extension execution are enabled.
 - Keep user keys and real data outside Git. Do not claim production security based only on dependency scan.
 - User has approved meaningful incremental commits; keep CHANGELOG.md and this checkpoint current.
+
+- Light-theme screenshot verified readable. Compact screenshot showed chat controls below viewport; added window-height adaptive transcript and a compact visibility regression test. Re-render pending.

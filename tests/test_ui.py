@@ -32,6 +32,9 @@ def test_navigation_and_theme(tmp_path):
         send=window.chat_page.send
         assert send.isVisible()
         assert send.mapTo(window,QPoint(0,0)).y()+send.height() <= window.height()
+        window.resize(950,650)
+        app.processEvents()
+        assert send.mapTo(window,QPoint(0,0)).y()+send.height() <= window.height()
     finally:
         window.close()
         runtime.close()
