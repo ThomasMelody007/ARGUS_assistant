@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add real Windows Core Audio default-output volume and mute backend using the pinned Pycaw package, with strict approval, endpoint identity check, range validation, readback and explicit no-endpoint state. Windows package and read-only discovery CI pending; no actual audio settings changed in CI.
+
 - Add confirmation-gated Windows Sound, Volume Mixer, Display, About and default microphone Settings shortcuts using Microsoft-documented destinations. These open native Settings; no configuration value is changed automatically. Windows CI pending.
 
 - Add explicitly approved Windows same-volume file moves and filename changes; reject existing destinations, invalid/reserved names, reparse paths and cross-volume moves. Backend and confirmation regression tests added; Windows CI is the first execution because the local executor disconnected.
