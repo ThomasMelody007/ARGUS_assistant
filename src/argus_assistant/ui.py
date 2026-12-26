@@ -7,6 +7,7 @@ from PySide6.QtWidgets import (
 )
 from . import __version__
 from .chat_ui import ChatPage
+from .memory_ui import MemoryPage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -126,6 +127,8 @@ class MainWindow(QMainWindow):
             elif section == "AI Chat":
                 self.chat_page = ChatPage(runtime)
                 body.addWidget(self.chat_page, 1)
+            elif section == "Memory":
+                body.addWidget(MemoryPage(runtime), 1)
             elif section == "Settings":
                 body.addWidget(label("Appearance"))
                 self.theme = QComboBox()

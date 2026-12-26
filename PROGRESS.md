@@ -25,3 +25,5 @@ Local AI chat UI now connects to installed Ollama models, streams responses, mai
 Verified: Windows CI 51972723147 and 51972793060 passed, including native vault, migration regression and desktop UI tests. Roadmap checks updated. CI now also runs INSTALL/RUN/BUILD batch scripts and packaged executable smoke test; verification pending.
 
 Memory foundation: encrypted records in a separate SQLite database, with key stored through native credentials, explicit CRUD and keyword search. Local encryption roundtrip and missing-key preservation tests passed using a test credential backend. Semantic retrieval, GUI and live vault-backed memory verification remain outstanding.
+
+Memory UI wired to encrypted store. Editing, search, export and deletion are explicit user actions; offscreen test pending.
