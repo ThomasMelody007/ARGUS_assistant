@@ -1,6 +1,7 @@
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QFileDialog
-from .research import extract, search
+from .research import extract, search, evidence_report, Passage
+from pathlib import Path
 
 class ResearchPage(QWidget):
     def __init__(self, runtime):
@@ -24,6 +25,12 @@ class ResearchPage(QWidget):
         button.clicked.connect(self.search)
         row.addWidget(button)
         layout.addLayout(row)
+        report=QPushButton("Compare documents / evidence report")
+        report.clicked.connect(self.report)
+        layout.addWidget(report)
+        export=QPushButton("Export displayed evidence as text")
+        export.clicked.connect(self.export)
+        layout.addWidget(export)
         self.results = QPlainTextEdit()
         self.results.setReadOnly(True)
         layout.addWidget(self.results, 1)
@@ -44,9 +51,9 @@ class ResearchPage(QWidget):
         self.status.setText("Reading selected files locally…")
         def work():
             passages, failed = [], 0
-            for file in files:
+            for index,file in enumerate(files,1):
                 try:
-                    passages.extend(extract(file))
+                    passages.extend(Passage(f"[Document {index}] {p.source}",p.location,p.text) for p in extract(file))
                 except Exception:
                     failed += 1
             return passages, failed
@@ -66,3 +73,22 @@ class ResearchPage(QWidget):
     def search(self):
         results = search(self.passages, self.query.text())
         self.results.setPlainText("\n\n".join(f"[{p.source} · {p.location}]\n{p.text[:2500]}" for p in results) or "No matches in the selected documents.")
+
+
+    def report(self):
+        try:
+            self.results.setPlainText(evidence_report(self.passages,self.query.text()))
+        except ValueError:
+            self.status.setText("Enter a research query of 1–300 characters.")
+
+    def export(self):
+        if not self.results.toPlainText():
+            return
+        path,_=QFileDialog.getSaveFileName(self,"Export local evidence (plaintext)","ARGUS-evidence.txt","Text files (*.txt)")
+        if path:
+            try:
+                with Path(path).open("x",encoding="utf-8") as file:
+                    file.write(self.results.toPlainText())
+                self.status.setText("Evidence exported. The text file is not encrypted.")
+            except OSError:
+                self.status.setText("Choose a new writable filename; existing files are not overwritten.")

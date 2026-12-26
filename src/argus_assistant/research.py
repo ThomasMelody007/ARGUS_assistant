@@ -74,3 +74,29 @@ def search(passages, query, limit=12):
         if score:
             ranked.append((score, passage))
     return [p for _,p in sorted(ranked, key=lambda pair: pair[0], reverse=True)[:limit]]
+
+def evidence_report(passages,query,per_source=3):
+    """Extractive comparison. No invented conclusions or AI-generated citations."""
+    if not isinstance(query,str) or not query.strip() or len(query)>300:
+        raise ValueError("Enter a research query of 1–300 characters")
+    if type(per_source) is not int or not 1<=per_source<=5:
+        raise ValueError("Invalid result limit")
+    sources={}
+    for passage in passages:
+        sources.setdefault(passage.source,[]).append(passage)
+    lines=["ARGUS local evidence report",f"Query: {query.strip()}",
+           "Extractive keyword matches only. Review original files and source context; absence of a match is not proof that a claim is absent.",""]
+    for source,items in sources.items():
+        matches=search(items,query,per_source)
+        lines.extend([source,f"Extracted passages: {len(items)} · selected matches: {len(matches)}"])
+        if not matches:
+            lines.append("No matching passage in extracted text.")
+        for passage in matches:
+            excerpt=passage.text[:1500]
+            if len(passage.text)>1500:
+                excerpt+=" … [truncated]"
+            lines.append(f"[{passage.location}] {excerpt}")
+        lines.append("")
+    if not sources:
+        lines.append("No selected documents.")
+    return "\n".join(lines)

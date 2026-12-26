@@ -24,3 +24,13 @@ class ResearchTests(unittest.TestCase):
             sheet.active.append(["Example", 4])
             sheet.save(path / "sheet.xlsx")
             self.assertIn("Example | 4", extract(path / "sheet.xlsx")[0].text)
+
+class EvidenceReportTests(unittest.TestCase):
+    def test_extracts_per_source_and_labels_no_match(self):
+        from argus_assistant.research import Passage,evidence_report
+        result=evidence_report([Passage("a.txt","line 1","hello world"),Passage("b.txt","line 2","another topic")],"hello")
+        self.assertIn("[line 1] hello world",result)
+        self.assertIn("b.txt",result)
+        self.assertIn("No matching passage",result)
+        self.assertIn("Extractive keyword matches",result)
+        with self.assertRaises(ValueError):evidence_report([],"")
