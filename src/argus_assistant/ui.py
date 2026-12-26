@@ -14,6 +14,7 @@ from .planner_ui import PlannerPage
 from .briefing_ui import BriefingPage
 from .research_ui import ResearchPage
 from .coding_ui import CodingPage
+from .finance_ui import FinancePage
 
 SECTIONS = {
     "Dashboard": "Your personal intelligence system",
@@ -137,6 +138,8 @@ class MainWindow(QMainWindow):
             elif section == "Voice Assistant":
                 self.voice_page = VoicePage(runtime, self.use_voice_text)
                 body.addWidget(self.voice_page, 1)
+            elif section == "Finance":
+                body.addWidget(FinancePage(runtime), 1)
             elif section == "Coding":
                 body.addWidget(CodingPage(runtime, self.use_voice_text), 1)
             elif section == "Research":
