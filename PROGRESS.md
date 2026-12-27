@@ -15,6 +15,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Local personal-data inventory and reviewed per-store deletion implemented; real SQLite tests verify denial, changed-record refusal, successful scoped deletion and key/other-store preservation. Windows UI verification pending; logical deletion only, restart for loaded views.
+
 - Backup key compatibility audit implemented with actual Fernet authentication, read-only archive copy, missing/wrong-key tests, no key creation, no active mutation, and bounded counts. Windows UI acceptance pending.
 
 - Specialist reports can now be explicitly handed to local AI Chat as a reviewable synthesis draft; permission and non-overwrite path reused. Lock clears reports and cancels pending results. Five backend agent tests passed; Windows UI regression pending.

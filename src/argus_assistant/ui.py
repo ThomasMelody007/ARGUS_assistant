@@ -452,6 +452,9 @@ class MainWindow(QMainWindow):
                 body.addWidget(refresh_audit)
                 body.addWidget(audit)
                 body.addWidget(BackupPage(runtime))
+                inventory=QPushButton("Inspect or erase local saved records")
+                inventory.clicked.connect(self.open_privacy_inventory)
+                body.addWidget(inventory)
                 privacy_pin=QPushButton("Set or change workspace privacy PIN")
                 privacy_pin.clicked.connect(lambda:configure_pin(self,runtime.config))
                 body.addWidget(privacy_pin)
@@ -561,6 +564,13 @@ class MainWindow(QMainWindow):
         self._tray.setContextMenu(menu)
         self._tray.activated.connect(lambda reason: self.restore_window() if reason == QSystemTrayIcon.ActivationReason.DoubleClick else None)
         self._tray.show()
+
+    def open_privacy_inventory(self):
+        if self._locked:return
+        from .privacy_inventory_ui import PrivacyInventoryDialog
+        dialog=PrivacyInventoryDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def load_today_snapshot(self):
         from .today import today_snapshot

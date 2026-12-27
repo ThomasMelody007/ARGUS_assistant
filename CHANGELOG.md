@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add an opt-in personal-data inventory and scoped logical erasure of one recognised record store at a time. Require explicit approval and exact typed confirmation, transactionally recheck ciphertext fingerprints, and clear derived caches while preserving vault keys, backups, preferences and unrelated data.
+
 - Add explicitly approved backup key-compatibility checks for both archive formats, authenticating recognised archived records with existing vault keys without displaying plaintext, creating keys or modifying active data. Report missing keys, damage/mismatch and bounded partial checks.
 
 - Add opt-in defensive CISA KEV catalogue lookup with local CVE/vendor/product filtering, official remediation guidance and source dates, bounded result display and no device scanning or external search-term submission. Expand actual public smoke to verify remediation metadata.

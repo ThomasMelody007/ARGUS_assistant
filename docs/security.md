@@ -60,3 +60,7 @@ Amounts, dates and descriptions are encrypted with the existing finance key.
 This is not a live bank connection; overlap with manually entered or CSV
 records requires review. The preview does not adjust opening or closing
 balances and does not store bank account identifiers from the file.
+
+## Local data inventory and selective deletion
+
+Settings → Inspect or erase local saved records lists counts of known local encrypted record stores and derived vector-cache rows, without decrypting content or accessing keys. A deletion requires a fresh inventory, selection of one store, an explicit warning approval and an exact typed confirmation. The action rechecks a bounded ciphertext fingerprint inside a write transaction before deleting that store’s recognised rows and derived cache. Changes after review cause refusal. Vault keys, preferences, public observations, backups and other stores are preserved. SQLite secure_delete is enabled for the transaction, but this is logical deletion, not forensic sanitisation of SSDs, database journals, operating-system caches or backups. Previously loaded UI fields or drafts may remain in RAM; restart ARGUS and refresh. Scheduled workflows may create new data later.
