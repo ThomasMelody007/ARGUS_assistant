@@ -226,3 +226,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added authorized GitHub repository metadata transport with user-supplied fine-grained PAT, explicit approval, fixed api.github.com GET, no redirects and no token in returned metadata. Local transport test verifies exact host/header, deny-before-network, private visibility and failure handling. Actual private token unavailable; no authentication success claimed. UI vault workflow pending.
 
 - Added separate authorized GitHub dialog with fine-grained token input obscured, explicit vault save/remove, individual request consent and clear public/private visibility. Token never put in result/prompt; actual private repository authentication cannot be verified without authorized user token. Dedicated UI fixture queued.
+
+- Added selected local EML plaintext reader with 2 MiB cap, bounded excerpt, safe header preview, attachment-part counts and reviewed local summary/action-item prompt. Neither HTML nor attachment payloads are rendered/extracted; sender and date headers omitted from prompt. Two real generated-email tests passed. Desktop workflow pending; no live mailbox integration.

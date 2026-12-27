@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicit bounded local EML plaintext preview and reviewable email-summary/action-item prompt. HTML rendering, remote images, attachment extraction, sender/date prompt headers and sending are excluded.
+
 - Add separate authorized GitHub metadata dialog with explicit fine-grained-token save/remove in Windows Credential Manager and per-request confirmation. No token read before approval or automatic repository changes.
 
 - Extend fixed read-only GitHub metadata client for user-supplied fine-grained PATs, allowing selected private repositories only after explicit approval; no redirects, writes or tokens in results.
