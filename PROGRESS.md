@@ -14,6 +14,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Specialist reports can now be explicitly handed to local AI Chat as a reviewable synthesis draft; permission and non-overwrite path reused. Lock clears reports and cancels pending results. Five backend agent tests passed; Windows UI regression pending.
+
 - Inspected actual Windows dashboard/finance renders in run 52154884052; initial dashboard showed excessive vertical spacing and clipped decorative horizon, finance had unlabeled empty selectors. Responsive density refinements and additional CI captures implemented; re-render pending.
 
 - Declarative skill SDK schema/CLI added; create, validate, no-overwrite and duplicate field rejection tests passed locally. Arbitrary executable Python extensions remain intentionally unsupported without verified isolation.

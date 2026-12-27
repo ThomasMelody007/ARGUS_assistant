@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add separately approved local AI synthesis drafts from completed specialist reports, with bounded evidence, explicit untrusted-data instructions and no automatic model submission. Cancel and clear specialist reports on privacy lock.
+
 - Refine the first Windows-rendered dashboard design: compact navigation, adaptive four/two-column dashboard cards, smaller local telemetry strip and corrected brand illustration margins. Clear unloaded finance selector labels. Extend Windows preview captures to the voice, global intelligence and native globe workspaces.
 
 - Add declarative skill developer schema and command-line tooling to list allowed actions, create new validated JSON manifests without overwriting, and validate existing copies. Reject duplicate manifest JSON keys. CLI never installs, schedules or executes a workflow.

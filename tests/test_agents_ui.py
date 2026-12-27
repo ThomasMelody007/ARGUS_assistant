@@ -60,3 +60,27 @@ def test_default_research_specialist_approval_and_routing(tmp_path,monkeypatch):
         page.timer.stop()
         page.close()
         runtime.close()
+
+def test_specialist_synthesis_requires_review_and_clears_on_lock(tmp_path,monkeypatch):
+    runtime=Runtime.start(Config(tmp_path))
+    drafts=[]
+    page=AgentsPage(runtime,AgentRegistry({"Local":Action(Risk.READ_LOCAL,lambda:"Fixture evidence")}),lambda text:drafts.append(text) or True)
+    try:
+        page.prepare_synthesis()
+        assert not drafts
+        page.start()
+        page.future.result(timeout=5)
+        page.poll()
+        monkeypatch.setattr(QMessageBox,"question",lambda *_:QMessageBox.StandardButton.No)
+        page.prepare_synthesis()
+        assert not drafts
+        monkeypatch.setattr(QMessageBox,"question",lambda *_:QMessageBox.StandardButton.Yes)
+        page.prepare_synthesis()
+        assert len(drafts)==1 and "Fixture evidence" in drafts[0] and "untrusted data" in drafts[0]
+        page.set_workspace_locked(True)
+        page.prepare_synthesis()
+        assert len(drafts)==1 and not page.output.toPlainText() and not page.synthesis.isEnabled()
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

@@ -306,7 +306,7 @@ class MainWindow(QMainWindow):
             elif section == "Skills Marketplace":
                 body.addWidget(SkillPage(runtime, self.automation_page.refresh), 1)
             elif section == "Agents":
-                self.agents_page = AgentsPage(runtime)
+                self.agents_page = AgentsPage(runtime,context_callback=self.use_saved_context)
                 body.addWidget(self.agents_page, 1)
             elif section == "Integrations":
                 body.addWidget(IntegrationsPage(runtime, self.use_saved_context), 1)
@@ -581,6 +581,7 @@ class MainWindow(QMainWindow):
             return
         self._locked=True
         self.today_panel.clear()
+        self.agents_page.set_workspace_locked(True)
         for page in self.graph_pages:page.clear()
         if hasattr(self,"finance_insights_page"):self.finance_insights_page.pause_alerts()
         self.statusBar().clearMessage()
@@ -595,6 +596,7 @@ class MainWindow(QMainWindow):
 
     def unlock_workspace(self):
         self._locked=False
+        self.agents_page.set_workspace_locked(False)
         if self.voice_page is not None:
             self.voice_page.set_workspace_locked(False)
         self.centralWidget().show()
