@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add optional per-message saved-context review for local chat: bounded lexical retrieval of matching encrypted memories and saved preferences, unchecked excerpts, explicit review, permission recheck and draft preservation on cancellation. No automatic retrieval on later messages. Included excerpts are visible in the conversation.
+
 - Add current-user/current-session running application review and explicitly approved normal window-close requests, rechecking process creation time and ownership before use. No forced termination; unavailable or changed processes are rejected.
 
 - Add explicit encrypted model-bound document embedding reuse, cache invalidation on changed excerpts/model, and a clear action. Original documents and query text are not retained in the vector cache. Protect cache-only databases against missing-key replacement. Preserve archival of irregular or long-cadence research windows without claiming benchmark comparability.

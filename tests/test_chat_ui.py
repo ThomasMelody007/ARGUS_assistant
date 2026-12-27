@@ -76,3 +76,44 @@ def test_opt_in_task_route_and_manual_override(tmp_path,monkeypatch):
     finally:
         page.close()
         runtime.close()
+
+
+def test_reviewed_context_is_one_message_only(tmp_path,monkeypatch):
+    from PySide6.QtWidgets import QDialog
+    from argus_assistant.memory import MemoryStore
+    from argus_assistant.memory_retrieval_ui import ContextReviewDialog
+    from test_semantic_index import Vault
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    vault=Vault()
+    MemoryStore(tmp_path/"memory.db",vault).save("Golf routine","Golf practice on Sundays")
+    monkeypatch.setattr("argus_assistant.security.Credentials",lambda:vault)
+    class ContextProvider(FixtureProvider):
+        def __init__(self):self.sent=[]
+        def stream(self,model,messages,cancel):
+            self.sent.append(messages[-1]["content"])
+            yield "Fixture"
+    provider=ContextProvider()
+    page=ChatPage(runtime,provider)
+    try:
+        page.discover()
+        wait_for(app,page)
+        page.consent.setChecked(True)
+        page.review_memory.setChecked(True)
+        page.prompt.setPlainText("Golf routine?")
+        monkeypatch.setattr(ContextReviewDialog,"exec",lambda self:QDialog.DialogCode.Rejected)
+        page.submit()
+        assert not provider.sent and page.prompt.toPlainText()=="Golf routine?"
+        monkeypatch.setattr(ContextReviewDialog,"exec",lambda self:QDialog.DialogCode.Accepted)
+        monkeypatch.setattr(ContextReviewDialog,"selected",lambda self:self.entries[:1])
+        page.submit()
+        wait_for(app,page)
+        assert "Golf practice on Sundays" in provider.sent[0]
+        assert not page.review_memory.isChecked()
+        page.prompt.setPlainText("Next")
+        page.submit()
+        wait_for(app,page)
+        assert provider.sent[-1]=="Next"
+    finally:
+        page.close()
+        runtime.close()

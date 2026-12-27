@@ -3,7 +3,7 @@ from threading import Event
 from PySide6.QtCore import QTimer, Qt
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPlainTextEdit, QComboBox,
-    QPushButton, QCheckBox, QSizePolicy,
+    QPushButton, QCheckBox, QSizePolicy, QDialog,
 )
 from .ai import Ollama, Cancelled
 from .hardware import detect_hardware, recommend_installed
@@ -40,7 +40,12 @@ class ChatPage(QWidget):
         controls.addWidget(self.auto_route)
         layout.addLayout(controls)
         self.consent = QCheckBox("I have disabled Ollama cloud features")
-        layout.addWidget(self.consent)
+        consent_row=QHBoxLayout()
+        consent_row.addWidget(self.consent)
+        self.review_memory=QCheckBox("Review saved context")
+        self.review_memory.setToolTip("For the next message only, find local memory excerpts and review which to include.")
+        consent_row.addWidget(self.review_memory)
+        layout.addLayout(consent_row)
         self.consent.toggled.connect(self.update_buttons)
         self.models.currentIndexChanged.connect(self.update_buttons)
         self.transcript = QPlainTextEdit()
@@ -83,6 +88,7 @@ class ChatPage(QWidget):
         self.clear.setEnabled(not self.busy)
         self.models.setEnabled(not self.busy)
         self.consent.setEnabled(not self.busy)
+        self.review_memory.setEnabled(not self.busy)
         self.auto_route.setEnabled(not self.busy and self.hardware is not None and bool(self.catalog))
 
     def discover(self):
@@ -134,6 +140,10 @@ class ChatPage(QWidget):
                 self.status.setText("No conservative automatic route. Disable Auto route and select a model manually.")
                 return
             model = route.name
+        if self.review_memory.isChecked():
+            prompt=self.approve_context(prompt)
+            if prompt is None:return
+            self.review_memory.setChecked(False)
         self.active_model = model
         self.prompt.clear()
         self.answer = ""
@@ -159,6 +169,35 @@ class ChatPage(QWidget):
             except Exception:
                 self.events.put(("error", "Local generation failed. Check Ollama and the selected model."))
         self.runtime.tasks.submit(work)
+
+    def approve_context(self,prompt):
+        from .memory import MemoryStore
+        from .security import Credentials
+        from .memory_retrieval import suggestions,context_prompt
+        from .memory_retrieval_ui import ContextReviewDialog
+        try:
+            if not self.runtime.config.memory_permission("draft"):
+                self.status.setText("New memory context is disabled in Settings. Uncheck Review saved context to send without it.")
+                return None
+            store=MemoryStore(self.runtime.config.root/"memory.db",Credentials())
+            entries=suggestions(prompt,store.list())
+            if not entries:
+                self.status.setText("No matching saved context. Uncheck Review saved context to send without it.")
+                return None
+            dialog=ContextReviewDialog(entries,self)
+            try:
+                if dialog.exec()!=QDialog.DialogCode.Accepted:return None
+                if not self.runtime.config.memory_permission("draft"):
+                    self.status.setText("Memory context permission was withdrawn.")
+                    return None
+                return context_prompt(prompt,dialog.selected())
+            finally:
+                dialog.deleteLater()
+        except ValueError as exc:
+            self.status.setText(str(exc))
+        except Exception:
+            self.status.setText("Encrypted memory is unavailable. Your draft was preserved.")
+        return None
 
     def render(self):
         text = "\n\n".join(("You" if m["role"] == "user" else "ARGUS") + "\n" + m["content"] for m in self.history)
