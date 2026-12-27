@@ -676,12 +676,7 @@ class MainWindow(QMainWindow):
         if page.speaker is None:page.enable_speech()
         if page.speaker is None or not getattr(page,"voice_list",[]):
             return "Local Windows speech unavailable. Check installed SAPI voices."
-        try:
-            page.speaker.setRate(page.rate.value()/10)
-            page.speaker.setVolume(page.volume.value()/100)
-            page.speaker.say(text)
-            return "Briefing submitted to local Windows speech. Stop speech in Voice Assistant."
-        except Exception:return "Local speech output unavailable."
+        return page.speak_text(text)
 
     def review_voice_utility(self,name):
         if self._locked:return "Workspace locked; no command executed."

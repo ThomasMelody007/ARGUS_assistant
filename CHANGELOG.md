@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Unify explicitly requested local speech output for voice and briefings, block duplicate/paused speech and output during recognition, stop speech before microphone capture and retain existing drafts.
+
 - Add NASA EPIC archival natural-colour Earth imagery viewer with credited source and original UTC capture metadata; separate read-only catalogue and selected JPEG consent, fixed validated paths, response/pixel budgets and no automatic retrieval. Add actual public NASA smoke and Windows image-render fixture.
 
 - Add unified native USGS/GDACS globe and flat map, independent opt-in retrieval, source-specific filters, counts and details, no misleading combined event total, and active marker prioritisation.

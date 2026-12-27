@@ -17,6 +17,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Main voice output now shares one reviewed speech submission path for voice text and briefings, prevents overlapping capture/paused/queued speech, stops current output before manually starting microphone recognition and retains text drafts. Windows fixture pending; physical latency/interruption remains unverified.
+
 - NASA EPIC full-disc archival natural-colour imagery: current official API and image-use policy reviewed (https://epic.gsfc.nasa.gov/about/api and /about); separately approved catalogue/image requests, bounded validated JPEG display and source timestamps. Three local backend tests passed. Actual public-feed and Windows Qt verification queued.
 
 - Unified natural hazard map combines independently approved USGS/GDACS source snapshots, mapped-point counts, distinct coverage/omissions, source-specific filtering and click details; shared globe/flat map supports selection of overlapping reports. Syntax verified; Windows Qt fixture pending.

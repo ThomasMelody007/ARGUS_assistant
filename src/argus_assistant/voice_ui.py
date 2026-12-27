@@ -18,6 +18,7 @@ class VoicePage(QWidget):
         self.latest_answer=latest_answer
         self.utility_callback=utility_callback
         self.speaker = None
+        self.speaking = False
         self.session_dialog=None
         self.vision_dialog=None
         self.workspace_locked=False
@@ -276,6 +277,7 @@ class VoicePage(QWidget):
     def start_recording(self):
         if not self.record.isEnabled() or not self.microphone_allowed():
             return
+        self.stop_speech()
         self.cancel = Event()
         self.discard_result=False
         self.status.setText("Microphone requested — recording may begin after model loading. Stop at any time.")
@@ -381,7 +383,7 @@ class VoicePage(QWidget):
         name=getattr(state,"name","")
         messages={"Speaking":"Speaking locally","Ready":"Speech ready · output idle",
                   "Paused":"Speech paused","Error":"Speech engine error","Synthesizing":"Preparing speech"}
-        self.speaking=name in ("Speaking","Synthesizing")
+        self.speaking=name in ("Speaking","Synthesizing","Paused")
         self.speech_status.setText(messages.get(name,"Speech engine state changed"))
         self.update_activity()
 
@@ -398,10 +400,29 @@ class VoicePage(QWidget):
         self.buttons()
 
     def say(self):
-        if not self.workspace_locked and self.speaker is not None and self.future is None:
+        result=self.speak_text(self.text.toPlainText()[:10000])
+        self.speech_status.setText(result)
+
+    def speak_text(self,text):
+        """Submit only one reviewed speech item, never over active recognition."""
+        if (self.workspace_locked or self.future is not None or self.session_dialog is not None
+                or self.vision_dialog is not None or self.speaking):
+            return "Voice output busy or workspace locked."
+        if self.speaker is None or not getattr(self,"voice_list",[]):
+            return "Local Windows speech unavailable."
+        if not isinstance(text,str) or not text.strip() or len(text)>10000:
+            return "Select non-empty text up to 10,000 characters."
+        try:
             self.speaker.setRate(self.rate.value()/10)
             self.speaker.setVolume(self.volume.value()/100)
-            self.speaker.say(self.text.toPlainText()[:10000])
+            self.speaking=True
+            self.update_activity()
+            self.speaker.say(text)
+            return "Text submitted to local Windows speech. Stop speech at any time."
+        except Exception:
+            self.speaking=False
+            self.update_activity()
+            return "Local speech output unavailable."
 
     def stop_speech(self):
         if self.speaker is not None:

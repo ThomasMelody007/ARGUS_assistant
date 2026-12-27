@@ -164,3 +164,38 @@ def test_voice_core_follows_reported_state_and_hides_timer(tmp_path):
         page.timer.stop()
         page.close()
         runtime.close()
+
+
+def test_capture_interrupts_speech_and_speech_cannot_overlap_recognition(tmp_path,monkeypatch):
+    from unittest.mock import Mock
+    from types import SimpleNamespace
+    runtime=Runtime.start(Config(tmp_path))
+    page=voice_ui.VoicePage(runtime,lambda _:None)
+    page.speaker=Mock()
+    page.voice_list=[object()]
+    calls=[]
+    page.speaker.stop.side_effect=lambda:calls.append("stop")
+    def record(*args,**kwargs):
+        calls.append("record")
+        return "Question"
+    monkeypatch.setattr(voice_ui,"record_and_transcribe",record)
+    try:
+        page.model_dir=str(tmp_path)
+        page.buttons()
+        assert "submitted" in page.speak_text("First reply")
+        assert "busy" in page.speak_text("Duplicate reply")
+        page.start_recording()
+        page.future.result(timeout=5)
+        assert calls==["stop","record"]
+        assert "busy" in page.speak_text("During capture")
+        page.poll()
+        assert "submitted" in page.speak_text("Reviewed reply")
+        page.speech_state(SimpleNamespace(name="Paused"))
+        assert "busy" in page.speak_text("While paused")
+        page.speech_state(SimpleNamespace(name="Ready"))
+        assert not page.speaking
+        assert page.speaker.say.call_count==2
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()
