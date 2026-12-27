@@ -66,3 +66,11 @@ class Config:
         if scope not in ("draft","embeddings") or type(enabled) is not bool:
             raise ValueError("Invalid memory permission")
         set_setting(self.database,"memory_permission_"+scope,"true" if enabled else "false")
+
+    def microphone_allowed(self):
+        """Master permission for new microphone sessions; starts remain manual."""
+        return get_setting(self.database,"microphone_allowed","true")=="true"
+
+    def set_microphone_allowed(self,enabled):
+        if type(enabled) is not bool:raise ValueError("Invalid microphone permission")
+        set_setting(self.database,"microphone_allowed","true" if enabled else "false")

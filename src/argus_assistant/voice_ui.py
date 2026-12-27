@@ -19,6 +19,7 @@ class VoicePage(QWidget):
         self.speaker = None
         self.session_dialog=None
         self.workspace_locked=False
+        self.microphone_blocked=False
         self.ptt_active=False
         self.wake_active=False
         self.discard_result=False
@@ -133,7 +134,7 @@ class VoicePage(QWidget):
     def buttons(self):
         ready = not self.workspace_locked and self.model_dir is not None and self.future is None and self.discovery is None
         index=self.microphone.currentIndex()
-        supported=not self.input_rows or (0<=index<len(self.input_rows) and self.input_rows[index]["supported"])
+        supported=self.microphone_allowed() and (not self.input_rows or (0<=index<len(self.input_rows) and self.input_rows[index]["supported"]))
         self.record.setEnabled(ready and supported)
         self.wake_button.setEnabled(ready and supported)
         self.session_button.setEnabled(ready and supported)
@@ -144,6 +145,19 @@ class VoicePage(QWidget):
         self.detect.setEnabled(not self.workspace_locked and self.future is None and self.discovery is None)
         self.microphone.setEnabled(not self.workspace_locked and self.future is None and self.discovery is None)
         self.update_activity()
+
+    def microphone_allowed(self):
+        if self.microphone_blocked:return False
+        try:return self.runtime.config.microphone_allowed()
+        except Exception:return False
+
+    def revoke_microphone(self):
+        self.microphone_blocked=True
+        if self.session_dialog is not None:self.session_dialog.reject()
+        self.discard_result=True
+        self.stop_recording()
+        self.status.setText("Microphone permission disabled; new capture blocked.")
+        self.buttons()
 
     def update_activity(self):
         active=not self.workspace_locked and (self.future is not None or getattr(self,"speaking",False))
@@ -173,7 +187,7 @@ class VoicePage(QWidget):
         self.buttons()
 
     def start_push_to_talk(self):
-        if not self.record.isEnabled():
+        if not self.record.isEnabled() or not self.microphone_allowed():
             return
         self.ptt_active=True
         self.start_recording()
@@ -191,7 +205,7 @@ class VoicePage(QWidget):
         self.buttons()
 
     def open_session(self):
-        if not self.session_button.isEnabled():return
+        if not self.session_button.isEnabled() or not self.microphone_allowed():return
         from .voice_session_ui import VoiceSessionDialog
         phrase=self.wake_phrase.text().strip()
         try:wake_words(phrase)
@@ -208,7 +222,7 @@ class VoicePage(QWidget):
             dialog.deleteLater()
 
     def start_wake(self):
-        if not self.wake_button.isEnabled():return
+        if not self.wake_button.isEnabled() or not self.microphone_allowed():return
         try:
             phrase=self.wake_phrase.text().strip()
             wake_words(phrase)
@@ -229,7 +243,7 @@ class VoicePage(QWidget):
         self.buttons()
 
     def start_recording(self):
-        if not self.record.isEnabled():
+        if not self.record.isEnabled() or not self.microphone_allowed():
             return
         self.cancel = Event()
         self.discard_result=False

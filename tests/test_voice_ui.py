@@ -121,3 +121,26 @@ def test_voice_local_question_and_answer_handoff_are_explicit(tmp_path):
         page.timer.stop()
         page.close()
         runtime.close()
+
+
+def test_microphone_master_permission_preserves_wav(tmp_path,monkeypatch):
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    page=voice_ui.VoicePage(runtime,lambda _:None)
+    try:
+        page.model_dir=str(tmp_path)
+        runtime.config.set_microphone_allowed(False)
+        page.buttons()
+        assert not page.record.isEnabled() and not page.wake_button.isEnabled()
+        assert not page.session_button.isEnabled() and page.file.isEnabled()
+        page.start_recording()
+        assert page.future is None
+        runtime.config.set_microphone_allowed(True)
+        page.buttons()
+        assert page.record.isEnabled()
+        page.revoke_microphone()
+        assert not page.record.isEnabled() and page.cancel.is_set()
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

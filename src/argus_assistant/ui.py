@@ -375,7 +375,20 @@ class MainWindow(QMainWindow):
                     self.memory_controls[scope]=control
                     body.addWidget(control)
                 body.addWidget(label("Individual approval still applies. Disabling a permission blocks new handoffs or memory searches; it does not erase existing drafts, conversation history or encrypted vectors. Manual viewing, editing, exporting and deleting remain available."))
-                body.addWidget(label("Microphone recording requires a manual start. No camera is accessed. Local AI requires confirmation that Ollama cloud features are disabled. External OSIRIS requests require a manual start."))
+                body.addWidget(label("Microphone and image privacy"))
+                self.microphone_permission=QCheckBox("Allow new manually started microphone capture")
+                self.microphone_permission.setChecked(runtime.config.microphone_allowed())
+                self.microphone_permission.toggled.connect(self.set_microphone_permission)
+                body.addWidget(self.microphone_permission)
+                self.sensor_status=label("Microphone: no ARGUS capture requested. Camera: no capture implementation.")
+                body.addWidget(self.sensor_status)
+                inspect_sensors=QPushButton("Refresh ARGUS sensor activity")
+                inspect_sensors.clicked.connect(self.refresh_sensor_status)
+                body.addWidget(inspect_sensors)
+                stop_sensors=QPushButton("Stop ARGUS voice activity")
+                stop_sensors.clicked.connect(self.stop_voice_activity)
+                body.addWidget(stop_sensors)
+                body.addWidget(label("Status describes ARGUS requests, not physical device state or other apps. Selected local images are processed only on individual approval. Local AI requires confirmation that Ollama cloud features are disabled."))
                 audit = QPlainTextEdit()
                 audit.setReadOnly(True)
                 audit.setPlaceholderText("No activity loaded")
@@ -606,6 +619,40 @@ class MainWindow(QMainWindow):
             return None
         latest=chat.history[-1]
         return latest["content"] if latest["role"]=="assistant" else None
+
+    def set_microphone_permission(self,enabled):
+        try:self.runtime.config.set_microphone_allowed(enabled)
+        except Exception:
+            self.microphone_permission.blockSignals(True)
+            self.microphone_permission.setChecked(False)
+            self.microphone_permission.setEnabled(False)
+            self.microphone_permission.blockSignals(False)
+            self.statusBar().showMessage("Microphone preference unavailable.",10000)
+            if self.voice_page is not None:self.voice_page.revoke_microphone()
+            return
+        if self.voice_page is not None:
+            if not enabled:self.voice_page.revoke_microphone()
+            else:
+                self.voice_page.microphone_blocked=False
+                self.voice_page.buttons()
+        self.refresh_sensor_status()
+
+    def refresh_sensor_status(self):
+        page=self.voice_page
+        if page is None:return
+        active=page.future is not None or page.session_dialog is not None
+        speech=getattr(page,"speaking",False)
+        self.sensor_status.setText(("Voice operation active or pending" if active else "No ARGUS recognition operation pending")
+                                   +(" · speech active" if speech else " · no main speech output")
+                                   +" · Camera: no capture implementation.")
+
+    def stop_voice_activity(self):
+        if self.voice_page is not None:
+            if self.voice_page.session_dialog is not None:self.voice_page.session_dialog.reject()
+            self.voice_page.discard_result=True
+            self.voice_page.stop_recording()
+            self.voice_page.stop_speech()
+        self.refresh_sensor_status()
 
     def set_memory_permission(self,scope,enabled):
         try:

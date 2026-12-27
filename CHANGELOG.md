@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add a persistent microphone master permission, new-session/re-arm checks, cancellation on disable, and Settings controls to review or stop ARGUS voice activity. Manual WAV transcription remains available without microphone permission. Status reflects ARGUS operations, not device-wide sensor usage.
+
 - Add local OFX 2 XML bank/card statement preview and explicit atomic transaction import, enforcing one account currency, bounded decoding and duplicate FITID protection. Original bank identifiers are not retained; no opening balance changes or live bank access. Older SGML OFX and cross-format deduplication remain unsupported.
 
 - Add original branded startup splash with real workspace and desktop initialization messages, no artificial wait, graceful fallback and measured startup time in local diagnostic logs.

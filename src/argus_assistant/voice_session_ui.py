@@ -71,6 +71,9 @@ class VoiceSessionDialog(QDialog):
         self.timer.start()
 
     def listen(self):
+        if not self.runtime.config.microphone_allowed():
+            self.finish("Microphone permission disabled; session stopped.")
+            return
         if self.cancel.is_set() or len(self.history)>=6:
             self.finish("Session finished · microphone off.")
             return

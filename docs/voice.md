@@ -24,3 +24,9 @@ unconfirmed speech ends the session. Stop, privacy lock or dialog closure
 cancels work, without initiating further listening. This is not an
 always-on assistant, and the separate transient conversation is not archived.
 Real microphone, wake and speaker acceptance is still needed.
+
+Settings → Microphone and image privacy controls new microphone requests.
+Disabling the master permission cancels/discards pending recognition and
+closes the bounded conversation. Enabling it does not start recording.
+Selected WAV transcription remains available. The activity display shows
+ARGUS operations, not hardware state or activity by other programs.
