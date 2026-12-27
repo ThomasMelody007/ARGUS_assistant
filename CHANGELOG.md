@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add opt-in official Met Office UK/Yorkshire RSS warning headline adapter, bounded XML parsing and direct official HTTPS links. Actual feed smoke and attributed desktop display pending.
+
 - Verify real local evidence-history consent, encrypted storage and deletion in a dedicated research UI regression; document test execution, local AI and historical research boundaries.
 
 - Expose asynchronous local market-return correlation with two selected CSVs and exact hourly/daily cadence; bound the underlying price CSV read itself to 5 MiB.

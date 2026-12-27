@@ -10,6 +10,7 @@ on:
       - 'src/argus_assistant/weather.py'
       - 'src/argus_assistant/disasters.py'
       - 'src/argus_assistant/economic_data.py'
+      - 'src/argus_assistant/uk_weather_warnings.py'
       - '.github/workflows/public-feed-smoke.yml'
 permissions:
   contents: read
@@ -165,4 +166,25 @@ jobs:
               rows=client.fetch(key,approved=True)
               assert 1<=len(rows)<=24
               print(f"ONS {key}: {len(rows)} validated periods, latest {rows[-1].period}; release {rows[-1].release_at}")
+          PY
+
+  uk-weather-warnings:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify official Met Office RSS format
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.uk_weather_warnings import UKWarningClient,official_link
+          for region in ("United Kingdom","Yorkshire & Humber"):
+              feed=UKWarningClient().fetch(region,approved=True)
+              assert feed.region==region
+              assert all(official_link(entry.url)==entry.url for entry in feed.entries)
+              print(f"{region}: valid RSS with {len(feed.entries)} linked entries; not an all-clear test.")
           PY

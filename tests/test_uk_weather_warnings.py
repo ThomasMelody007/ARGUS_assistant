@@ -1,0 +1,16 @@
+import unittest
+from argus_assistant.uk_weather_warnings import parse_warning_feed,official_link,UKWarningClient,LIMIT
+
+class UKWarningsTests(unittest.TestCase):
+    def test_direct_link_and_empty_feed_not_all_clear(self):
+        raw=b'<rss version="2.0"><channel><title>Met Office warnings</title><item><title>Example warning</title><link>https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings</link></item></channel></rss>'
+        result=parse_warning_feed(raw,"United Kingdom")
+        self.assertEqual(result.entries[0].title,"Example warning")
+        self.assertTrue(result.entries[0].url.startswith("https://weather.metoffice.gov.uk/"))
+        self.assertEqual(parse_warning_feed(b"<rss><channel><title>Met Office warnings</title></channel></rss>","Yorkshire & Humber").entries,())
+        with self.assertRaises(PermissionError):UKWarningClient().fetch("United Kingdom")
+    def test_reject_untrusted_links_xml_and_limits(self):
+        for link in ("https://weather.metoffice.gov.uk.evil.example/a","https://user@weather.metoffice.gov.uk/a","http://weather.metoffice.gov.uk/a","https://weather.metoffice.gov.uk:8080/a"):
+            with self.assertRaises(ValueError):official_link(link)
+        for raw in (b'<!DOCTYPE rss [<!ENTITY x "unsafe">]><rss/>',b'<html/>',b'x'*(LIMIT+1)):
+            with self.assertRaises(ValueError):parse_warning_feed(raw,"United Kingdom")
