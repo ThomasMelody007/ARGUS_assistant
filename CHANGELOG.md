@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose public GitHub metadata viewer in Git tools with default-off external gate, individual lookup confirmation and explicit unavailable states. No credentials or repository changes.
+
 - Add fixed public GitHub repository metadata lookup with explicit request consent, strict repository identity and no token, clone, writes or automatic upload. Actual public API smoke pending.
 
 - Record 255 verified Windows tests and scoped UK severe-weather milestone; add dedicated encrypted research specialist route and consent regression.

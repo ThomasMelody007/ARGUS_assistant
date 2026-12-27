@@ -20,12 +20,21 @@ class GitStatusPage(QWidget):
         self.refresh.clicked.connect(self.start)
         self.refresh.setEnabled(False)
         layout.addWidget(self.refresh)
+        public=QPushButton("Inspect public GitHub repository")
+        public.clicked.connect(self.open_public)
+        layout.addWidget(public)
         self.output=QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output,1)
         self.timer=QTimer(self)
         self.timer.setInterval(200)
         self.timer.timeout.connect(self.poll)
+
+    def open_public(self):
+        from .github_public_ui import PublicGitHubDialog
+        dialog=PublicGitHubDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def select(self):
         path=QFileDialog.getExistingDirectory(self,"Select local Git repository")
