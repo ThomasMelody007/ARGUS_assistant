@@ -7,6 +7,8 @@ class ForecastPage(QWidget):
         super().__init__()
         self.runtime=runtime
         self.future=None
+        self.workspace_locked=False
+        self.discard=False
         self.last_report=None
         layout=QVBoxLayout(self)
         self.status=QLabel("Research-only benchmark. Import chronological CSV with timestamp, feature and price. Each feature must have been available at its timestamp. No trading actions.")
@@ -42,9 +44,21 @@ class ForecastPage(QWidget):
         layout.addWidget(self.table,1)
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
-        self.timer.start(200)
+        self.timer.setInterval(200)
+
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        if locked:
+            self.discard=True
+            self.last_report=None
+            self.table.setRowCount(0)
+            self.metrics.setText("No evaluated dataset")
+            self.status.setText("Historical data preview cleared for privacy lock.")
+            if self.future is not None:self.future.cancel()
+        self.run_button.setEnabled(not locked and self.future is None)
 
     def explain(self):
+        if self.workspace_locked:return
         if self.last_report is None:
             self.status.setText("Evaluate a dataset before explaining the model.")
             return
@@ -54,18 +68,21 @@ class ForecastPage(QWidget):
         box.exec()
 
     def open_replay(self):
+        if self.workspace_locked:return
         from .paper_replay_ui import PaperReplayDialog
         dialog=PaperReplayDialog(self)
         dialog.exec()
         dialog.deleteLater()
 
     def open_correlation(self):
+        if self.workspace_locked:return
         from .market_correlation_ui import MarketCorrelationDialog
         dialog=MarketCorrelationDialog(self.runtime,self)
         dialog.exec()
         dialog.deleteLater()
 
     def open_history(self):
+        if self.workspace_locked:return
         from .forecast_history import ForecastHistory
         from .forecast_history_ui import ForecastHistoryDialog
         from .security import Credentials
@@ -75,6 +92,7 @@ class ForecastPage(QWidget):
         dialog.deleteLater()
 
     def open_anomalies(self):
+        if self.workspace_locked:return
         from .anomalies_ui import AnomalyDialog
         dialog=AnomalyDialog(self.runtime,self)
         dialog.exec()
@@ -82,17 +100,25 @@ class ForecastPage(QWidget):
         dialog.deleteLater()
 
     def run(self):
-        if self.future is not None:
+        if self.workspace_locked or self.future is not None:
             return
         path,_=QFileDialog.getOpenFileName(self,"Select historical research dataset","","CSV (*.csv)")
-        if path:
+        if path and not self.workspace_locked:
+            self.discard=False
             self.run_button.setEnabled(False)
             self.last_report=None
             self.status.setText("Evaluating chronological holdout locally…")
             self.future=self.runtime.tasks.submit(evaluate_file,path)
+            self.timer.start()
 
     def poll(self):
         if self.future is None or not self.future.done():
+            return
+        if self.discard or self.workspace_locked:
+            self.future=None
+            self.timer.stop()
+            self.run_button.setEnabled(not self.workspace_locked)
+            self.status.setText("Pending historical preview discarded.")
             return
         try:
             report=self.future.result()
@@ -111,4 +137,5 @@ class ForecastPage(QWidget):
             self.table.setRowCount(0)
             self.status.setText("Evaluation failed. Require at least 31 unique chronological rows, finite values, valid time zones and variable training features.")
         self.future=None
-        self.run_button.setEnabled(True)
+        self.timer.stop()
+        self.run_button.setEnabled(not self.workspace_locked)

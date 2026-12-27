@@ -54,6 +54,7 @@ class UnifiedHazardDialog(QDialog):
         controls = QHBoxLayout()
         reset = QPushButton("Reset view")
         globe = QCheckBox("Globe view")
+        self.globe_toggle=globe
         controls.addWidget(reset)
         controls.addWidget(globe)
         controls.addStretch()

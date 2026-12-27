@@ -1,9 +1,8 @@
 import time
 from PySide6.QtCore import QTimer, QUrl, Qt
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView, QDialog, QComboBox, QSpinBox, QMessageBox
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView, QHeaderView, QDialog, QComboBox, QSpinBox, QMessageBox
 from .osiris import Osiris, ObservationStore
-from .forecast_ui import ForecastPage
 from .earthquakes import EarthquakeClient
 from .cyber_catalog import CyberCatalogClient
 from .disasters import DisasterClient
@@ -14,6 +13,7 @@ class IntelligencePage(QWidget):
         self.runtime = runtime
         self.notify=notify
         self.watch=None
+        self.workspace_locked=False
         self.future = None
         self.last_request = None
         self.last_usgs = None
@@ -23,78 +23,90 @@ class IntelligencePage(QWidget):
         self.status = QLabel("OSIRIS data is not connected. Refresh makes read-only requests to the selected host.")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
-        self.origin = QLineEdit("https://www.osirisai.live")
+        map_actions=QHBoxLayout()
+        unified=QPushButton("Open native map / globe")
+        unified.clicked.connect(self.open_unified_map)
+        map_actions.addWidget(unified,2)
+        link=QPushButton("Open full OSIRIS map")
+        link.clicked.connect(self.open_map)
+        map_actions.addWidget(link,1)
+        layout.addLayout(map_actions)
+        self.origin=QLineEdit("https://www.osirisai.live")
         self.origin.setAccessibleName("OSIRIS origin")
-        layout.addWidget(self.origin)
-        self.refresh = QPushButton("Collect aggregate intelligence")
+        source=QHBoxLayout()
+        source.addWidget(self.origin,2)
+        self.refresh=QPushButton("Collect OSIRIS counts")
         self.refresh.clicked.connect(self.collect)
-        layout.addWidget(self.refresh)
-        self.usgs = QPushButton("Collect USGS earthquake counts (public feed)")
+        source.addWidget(self.refresh,1)
+        layout.addLayout(source)
+        public=QHBoxLayout()
+        self.usgs=QPushButton("USGS seismic counts")
         self.usgs.clicked.connect(self.collect_usgs)
-        layout.addWidget(self.usgs)
-        self.cyber = QPushButton("Collect CISA defensive vulnerability counts")
+        public.addWidget(self.usgs)
+        self.cyber=QPushButton("CISA vulnerability counts")
         self.cyber.clicked.connect(self.collect_cyber)
-        layout.addWidget(self.cyber)
-        catalog=QPushButton("Search CISA defensive vulnerability catalogue")
-        catalog.clicked.connect(self.open_cyber_catalog)
-        layout.addWidget(catalog)
-        self.disaster=QPushButton("Collect GDACS natural hazard counts")
+        public.addWidget(self.cyber)
+        self.disaster=QPushButton("GDACS hazard counts")
         self.disaster.clicked.connect(self.collect_disaster)
-        layout.addWidget(self.disaster)
-        self.table = QTableWidget(0,4)
+        public.addWidget(self.disaster)
+        layout.addLayout(public)
+        self.table=QTableWidget(0,4)
         self.table.setHorizontalHeaderLabels(["Metric","Count","Provider time (UTC)","Coverage / freshness"])
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.table.horizontalHeader().setStretchLastSection(True)
+        self.table.setMinimumHeight(174)
+        header=self.table.horizontalHeader()
+        header.setStretchLastSection(False)
+        header.setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(1,QHeaderView.ResizeMode.Fixed)
+        self.table.setColumnWidth(1,78)
         layout.addWidget(self.table,1)
-        self.detail = QLabel("Reported feed counts are not verified economic activity or market predictions.")
+        self.detail=QLabel("Reported feed counts are not verified economic activity or market predictions.")
         self.detail.setWordWrap(True)
         layout.addWidget(self.detail)
         if notify is not None:
+            watch_row=QHBoxLayout()
             self.watch_button=QPushButton("Configure session count-change alert")
             self.watch_button.clicked.connect(self.configure_watch)
-            layout.addWidget(self.watch_button)
+            watch_row.addWidget(self.watch_button)
             self.watch_status=QLabel("No session count-change watch enabled.")
             self.watch_status.setWordWrap(True)
             self.watch_status.setTextFormat(Qt.TextFormat.PlainText)
-            layout.addWidget(self.watch_status)
-        link = QPushButton("Open OSIRIS interactive map in browser")
-        link.clicked.connect(self.open_map)
-        layout.addWidget(link)
-        native = QPushButton("Open local seismic intelligence map")
-        native.clicked.connect(self.open_earthquake_map)
-        maps=QHBoxLayout()
-        maps.addWidget(native)
-        hazards=QPushButton("Open local multi-hazard intelligence map")
-        hazards.clicked.connect(self.open_hazards_map)
-        maps.addWidget(hazards)
-        layout.addLayout(maps)
-        unified=QPushButton("Open unified natural hazard map / globe")
-        unified.clicked.connect(self.open_unified_map)
-        layout.addWidget(unified)
-        history=QPushButton("Open stored observation history")
-        history.clicked.connect(self.open_history)
-        tools=QHBoxLayout()
-        tools.addWidget(history)
-        economics=QPushButton("UK economic releases")
-        economics.clicked.connect(self.open_economics)
-        tools.addWidget(economics)
-        warnings=QPushButton("UK weather warnings")
-        warnings.clicked.connect(self.open_uk_warnings)
-        layout.addLayout(tools)
-        weather_tools=QHBoxLayout()
-        weather_tools.addWidget(warnings)
-        space=QPushButton("Space weather (NOAA)")
-        space.clicked.connect(self.open_space_weather)
-        weather_tools.addWidget(space)
-        satellite=QPushButton("Earth imagery (NASA EPIC)")
-        satellite.clicked.connect(self.open_satellite)
-        weather_tools.addWidget(satellite)
-        layout.addLayout(weather_tools)
-        layout.addWidget(QLabel("Historical financial research"))
-        layout.addWidget(ForecastPage(runtime), 1)
+            watch_row.addWidget(self.watch_status,1)
+            layout.addLayout(watch_row)
+        for choices in (
+            (("Seismic map",self.open_earthquake_map),("GDACS hazard map",self.open_hazards_map),("CISA defensive catalogue",self.open_cyber_catalog)),
+            (("Observation history",self.open_history),("UK economic releases",self.open_economics),("UK weather warnings",self.open_uk_warnings)),
+            (("NOAA space weather",self.open_space_weather),("NASA Earth imagery",self.open_satellite),("Historical financial research",self.open_forecast)),
+        ):
+            row=QHBoxLayout()
+            for label,callback in choices:
+                button=QPushButton(label)
+                button.clicked.connect(callback)
+                row.addWidget(button,1)
+            layout.addLayout(row)
+        self.forecast_dialog=None
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
+
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        if locked:self.clear_watch()
+        if self.forecast_dialog is not None:
+            self.forecast_page.set_workspace_locked(locked)
+            if locked:self.forecast_dialog.reject()
+
+    def open_forecast(self):
+        if self.workspace_locked:return
+        from .forecast_ui import ForecastPage
+        if self.forecast_dialog is None:
+            self.forecast_dialog=QDialog(self)
+            self.forecast_dialog.setWindowTitle("ARGUS · Historical financial research")
+            self.forecast_dialog.resize(960,640)
+            layout=QVBoxLayout(self.forecast_dialog)
+            self.forecast_page=ForecastPage(self.runtime)
+            layout.addWidget(self.forecast_page)
+        self.forecast_dialog.exec()
 
     def clear_watch(self):
         self.watch=None

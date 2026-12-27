@@ -23,9 +23,9 @@ def main():
                 app.processEvents()
                 if not window.grab().save(str(target/(name+".png"))):
                     raise RuntimeError("Failed to render "+section)
-            from argus_assistant.earthquake_map_ui import EarthquakeMapDialog
-            globe=EarthquakeMapDialog(runtime,window)
-            globe.canvas.set_globe(True)
+            from argus_assistant.unified_map_ui import UnifiedHazardDialog
+            globe=UnifiedHazardDialog(runtime,window)
+            globe.globe_toggle.setChecked(True)
             globe.show()
             app.processEvents()
             if not globe.grab().save(str(target/"global-globe.png")):

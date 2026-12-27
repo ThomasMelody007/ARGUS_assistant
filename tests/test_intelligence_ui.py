@@ -138,3 +138,36 @@ def test_history_align_and_export_price_csv(tmp_path,monkeypatch):
     finally:
         page.close()
         runtime.close()
+
+
+def test_intelligence_forecast_is_lazy_and_privacy_clears_pending_report(tmp_path,monkeypatch):
+    from concurrent.futures import Future
+    from PySide6.QtWidgets import QDialog
+    from argus_assistant.osiris_ui import IntelligencePage
+    from argus_assistant.runtime import Runtime
+    from argus_assistant.config import Config
+    runtime=Runtime.start(Config(tmp_path))
+    page=IntelligencePage(runtime)
+    try:
+        assert page.forecast_dialog is None
+        monkeypatch.setattr(QDialog,"exec",lambda self:QDialog.DialogCode.Accepted)
+        page.open_forecast()
+        dialog=page.forecast_dialog
+        assert dialog is not None and not page.forecast_page.timer.isActive()
+        page.open_forecast()
+        assert page.forecast_dialog is dialog
+        future=Future()
+        assert future.set_running_or_notify_cancel()
+        page.forecast_page.future=future
+        page.forecast_page.last_report={"private":"fixture"}
+        page.set_workspace_locked(True)
+        page.set_workspace_locked(False)
+        future.set_result({"private":"late"})
+        page.forecast_page.poll()
+        assert page.forecast_page.last_report is None
+        assert page.forecast_page.table.rowCount()==0
+        assert page.forecast_page.run_button.isEnabled()
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

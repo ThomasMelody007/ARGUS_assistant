@@ -600,7 +600,7 @@ class MainWindow(QMainWindow):
             return
         self._locked=True
         self.today_panel.clear()
-        self.intelligence_page.clear_watch()
+        self.intelligence_page.set_workspace_locked(True)
         self.agents_page.set_workspace_locked(True)
         for research_page in (self.research_page,self.web_research_page,self.coding_page,self.git_status_page,self.memory_page):research_page.set_workspace_locked(True)
         for scheduled_page in (self.briefing_page,self.weekly_review_page,self.reminders_page,self.automation_page):scheduled_page.set_workspace_locked(True)
@@ -618,6 +618,7 @@ class MainWindow(QMainWindow):
 
     def unlock_workspace(self):
         self._locked=False
+        self.intelligence_page.set_workspace_locked(False)
         self.agents_page.set_workspace_locked(False)
         for research_page in (self.research_page,self.web_research_page,self.coding_page,self.git_status_page,self.memory_page):research_page.set_workspace_locked(False)
         for scheduled_page in (self.briefing_page,self.weekly_review_page,self.reminders_page,self.automation_page):scheduled_page.set_workspace_locked(False)
