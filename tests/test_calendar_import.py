@@ -26,7 +26,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:three@example.com
 DTSTART:20261226T090000Z
-RRULE:FREQ=MONTHLY
+RRULE:FREQ=MONTHLY;BYDAY=1MO
 SUMMARY:Recurring
 END:VEVENT
 END:VCALENDAR
@@ -39,8 +39,8 @@ class CalendarImportTests(unittest.TestCase):
             planner=Planner(root/"planner.db",Vault())
             path=root/"calendar.ics"
             path.write_text(FIXTURE,encoding="utf-8")
-            self.assertEqual(import_ics(planner,path),(1,0,2))
-            self.assertEqual(import_ics(planner,path),(0,1,2))
+            self.assertEqual(import_ics(planner,path,datetime(2026,12,27,tzinfo=timezone.utc)),(1,0,2))
+            self.assertEqual(import_ics(planner,path,datetime(2026,12,27,tzinfo=timezone.utc)),(0,1,2))
             rows=planner.list("event")
             self.assertEqual(rows[0]["title"],"Timed meeting")
             self.assertEqual(rows[0]["when"],"2026-12-26T09:00:00+00:00")
@@ -67,3 +67,25 @@ END:VCALENDAR
             self.assertEqual(import_ics(planner,path,now),(2,0,0))
             self.assertEqual(import_ics(planner,path,now),(0,2,0))
             self.assertEqual([r["when"] for r in planner.list("event")],["2026-12-28T09:00:00+00:00","2027-01-11T09:00:00+00:00"])
+
+    def test_month_end_import_and_deduplication(self):
+        fixture="""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ARGUS fixture//EN
+BEGIN:VEVENT
+UID:monthend@example.com
+DTSTART:20270131T090000Z
+RRULE:FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=3
+SUMMARY:Month end
+END:VEVENT
+END:VCALENDAR
+"""
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            planner=Planner(root/"planner.db",Vault())
+            path=root/"calendar.ics";path.write_text(fixture)
+            now=datetime(2027,1,1,tzinfo=timezone.utc)
+            self.assertEqual(import_ics(planner,path,now),(3,0,0))
+            self.assertEqual(import_ics(planner,path,now),(0,3,0))
+            self.assertEqual([r["when"] for r in planner.list("event")],
+                             ["2027-01-31T09:00:00+00:00","2027-02-28T09:00:00+00:00","2027-03-31T09:00:00+00:00"])

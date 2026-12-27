@@ -1,5 +1,6 @@
-"""Bounded daily/weekly timed iCalendar recurrence expansion."""
+"""Bounded daily/weekly/monthly/yearly timed iCalendar recurrence expansion."""
 from datetime import datetime,timedelta,timezone
+from calendar import monthrange
 
 DAYS=("MO","TU","WE","TH","FR","SA","SU")
 
@@ -13,19 +14,24 @@ def _one(rule,key,default=None):
         raise ValueError("Invalid recurrence parameter")
     return values[0]
 
+def _matches_monthday(day,monthdays):
+    last=monthrange(day.year,day.month)[1]
+    return day.day in monthdays or (day.day-last-1) in monthdays
+
+
 def expand(start,rule,excluded,now,days=90):
     """Return upcoming instances, respecting COUNT, UTC UNTIL and EXDATE.
 
-    Limited to daily/weekly rules over a bounded calendar-date range.
+    Limited to daily/weekly and date-based monthly/yearly rules over a bounded calendar-date range.
     Other rule shapes are rejected, not approximated.
     """
     if not aware(start) or not aware(now) or type(days) is not int or not 1<=days<=180:
         raise ValueError("Invalid recurrence window")
-    if set(rule)-{"FREQ","INTERVAL","COUNT","UNTIL","BYDAY","WKST"}:
+    if set(rule)-{"FREQ","INTERVAL","COUNT","UNTIL","BYDAY","WKST","BYMONTHDAY"}:
         raise ValueError("Unsupported recurrence parameter")
     freq=str(_one(rule,"FREQ","")).upper()
-    if freq not in ("DAILY","WEEKLY") or str(_one(rule,"WKST","MO")).upper()!="MO":
-        raise ValueError("Only daily and Monday-based weekly recurrence supported")
+    if freq not in ("DAILY","WEEKLY","MONTHLY","YEARLY") or str(_one(rule,"WKST","MO")).upper()!="MO":
+        raise ValueError("Unsupported frequency or week start")
     interval=int(_one(rule,"INTERVAL",1))
     count=_one(rule,"COUNT")
     count=int(count) if count is not None else None
@@ -43,6 +49,19 @@ def expand(start,rule,excluded,now,days=90):
             raise ValueError("Start is outside recurring weekdays")
     else:
         weekdays={start.weekday()}
+    monthdays=rule.get("BYMONTHDAY")
+    if monthdays is not None:
+        if freq!="MONTHLY" or not isinstance(monthdays,(list,tuple)) or not monthdays:
+            raise ValueError("Unsupported BYMONTHDAY rule")
+        # iCalendar parser provides integer-like values, not arbitrary text.
+        try:monthdays={int(value) for value in monthdays}
+        except (ValueError,TypeError):raise ValueError("Invalid month day")
+        if any(not -31<=value<=31 or value==0 for value in monthdays):
+            raise ValueError("Invalid month day")
+        if not _matches_monthday(start.date(),monthdays):
+            raise ValueError("Start is outside recurring month days")
+    else:
+        monthdays={start.day}
     exceptions=set()
     for value in excluded:
         if not aware(value):
@@ -62,8 +81,13 @@ def expand(start,rule,excluded,now,days=90):
         day=start.date()+timedelta(days=offset)
         if freq=="DAILY":
             if offset%interval:continue
-        elif ((day-first_week).days//7)%interval or day.weekday() not in weekdays:
-            continue
+        elif freq=="WEEKLY":
+            if ((day-first_week).days//7)%interval or day.weekday() not in weekdays:continue
+        elif freq=="MONTHLY":
+            months=(day.year-start.year)*12+day.month-start.month
+            if months%interval or not _matches_monthday(day,monthdays):continue
+        else:
+            if (day.year-start.year)%interval or (day.month,day.day)!=(start.month,start.day):continue
         occurrence=datetime.combine(day,start.timetz())
         if offset==0:occurrence=start
         utc=occurrence.astimezone(timezone.utc)

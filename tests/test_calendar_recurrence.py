@@ -20,3 +20,24 @@ class RecurrenceTests(unittest.TestCase):
         for rule in ({"FREQ":["SECONDLY"]},{"FREQ":["WEEKLY"],"BYMONTH":[1]},{"FREQ":["DAILY"],"COUNT":[0]},{"FREQ":["WEEKLY"],"BYDAY":["TU"]}):
             with self.assertRaises(ValueError):expand(start,rule,[],start)
         with self.assertRaises(ValueError):expand(start,{"FREQ":["DAILY"]},[],start.replace(year=2050))
+
+    def test_monthly_skips_nonexistent_day_and_counts_valid_instances(self):
+        start=datetime(2027,1,31,9,tzinfo=timezone.utc)
+        rows=expand(start,{"FREQ":["MONTHLY"],"COUNT":[3]},[],start,days=180)
+        self.assertEqual([(v.month,v.day) for v in rows],[(1,31),(3,31),(5,31)])
+
+    def test_month_end_rule_and_exdate(self):
+        start=datetime(2027,1,31,9,tzinfo=timezone.utc)
+        excluded=[datetime(2027,2,28,9,tzinfo=timezone.utc)]
+        rows=expand(start,{"FREQ":["MONTHLY"],"BYMONTHDAY":[-1],"COUNT":[3]},excluded,start)
+        self.assertEqual([(v.month,v.day) for v in rows],[(1,31),(3,31)])
+        for rule in ({"FREQ":["DAILY"],"BYMONTHDAY":[31]},{"FREQ":["MONTHLY"],"BYMONTHDAY":[0]},
+                     {"FREQ":["MONTHLY"],"BYDAY":["1MO"]},{"FREQ":["MONTHLY"],"BYMONTHDAY":[1]}):
+            with self.assertRaises(ValueError):expand(start,rule,[],start)
+
+    def test_yearly_leap_day_not_shifted(self):
+        start=datetime(2024,2,29,9,tzinfo=timezone.utc)
+        now=datetime(2028,1,1,tzinfo=timezone.utc)
+        rows=expand(start,{"FREQ":["YEARLY"],"COUNT":[2]},[],now)
+        self.assertEqual(rows,[datetime(2028,2,29,9,tzinfo=timezone.utc)])
+        self.assertEqual(expand(start,{"FREQ":["YEARLY"],"COUNT":[1]},[],now),[])
