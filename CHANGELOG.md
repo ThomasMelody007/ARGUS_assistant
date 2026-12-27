@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add a local statement closing-balance comparison for one explicitly selected recorded account, exact Decimal arithmetic, date cut-off and currency isolation. No automatic reconciliation, adjustment or data transfer.
+
 - Add topic-selected GDELT international headline metadata, publisher/link validation, retrieval and index timestamps, separately approved browser links, and optional cached daily briefing summaries. No publisher pages, images, private queries, or automatic retrieval; provider smoke added.
 
 - Add individually approved TrueLayer Data v3 asynchronous transaction data request and status preview. Bounded historical range, fixed read-only data paths, masked ephemeral request UUID, separate consent, no auto-polling, completed results discarded until monetary schema verified.

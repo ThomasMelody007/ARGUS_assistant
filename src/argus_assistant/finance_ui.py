@@ -77,6 +77,9 @@ class FinancePage(QWidget):
         ofx=QPushButton("Import OFX 2")
         ofx.clicked.connect(self.import_ofx)
         controls.addWidget(ofx)
+        reconcile=QPushButton("Compare statement balance")
+        reconcile.clicked.connect(self.open_reconciliation)
+        controls.addWidget(reconcile)
         layout.addLayout(controls)
         self.auto_category = QCheckBox("Fill blank categories from matching account history")
         self.auto_category.setToolTip("Opt-in for new transactions and CSV imports. Only unambiguous earlier manually labelled matches are used.")
@@ -89,6 +92,14 @@ class FinancePage(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(200)
+
+    def open_reconciliation(self):
+        ident=self.accounts.currentData()
+        if not ident or self.future is not None:return
+        from .reconciliation_ui import ReconciliationDialog
+        dialog=ReconciliationDialog(self.service(),ident,self.currency_by_id[ident],self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_exchange(self):
         from .exchange_rates_ui import ExchangeRatesDialog

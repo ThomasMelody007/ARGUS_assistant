@@ -202,3 +202,27 @@ def test_overview_separates_currencies_and_clears_missing_data(tmp_path):
         page.overview.clear()
         assert all(v.text()=="—" for v in page.overview.values)
     finally:page.close()
+
+
+def test_statement_comparison_requires_review_and_clears_stale_output(tmp_path):
+    from PySide6.QtCore import QDate
+    from argus_assistant.reconciliation_ui import ReconciliationDialog
+    ledger=Ledger(tmp_path/'finance.db',Vault())
+    account=ledger.add_account('Cash','GBP','100')
+    ledger.add_transaction(account,'2000-01-01','First','-10')
+    ledger.add_transaction(account,'2000-01-03','Later','-5')
+    dialog=ReconciliationDialog(ledger,account,'GBP')
+    try:
+        dialog.day.setDate(QDate(2000,1,2))
+        dialog.balance.setText('89.50')
+        dialog.compare()
+        assert 'Confirm account' in dialog.output.toPlainText()
+        dialog.review.setChecked(True)
+        dialog.compare()
+        assert 'GBP -0.50' in dialog.output.toPlainText()
+        assert 'Later-dated rows excluded: 1' in dialog.output.toPlainText()
+        assert not dialog.review.isChecked()
+        dialog.balance.setText('90.00')
+        assert not dialog.output.toPlainText()
+        assert len(ledger.transactions(account))==2
+    finally:dialog.close()

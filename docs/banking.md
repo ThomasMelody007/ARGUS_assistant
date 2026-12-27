@@ -24,3 +24,7 @@ Additional official references:
 - https://docs.truelayer.com/reference/connected-accounts-get-transactions-request
 
 Next: verify the exact settled/pending item schema against official examples or an authorised sandbox response, then add strict amount/date validation and independently approved reconciliation/import. Full production eligibility, consent, credentials, testing and regulatory review are external prerequisites.
+
+## Manual statement comparison
+
+Finance → Compare statement balance compares one selected recorded account with a manually entered same-currency posted closing balance, using its undated opening balance plus records up to the selected date. Confirm the opening balance and dates match your statement before comparing. Later dates are excluded and counted. A matching balance is not proof that individual transactions reconcile. This action is local, read-only and transient.

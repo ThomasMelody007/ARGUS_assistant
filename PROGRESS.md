@@ -22,6 +22,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Local statement closing-balance comparison implemented in Finance: user-entered signed closing amount, selected account/date, opening-balance caveat, exact difference and later-date exclusion. Actual encrypted snapshot backend regression passed; Qt fixture pending. Neither ledger mutation nor live bank reconciliation is performed.
+
 - Added international news topic preview from official GDELT DOC API, fixed broad topics, HTTPS publisher URL validation, capped metadata only, explicit lookup/open consent and optional cache-only daily briefing. Two backend and nine briefing tests passed; Windows and actual GDELT availability pending. Official docs https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/ and terms https://www.gdeltproject.org/about.html . No article-body/image retrieval or content verification.
 
 - TrueLayer Data v3 transaction retrieval job and status preview implemented from official create/get references. Explicit independent approval, fixed endpoints, bounded date/page limits, no automated polling, no transaction payment or import path. Four backend tests passed; desktop fixture pending. The accessible official reference did not expose monetary item schema; completed payloads discarded pending verified schema and authorised sandbox.
