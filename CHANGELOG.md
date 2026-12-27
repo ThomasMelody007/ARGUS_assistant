@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add Coding local-model task selector and new-code draft action. Provide optional user requirements, explicit source excerpts and editable chat handoff; nothing is automatically sent, written or executed.
+
 - Add bounded reviewable coding task drafts for code generation, explanation, debugging, review and documentation, without executing source or sending prompts automatically.
 
 - Record 230 verified Windows tests, including local project creation and encrypted preferences, and add a real pytest subprocess regression in addition to unittest.

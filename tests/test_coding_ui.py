@@ -54,3 +54,31 @@ def test_create_project_with_confirmation(tmp_path,monkeypatch):
         page.timer.stop()
         page.close()
         runtime.close()
+
+def test_coding_task_draft_handoff(tmp_path,monkeypatch):
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path/'app'))
+    root=tmp_path/'project';root.mkdir()
+    (root/'example.py').write_text("print('hello')")
+    prompts=[]
+    page=CodingPage(runtime,prompts.append)
+    try:
+        monkeypatch.setattr(QInputDialog,'getMultiLineText',lambda *args:("A standard library CLI",True))
+        page.prepare_generation()
+        assert "A standard library CLI" in prompts[0]
+        page.inspect_project(str(root))
+        page.future.result(timeout=5)
+        page.poll()
+        page.files.setCurrentRow(0)
+        page.task.setCurrentText("Explain selected code")
+        page.prepare_review()
+        assert "Explain the selected source" in prompts[1]
+        assert "print('hello')" in prompts[1]
+        assert "Nothing was sent" in page.info.text()
+        monkeypatch.setattr(QInputDialog,'getMultiLineText',lambda *args:("",False))
+        page.prepare_review()
+        assert len(prompts)==2
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()
