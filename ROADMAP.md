@@ -422,10 +422,10 @@ Integrate global situational awareness into ARGUS Assistant.
 - [x] Stage 12 — Natural disaster monitoring.
 - [x] Stage 13 — Severe weather intelligence.
 - [ ] Stage 14 — Geopolitical event monitoring.
-- [ ] Stage 15 — International news intelligence. (GDELT topic metadata, source/date and cached briefing implemented; pending live and Windows checks.)
+- [ ] Stage 15 — International news intelligence. (GDELT topic metadata, source/date and cached briefing implemented; initial live request 52188663152 returned HTTP 429; Windows pending.)
 - [ ] Stage 16 — Cyber threat intelligence. (Actual CISA KEV counts, searchable remediation catalogue verified; broader threat intelligence remains open.)
 - [ ] Stage 17 — Global supply chain intelligence.
-- [ ] Stage 18 — Energy and commodity intelligence.
+- [ ] Stage 18 — Energy and commodity intelligence. (World Bank monthly Pink Sheet preview implemented; live workbook and Windows UI pending.)
 - [x] Stage 19 — Historical intelligence storage.
 - [x] Stage 20 — Intelligence notifications. (Session opt-in source-count watch, manual collection only; Windows 52186637873 passed. Broader background intelligence alerts remain open.)
 - [x] Stage 21 — Global intelligence briefing integration.

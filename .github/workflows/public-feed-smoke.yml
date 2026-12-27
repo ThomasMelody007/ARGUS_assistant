@@ -17,6 +17,7 @@ on:
       - 'src/argus_assistant/satellite.py'
       - 'src/argus_assistant/exchange_rates.py'
       - 'src/argus_assistant/international_news.py'
+      - 'src/argus_assistant/commodities.py'
       - '.github/workflows/public-feed-smoke.yml'
 permissions:
   contents: read
@@ -328,4 +329,28 @@ jobs:
           assert preview.headlines, "No supported recent international article links returned"
           assert len(preview.headlines)+preview.omitted <= 20
           print(f"GDELT returned {len(preview.headlines)} validated article links; {preview.omitted} omitted")
+          PY
+
+
+  world-bank-commodities:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install "openpyxl>=3.1,<4"
+      - name: Verify actual monthly commodity workbook
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.commodities import CommodityClient
+          preview=CommodityClient().fetch(approved=True)
+          assert any(row.name=="Crude oil, Brent" for row in preview.series)
+          assert any(row.name=="Gold" for row in preview.series)
+          for row in preview.series:
+              assert len(row.prices)>=12
+              print(f"{row.name}: {len(row.prices)} monthly observations, latest {row.prices[-1].period}, unit {row.unit}")
           PY

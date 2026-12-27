@@ -87,7 +87,12 @@ class IntelligencePage(QWidget):
             layout.addLayout(row)
         news=QPushButton("International news coverage")
         news.clicked.connect(self.open_world_news)
-        layout.addWidget(news)
+        row=QHBoxLayout()
+        row.addWidget(news,1)
+        commodities=QPushButton("World Bank commodity prices")
+        commodities.clicked.connect(self.open_commodities)
+        row.addWidget(commodities,1)
+        layout.addLayout(row)
         self.forecast_dialog=None
         self.world_news_dialog=None
         self.timer = QTimer(self)
@@ -102,6 +107,13 @@ class IntelligencePage(QWidget):
         if self.forecast_dialog is not None:
             self.forecast_page.set_workspace_locked(locked)
             if locked:self.forecast_dialog.reject()
+
+    def open_commodities(self):
+        if self.workspace_locked:return
+        from .commodities_ui import CommodityDialog
+        dialog=CommodityDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_world_news(self):
         if self.workspace_locked:return

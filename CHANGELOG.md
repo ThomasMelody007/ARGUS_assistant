@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add opt-in World Bank Pink Sheet monthly commodity price preview with validated workbook/units, bounded completed-month history, missing-month coverage, exact month/year comparisons and attribution. No live-price claims, forecasts or portfolio mutations.
+
 - Expand supported all-day ICS recurrence as dated events, preserving exclusive end dates, date-only UNTIL and EXDATE, COUNT, the 90-day window and duplicate protection. Unsupported series remain rejected.
 
 - Add a local statement closing-balance comparison for one explicitly selected recorded account, exact Decimal arithmetic, date cut-off and currency isolation. No automatic reconciliation, adjustment or data transfer.
