@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add fixed official ONS CPI annual inflation (D7G7/MM23) and real GDP quarterly growth (IHYQ/UKEA) adapters, bounded published-release snapshots, release/retrieval provenance, and public-vintage history. Current revised historical values are not point-in-time backtest data. Public live smoke and UI pending.
+
 - Expose disabled-by-default encrypted memory-vector retention and independent clear control in semantic search. Every search remains individually approved; retained derived vectors are included in encrypted memory DB backups and invalidated on source edits/deletion. Research vectors remain session-only.
 
 - Add encrypted opt-in memory vector snapshot keyed to exact approved excerpts and installed model digest. Atomic source mutation invalidates vectors; revision/clear epoch prevents stale in-flight writes. No query or plaintext excerpt cached. Filter known embedding models from automatic chat recommendations. UI wiring pending.

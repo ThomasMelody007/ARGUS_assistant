@@ -9,6 +9,7 @@ on:
       - 'src/argus_assistant/market_quotes.py'
       - 'src/argus_assistant/weather.py'
       - 'src/argus_assistant/disasters.py'
+      - 'src/argus_assistant/economic_data.py'
       - '.github/workflows/public-feed-smoke.yml'
 permissions:
   contents: read
@@ -143,4 +144,25 @@ jobs:
           rows=DisasterClient().fetch(approved=True)
           assert len(rows)==7 and all(type(r.count) is int and r.count>=0 for r in rows)
           print("GDACS live aggregate event feed passed schema validation.")
+          PY
+
+  ons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify official ONS published economic time-series
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.economic_data import EconomicClient
+          client=EconomicClient()
+          for key in ("CPI","GDP"):
+              rows=client.fetch(key,approved=True)
+              assert 1<=len(rows)<=24
+              print(f"ONS {key}: {len(rows)} validated periods, latest {rows[-1].period}; release {rows[-1].release_at}")
           PY
