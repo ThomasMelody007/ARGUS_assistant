@@ -1,6 +1,6 @@
 # Authorised Open Banking preview (development)
 
-Finance → Authorised bank balance preview supports individually authorised read-only TrueLayer Data v3 connected-account discovery and balance requests. This is not a complete Open Banking integration, OAuth registration, background sync or regulated account-information service.
+Finance → Authorised bank data preview supports individually authorised read-only TrueLayer Data v3 connected-account discovery , balance requests and transaction-request status checks. This is not a complete Open Banking integration, OAuth registration, background sync or regulated account-information service.
 
 Requirements: your own eligible TrueLayer Data v3 registration, completed provider consent/authorisation flow, authorised Connection-Id and connected account ID, and a short-lived client-credentials bearer token scoped for data access. Enable external requests in ARGUS Settings. Never paste credentials into chat, GitHub or logs. Use the masked desktop fields; they are cleared when the request begins. Sandbox is the default and test data is labelled. Production is a separate explicit selection. This app does not initiate a bank authorisation journey, obtain tokens, bypass consent, request additional scopes or initiate payments.
 
@@ -17,4 +17,10 @@ Official references:
 - https://docs.truelayer.com/docs/get-all-user-accounts
 - https://docs.truelayer.com/docs/data-v3-errors
 
-Next: authorised settled transaction retrieval, with strict schema validation and independently approved reconciliation/import. Full production eligibility, consent, credentials, testing and regulatory review are external prerequisites.
+Transaction retrieval status uses the documented Data v3 asynchronous POST to `/v3/connected-accounts/{account_id}/transactions/requests` (creates a read-only data retrieval job; it is not a payment), then independently approved GET to the same path with the returned request UUID appended. The date range is local-selected, inclusive, capped at 91 days, and limited to the past or present. Only one page of up to 50 items is requested; no auto-poll or paging. Credentials are cleared after each action. The masked request ID and status remain only until the dialog closes or environment changes. Completed result payloads are deliberately discarded; the public reference confirms the status envelope but the item-level amount/status schema was not available in the accessible documentation. No monetary transaction rows are inferred or imported.
+
+Additional official references:
+- https://docs.truelayer.com/reference/connected-accounts-create-transactions-request
+- https://docs.truelayer.com/reference/connected-accounts-get-transactions-request
+
+Next: verify the exact settled/pending item schema against official examples or an authorised sandbox response, then add strict amount/date validation and independently approved reconciliation/import. Full production eligibility, consent, credentials, testing and regulatory review are external prerequisites.

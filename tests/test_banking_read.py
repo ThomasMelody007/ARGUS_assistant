@@ -49,3 +49,29 @@ class TestBankingRead(unittest.TestCase):
         for invalid in ({"items":[item,item]}, {"items":[{**item,"id":"../private"}]}, {"items":[{**item,"currency":"JPY"}]}):
             with self.assertRaises(ValueError):
                 parse_accounts(invalid,"sandbox")
+
+    def test_transaction_request_status_transport_never_exposes_result(self):
+        from argus_assistant.banking_read import BankTransactionRequestClient
+        ident='f61c0ec7-0f83-414e-8e5f-aace86e0ed35'
+        client=BankTransactionRequestClient()
+        with patch('argus_assistant.banking_read.http.client.HTTPSConnection') as conn:
+            with self.assertRaises(PermissionError):client.create('sandbox','fixture-token','conn','acct','2025-01-01','2025-01-02')
+            with self.assertRaises(ValueError):client.create('sandbox','fixture-token','conn','acct','2025-01-01','2025-05-01',approved=True)
+            with self.assertRaises(ValueError):client.status('sandbox','fixture-token','conn','acct','../payments',approved=True)
+            conn.assert_not_called()
+            response=conn.return_value.getresponse.return_value
+            response.status=202
+            response.read.return_value=json.dumps({'id':ident,'status':'pending'}).encode()
+            row=client.create('sandbox','fixture-token','conn','acct','2025-01-01','2025-01-02',approved=True)
+            self.assertEqual(row.status,'pending')
+            args=conn.return_value.request.call_args
+            self.assertEqual(args.args,('POST','/v3/connected-accounts/acct/transactions/requests'))
+            self.assertEqual(json.loads(args.kwargs['body']),{'from':'2025-01-01','to':'2025-01-02','page_size':50})
+            response.status=200
+            response.read.return_value=json.dumps({'id':ident,'status':'completed','result':{'private':'secret bank data'}}).encode()
+            result=client.status('sandbox','fixture-token','conn','acct',ident,approved=True)
+            self.assertEqual(result.status,'completed')
+            self.assertNotIn('secret bank data',repr(result))
+            self.assertEqual(conn.return_value.request.call_args.args,('GET',f'/v3/connected-accounts/acct/transactions/requests/{ident}'))
+            response.read.return_value=json.dumps({'id':'200552da-13da-43c5-a9b0-04ee1502ac57','status':'completed','result':{}}).encode()
+            with self.assertRaises(BankUnavailable):client.status('sandbox','fixture-token','conn','acct',ident,approved=True)

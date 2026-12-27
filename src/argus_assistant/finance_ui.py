@@ -22,7 +22,7 @@ class FinancePage(QWidget):
         refresh.clicked.connect(self.refresh)
         layout.addWidget(refresh)
         if runtime is not None:
-            banking=QPushButton("Authorised bank balance preview")
+            banking=QPushButton("Authorised bank data preview")
             banking.clicked.connect(self.open_banking)
             layout.addWidget(banking)
             exchange=QPushButton("ECB reference rates / currency conversion")
