@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add individually approved, named minimal project snapshots to encrypted Memory from static analysis. Save timestamp and aggregate counts only, not paths, source, dependency details or diagnostics.
+
 - Add individually confirmed local-AI context for saved alarms and weekly routines, excluding notification history and identifying local wall-clock schedules and in-app delivery limitations. Default to declining all new saved-record context prompts.
 
 - Expose accessible recorded asset-type allocation bar chart, with readable per-currency totals, missing-price counts and zero-total state; no FX or provider lookup.

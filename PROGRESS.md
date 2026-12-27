@@ -256,3 +256,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added currency-separated recorded asset allocation chart in portfolio tracking and actual encrypted-fixture Qt regression (25/75 bars, missing and zero prices). Windows UI verification pending.
 
 - Routine schedule context emits saved one-time UTC or local weekday/time, never notification history. Local encrypted fixture test passed. Windows selection/consent test pending; quiet notification controls and package verified in 271-test build 52117494622.
+
+- Static project overview can save an explicitly named and previewed aggregate snapshot into encrypted Memory; paths, filenames, source text, dependencies and individual issues excluded. Backend tests pass; desktop persistence/denial tests pending.

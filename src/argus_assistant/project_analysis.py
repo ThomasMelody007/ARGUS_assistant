@@ -59,3 +59,20 @@ def format_analysis(report):
         "No code executed. Syntax checks are not correctness or security checks. Other languages are counted, not parsed.",
     ]
     return "\n".join(lines)
+
+
+def memory_summary(report, captured_at):
+    """Minimal statistics for an explicitly named encrypted project memory."""
+    from datetime import timezone
+    if captured_at.tzinfo is None or captured_at.utcoffset() is None:
+        raise ValueError("Snapshot time must include a timezone.")
+    lines = [
+        "Saved bounded static project snapshot (not live; not a security/correctness assessment).",
+        f"Captured UTC: {captured_at.astimezone(timezone.utc).isoformat()}",
+        f"Eligible source files: {report.available_files} (bounded inventory)",
+        "Language counts: " + ", ".join(f"{language}: {count}" for language,count in report.by_language),
+        f"Python files reviewed: {report.python_reviewed}; omitted: {report.python_omitted}; unreadable: {report.unreadable}",
+        f"Syntax or static analysis issue count: {len(report.syntax_issues)}",
+        "No project path, filenames, source, dependency details or issue messages included. No code executed.",
+    ]
+    return "\n".join(lines)
