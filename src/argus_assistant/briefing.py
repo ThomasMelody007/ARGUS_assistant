@@ -3,11 +3,11 @@ from .recurring import potential_recurring
 from .system_monitor import Sampler
 from .planner import event_on_date,event_time_label
 
-BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics", "benchmark", "partners"))
+BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics", "benchmark", "partners", "graph"))
 
 EXTERNAL_SECTIONS = ("Weather", "Email", "News", "Travel", "Banking", "Investments", "Fitness", "Global intelligence")
 
-def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None, economics=None, benchmark=None, partners=None):
+def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None, economics=None, benchmark=None, partners=None, graph=None):
     sections = BRIEFING_SECTIONS if sections is None else frozenset(sections)
     if not sections.issubset(BRIEFING_SECTIONS):
         raise ValueError("Unknown briefing section")
@@ -123,6 +123,11 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             lines += capped([describe(snapshot,now) for snapshot in partners.list()]) or ["No saved partner snapshots."]
         except Exception:
             lines.append("Encrypted partner dashboard unavailable.")
+    if "graph" in sections:
+        lines += ["", "Outlook · approved previously fetched session metadata"]
+        for preview in graph or ():
+            lines.append(preview.summary(now))
+        if not graph:lines.append("No session previews available. Fetch an approved Outlook preview first.")
     if "unavailable" in sections:
         lines += ["", "Not connected or implemented in this build:"]
         lines += [f"• {section}" for section in EXTERNAL_SECTIONS if (section != "Weather" or ("weather" in sections and weather is None)) and (section != "Banking" or ledger is None) and (section != "Investments" or portfolio is None) and (section != "Global intelligence" or intelligence is None or "intelligence" not in sections)]

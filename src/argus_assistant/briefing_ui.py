@@ -15,9 +15,10 @@ from .forecast_history import ForecastHistory
 from .integrations import SnapshotArchive
 
 class BriefingPage(QWidget):
-    def __init__(self, runtime, speak_callback):
+    def __init__(self, runtime, speak_callback, graph_previews=None):
         super().__init__()
         self.runtime = runtime
+        self.graph_previews=graph_previews if graph_previews is not None else {}
         self.speak_callback = speak_callback
         self.future = None
         self.weather_future = None
@@ -73,6 +74,8 @@ class BriefingPage(QWidget):
         layout.addWidget(self.include_benchmark)
         self.include_partners=QCheckBox("Include saved ARGUS partner metrics for this run only")
         layout.addWidget(self.include_partners)
+        self.include_graph=QCheckBox("Include recent Outlook session previews for this run only")
+        layout.addWidget(self.include_graph)
         self.generate = QPushButton("Generate briefing")
         self.generate.clicked.connect(self.start)
         layout.addWidget(self.generate)
@@ -131,11 +134,17 @@ class BriefingPage(QWidget):
         if include_partners:
             self.include_partners.setChecked(False)
             include_partners=QMessageBox.question(self,"Approve ARGUS partner summary","Include saved imported partner aggregate metrics in this briefing only?",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes
+        graph=()
+        if not scheduled and self.include_graph.isChecked():
+            self.include_graph.setChecked(False)
+            if QMessageBox.question(self,"Approve Outlook briefing","Include previously fetched mail subjects, sender names and calendar metadata in this local briefing only?",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
+                graph=tuple(self.graph_previews.values())
         self.generate.setEnabled(False)
         self.info.setText("Collecting local information…")
         sections={key for key,box in self.sections.items() if box.isChecked()} | {"unavailable"}
         if include_benchmark:sections.add("benchmark")
         if include_partners:sections.add("partners")
+        if graph:sections.add("graph")
         compact=self.compact.isChecked()
         weather=self.weather if "weather" in sections else None
         def work():
@@ -158,7 +167,7 @@ class BriefingPage(QWidget):
             economics=EconomicStore(self.runtime.config.root/"economics.db") if "economics" in sections else None
             benchmark=ForecastHistory(self.runtime.config.root/"forecast.db",Credentials()) if include_benchmark else None
             partners=SnapshotArchive(self.runtime.config.root/"integrations.db",Credentials()) if include_partners else None
-            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable,sections=sections,compact=compact,intelligence=intelligence,economics=economics,benchmark=benchmark,partners=partners)
+            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable,sections=sections,compact=compact,intelligence=intelligence,economics=economics,benchmark=benchmark,partners=partners,graph=graph)
         self.future = self.runtime.tasks.submit(work)
 
     def poll(self):

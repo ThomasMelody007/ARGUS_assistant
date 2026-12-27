@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add optional read-only Microsoft Graph Outlook unread-mail and calendar metadata previews using separately authorized short-lived delegated tokens, bounded single-page reads, in-memory-only retention, lock clearing and manual briefing inclusion. Live account verification and full OAuth sign-in remain outstanding.
+
 - Add recognition/speech activity animation and fixed voice-to-Windows utility review via the existing approval path. Report when the local chat submission is rejected instead of incorrectly claiming it started.
 
 - Add bounded opt-in configurable local wake phrase sessions (Hey ARGUS by default), one-question capture and review, explicit microphone indication, cancellation and privacy-lock discard of pending recognition. No always-listening mode or automatic AI request. Physical Vosk and microphone verification remains open.
