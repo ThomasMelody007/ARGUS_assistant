@@ -154,3 +154,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Verified ONS economics UI/briefing and trailing-window anomalies in Windows 52112113438 (214 tests), 52112239984 (215) and 52112388692 (219). Checked anomaly detection for imported research data only. Test runner now distinguishes empty discovery (unittest and pytest) from successful tests.
 
 - Real local Python 3.12 test revealed empty unittest discovery returns 5, not 0. Corrected status detection; all four runner tests now pass. Previous intermediate commit had the failed regression; correction follows immediately.
+
+- Added fixed Python starter scaffold (app, README, ignore file and executable unittest fixture). Explicit consent and non-overwriting writes; preserves existing paths and retains any partially written new folder for inspection. Two local tests passed including actual generated-project test through approved runner. Desktop flow pending.

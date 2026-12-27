@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add approved local standard-library Python starter creation with exact file preview, non-overwriting writes, no automatic execution/install/Git push and a real generated-project test.
+
 - Correct empty unittest discovery handling for Python runtimes returning exit code 5 instead of 0; real subprocess regression passes.
 
 - Distinguish empty test discovery from success, and make interpreter dependency requirements clear. Verified 219-test Windows build and marked historical anomaly research checked.
