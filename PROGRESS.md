@@ -212,3 +212,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added optional per-run historical benchmark briefing section, separately confirmed and never read in scheduled runs. Shows saved dataset fingerprint, input dates, held-out error/zero baseline and coverage; encrypted storage failure shown and no predictive claims. Backend regression passed; dedicated scheduled/manual UI test pending.
 
 - Added dedicated Qt benchmark-briefing regression using a real generated historical CSV and encrypted saved report; checks scheduled/declined runs do not read credentials, manual approval includes exact source fingerprint and resets checkbox. Windows CI pending.
+
+- Documented provider-specific terms and scope in docs/weather-intelligence.md and README. NOAA actual observed fractional Kp and freshness passed nine-job run 52115360252; Met Office nonempty real warning links remain unverified because live RSS was empty. No emergency monitoring guarantee.

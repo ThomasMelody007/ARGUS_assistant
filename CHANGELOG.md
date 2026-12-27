@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Document official Met Office and NOAA sources, attribution, direct-link restrictions, actual live smoke verification and coverage boundaries.
+
 - Add actual encrypted historical benchmark briefing regression proving scheduled and declined runs never access the vault; confirmed manual runs include source provenance.
 
 - Add per-run approved historical benchmark briefing section with retained source fingerprint, date range, baseline comparison and observed accuracy/coverage. Never automatically included in scheduled briefings.
