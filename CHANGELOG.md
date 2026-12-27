@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add individually approved World Bank annual container port throughput and merchandise trade/GDP previews for selected economies, with exact source-year comparisons and explicit missing years. No live congestion, shipment or risk-score claims. Close commodity and trade dialogs on workspace lock.
+
 - Add opt-in World Bank Pink Sheet monthly commodity price preview with validated workbook/units, bounded completed-month history, missing-month coverage, exact month/year comparisons and attribution. No live-price claims, forecasts or portfolio mutations.
 
 - Support monthly plain/ordinal weekdays in bounded timed and all-day ICS expansion; retain positive sub-day timed DURATION, reject conflicting or floating ends and unsupported nominal day/week durations.

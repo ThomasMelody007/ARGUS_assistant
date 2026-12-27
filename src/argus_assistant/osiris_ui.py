@@ -92,9 +92,13 @@ class IntelligencePage(QWidget):
         commodities=QPushButton("World Bank commodity prices")
         commodities.clicked.connect(self.open_commodities)
         row.addWidget(commodities,1)
+        trade=QPushButton("Supply-chain indicators")
+        trade.clicked.connect(self.open_trade_history)
+        row.addWidget(trade,1)
         layout.addLayout(row)
         self.forecast_dialog=None
         self.world_news_dialog=None
+        self.trade_dialog=self.commodity_dialog=None
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
@@ -104,6 +108,8 @@ class IntelligencePage(QWidget):
         if locked:
             self.clear_watch()
             if self.world_news_dialog is not None:self.world_news_dialog.reject()
+            for dialog in (self.trade_dialog,self.commodity_dialog):
+                if dialog is not None:dialog.reject()
         if self.forecast_dialog is not None:
             self.forecast_page.set_workspace_locked(locked)
             if locked:self.forecast_dialog.reject()
@@ -112,8 +118,21 @@ class IntelligencePage(QWidget):
         if self.workspace_locked:return
         from .commodities_ui import CommodityDialog
         dialog=CommodityDialog(self.runtime,self)
-        dialog.exec()
-        dialog.deleteLater()
+        self.commodity_dialog=dialog
+        try:dialog.exec()
+        finally:
+            self.commodity_dialog=None
+            dialog.deleteLater()
+
+    def open_trade_history(self):
+        if self.workspace_locked:return
+        from .trade_history_ui import TradeHistoryDialog
+        dialog=TradeHistoryDialog(self.runtime,self)
+        self.trade_dialog=dialog
+        try:dialog.exec()
+        finally:
+            self.trade_dialog=None
+            dialog.deleteLater()
 
     def open_world_news(self):
         if self.workspace_locked:return

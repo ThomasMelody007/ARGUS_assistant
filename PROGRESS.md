@@ -22,6 +22,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- World Bank WDI annual supply-chain indicators: UNCTAD container port traffic (TEU) and WTO/World Bank merchandise trade (% of GDP), selected public economies, previous 10 completed calendar years, bounded JSON and identity/coverage checks. Sources https://data.worldbank.org/indicator/IS.SHP.GOOD.TU and https://data.worldbank.org/indicator/TG.VAL.TOTL.GD.ZS ; API https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures . No current congestion or shipment count claim. Targeted fixtures and public/Windows smoke added; actual checks pending.
+
 - World Bank monthly energy/commodity workbook preview implemented from the published December 2026 link, using bounded XLSX parsing, recognised column/unit validation, last 24 completed months, exact monthly/yearly comparisons and clear missing coverage. Two local backend checks passed. Actual workbook schema/response and Windows UI pending. Source https://www.worldbank.org/en/research/commodity-markets ; terms https://data.worldbank.org/summary-terms-of-use . The year-specific published source link may require updating when the provider changes it; no live or point-in-time-vintage claim.
 
 - Supported monthly weekday and ordinal-weekday recurrence (including first Monday and last Friday) and explicit fixed sub-day timed DURATION. Eight local recurrence tests passed; ICS fixture pending Windows. Combined BYMONTHDAY/BYDAY, unsupported overrides and nominal day/week timed durations remain rejected.

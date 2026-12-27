@@ -354,3 +354,24 @@ jobs:
               assert len(row.prices)>=12
               print(f"{row.name}: {len(row.prices)} monthly observations, latest {row.prices[-1].period}, unit {row.unit}")
           PY
+
+
+  world-bank-trade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify actual annual supply-chain indicators
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.trade_history import TradeClient, INDICATORS
+          for indicator in INDICATORS:
+              history=TradeClient().fetch("WLD", indicator, approved=True)
+              assert len(history.observations)>=5
+              print(f"{indicator}: {len(history.observations)} observations, latest {history.observations[-1].year}")
+          PY
