@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add encrypted personal response preferences for detail, distance/temperature units and date/time formats, with explicit value validation, atomic updates/clears and a reviewable local prompt.
+
 - Expose local Python starter creation through Coding, with confirmed folder/file preview and immediate read-only source inventory. Tests remain a separate approved action.
 
 - Add approved local standard-library Python starter creation with exact file preview, non-overwriting writes, no automatic execution/install/Git push and a real generated-project test.
