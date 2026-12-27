@@ -3,10 +3,10 @@ from queue import SimpleQueue,Empty
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
-    QFileDialog, QSlider, QComboBox,
+    QFileDialog, QSlider, QComboBox, QLineEdit, QMessageBox,
 )
 from PySide6.QtCore import Qt
-from .voice import record_and_transcribe, transcribe_wav, input_devices
+from .voice import record_and_transcribe, transcribe_wav, input_devices, wake_words, listen_for_wake
 
 class VoicePage(QWidget):
     def __init__(self, runtime, send_to_chat, ask_local=None, latest_answer=None):
@@ -18,6 +18,8 @@ class VoicePage(QWidget):
         self.speaker = None
         self.workspace_locked=False
         self.ptt_active=False
+        self.wake_active=False
+        self.discard_result=False
         self.model_dir = None
         self.future = None
         self.discovery = None
@@ -58,6 +60,15 @@ class VoicePage(QWidget):
         self.file.clicked.connect(self.transcribe_file)
         controls.addWidget(self.file)
         layout.addLayout(controls)
+        wake_row=QHBoxLayout()
+        self.wake_phrase=QLineEdit("Hey ARGUS")
+        self.wake_phrase.setAccessibleName("Local wake phrase")
+        self.wake_phrase.setMaxLength(80)
+        self.wake_button=QPushButton("Listen for wake phrase")
+        self.wake_button.clicked.connect(self.start_wake)
+        wake_row.addWidget(self.wake_phrase)
+        wake_row.addWidget(self.wake_button)
+        layout.addLayout(wake_row)
         self.text = QPlainTextEdit()
         self.text.setPlaceholderText("Transcript or text to speak")
         layout.addWidget(self.text)
@@ -108,6 +119,8 @@ class VoicePage(QWidget):
         index=self.microphone.currentIndex()
         supported=not self.input_rows or (0<=index<len(self.input_rows) and self.input_rows[index]["supported"])
         self.record.setEnabled(ready and supported)
+        self.wake_button.setEnabled(ready and supported)
+        self.wake_phrase.setEnabled(ready and supported)
         self.ptt.setEnabled(not self.workspace_locked and (self.ptt_active or (ready and supported)))
         self.file.setEnabled(ready)
         self.stop.setEnabled(self.future is not None)
@@ -140,15 +153,38 @@ class VoicePage(QWidget):
 
     def stop_recording(self):
         self.ptt_active=False
+        if self.wake_active:self.discard_result=True
         self.cancel.set()
         if self.future is not None:
             self.status.setText("Stopping local recognition…")
+        self.buttons()
+
+    def start_wake(self):
+        if not self.wake_button.isEnabled():return
+        try:
+            phrase=self.wake_phrase.text().strip()
+            wake_words(phrase)
+        except ValueError:
+            self.status.setText("Choose two to five English words for your wake phrase.")
+            return
+        if QMessageBox.question(self,"Enable bounded local wake listening",
+            "Listen through the selected microphone for up to 60 seconds? After the wake phrase, capture one question for review. Audio stays local; nothing is sent to AI automatically.",
+            QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        self.cancel=Event()
+        self.discard_result=False
+        self.wake_active=True
+        self.stop_speech()
+        index=self.microphone.currentIndex()
+        device=self.input_rows[index]["index"] if self.input_rows and 0<=index<len(self.input_rows) else None
+        self.status.setText("Loading local wake recognizer…")
+        self.future=self.runtime.tasks.submit(listen_for_wake,self.model_dir,phrase,self.cancel,device=device,notify=self.states.put)
         self.buttons()
 
     def start_recording(self):
         if not self.record.isEnabled():
             return
         self.cancel = Event()
+        self.discard_result=False
         self.status.setText("Microphone requested — recording may begin after model loading. Stop at any time.")
         index=self.microphone.currentIndex()
         device=self.input_rows[index]["index"] if self.input_rows and 0<=index<len(self.input_rows) else None
@@ -161,6 +197,7 @@ class VoicePage(QWidget):
         path, _ = QFileDialog.getOpenFileName(self, "Select offline audio", "", "WAV (*.wav)")
         if path:
             self.cancel = Event()
+            self.discard_result=False
             self.status.setText("Transcribing selected audio locally")
             self.future = self.runtime.tasks.submit(transcribe_wav, path, self.model_dir, self.cancel)
             self.buttons()
@@ -193,12 +230,18 @@ class VoicePage(QWidget):
         if self.future is not None and self.future.done():
             try:
                 result = self.future.result()
-                self.text.setPlainText(result)
-                self.status.setText("Microphone off · transcript ready" if result else "Microphone off · no speech recognised")
+                if self.workspace_locked or self.discard_result:
+                    self.status.setText("Microphone off · result discarded")
+                elif self.wake_active and not result:
+                    self.status.setText("Microphone off · no wake question detected")
+                else:
+                    self.text.setPlainText(result)
+                    self.status.setText("Microphone off · transcript ready" if result else "Microphone off · no speech recognised")
             except Exception:
                 self.status.setText("Microphone off · recognition unavailable. Check voice dependencies, model and input device.")
             self.future = None
             self.ptt_active=False
+            self.wake_active=False
             self.buttons()
 
     def ask_current(self):
@@ -250,6 +293,7 @@ class VoicePage(QWidget):
     def set_workspace_locked(self,locked):
         self.workspace_locked=locked
         if locked:
+            self.discard_result=True
             self.stop_recording()
             self.stop_speech()
             self.speech_status.setText("Speech stopped for privacy lock")
@@ -257,7 +301,7 @@ class VoicePage(QWidget):
         self.buttons()
 
     def say(self):
-        if not self.workspace_locked and self.speaker is not None:
+        if not self.workspace_locked and self.speaker is not None and self.future is None:
             self.speaker.setRate(self.rate.value()/10)
             self.speaker.setVolume(self.volume.value()/100)
             self.speaker.say(self.text.toPlainText()[:10000])

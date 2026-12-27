@@ -89,3 +89,62 @@ def record_and_transcribe(model_dir, cancel, device=None, seconds=15, notify=Non
                     raise VoiceUnavailable("Microphone input overflowed")
                 yield bytes(data)
         return _consume(rec, chunks(), Event())
+
+
+def wake_words(phrase):
+    """Fixed token matching, not a fuzzy or general command interpreter."""
+    import re
+    if not isinstance(phrase,str) or len(phrase)>80:
+        raise ValueError("Choose a wake phrase of two to five words")
+    words=phrase.casefold().split()
+    if not 2<=len(words)<=5 or any(not re.fullmatch(r"[a-z]{1,20}",w) for w in words):
+        raise ValueError("Choose two to five English words for the local recognizer")
+    return tuple(words)
+
+
+def wake_suffix(text,phrase):
+    """Return the words following a complete wake phrase, or None."""
+    words=text.casefold().split()
+    wanted=wake_words(phrase)
+    for index in range(len(words)-len(wanted)+1):
+        if tuple(words[index:index+len(wanted)])==wanted:
+            return " ".join(words[index+len(wanted):])
+    return None
+
+
+def listen_for_wake(model_dir,phrase,cancel,device=None,seconds=60,notify=None):
+    """Explicit, bounded microphone session. Capture one draft; do not submit it."""
+    wake_words(phrase)
+    if type(seconds) is not int or not 1<=seconds<=60:
+        raise ValueError("Wake sessions are limited to 60 seconds")
+    try:
+        import sounddevice as sd
+    except ImportError as exc:
+        raise VoiceUnavailable("Install optional voice dependencies") from exc
+    rec=recognizer(model_dir)
+    if cancel.is_set():return ""
+    activated=False
+    wait_blocks=0
+    with sd.RawInputStream(samplerate=16000, blocksize=4000,device=device,dtype="int16",channels=1) as stream:
+        if notify:notify("Wake listening locally · microphone on · max 60 seconds")
+        for _ in range(seconds*4):
+            if cancel.is_set():return ""
+            data,overflow=stream.read(4000)
+            if overflow:raise VoiceUnavailable("Microphone input overflowed")
+            endpoint=rec.AcceptWaveform(bytes(data))
+            if cancel.is_set():return ""
+            if endpoint:
+                text=json.loads(rec.Result()).get("text","")
+                if activated and text:return text
+                if not activated:
+                    suffix=wake_suffix(text,phrase)
+                    if suffix is not None:
+                        if suffix:return suffix
+                        activated=True
+                        if notify:notify("Wake phrase detected · speak your question now")
+            if activated:
+                wait_blocks+=1
+                if wait_blocks>=40:break
+        if cancel.is_set():return ""
+        tail=json.loads(rec.FinalResult()).get("text","")
+        return tail if activated else wake_suffix(tail,phrase) or ""

@@ -25,3 +25,28 @@ class VoiceTests(unittest.TestCase):
             validate_wav(path)
     def test_transcription_aggregation(self):
         self.assertEqual(_consume(FakeRecognizer(), [b"pcm"], Event()), "hello world")
+
+    def test_word_boundary_and_local_wake(self):
+        from argus_assistant.voice import wake_suffix,wake_words,listen_for_wake
+        from unittest.mock import patch
+        from types import SimpleNamespace
+        from contextlib import nullcontext
+        self.assertIsNone(wake_suffix("they say hey argussy", "hey argus"))
+        self.assertEqual(wake_suffix("hey ARGUS check schedule","hey argus"),"check schedule")
+        with self.assertRaises(ValueError):wake_words("argus")
+        class Rec:
+            def __init__(self,phrases):self.phrases=iter(phrases)
+            def AcceptWaveform(self,_):return True
+            def Result(self):
+                import json
+                return json.dumps({"text":next(self.phrases)})
+            def FinalResult(self):return '{"text":""}'
+        device=SimpleNamespace(RawInputStream=lambda **_:nullcontext(SimpleNamespace(read=lambda _: (b"pcm",False))))
+        notes=[]
+        with patch.dict("sys.modules",{"sounddevice":device}),patch("argus_assistant.voice.recognizer",return_value=Rec(["unrelated","hey argus","show tasks"])):
+            self.assertEqual(listen_for_wake("model","hey argus",Event(),seconds=3,notify=notes.append),"show tasks")
+        self.assertIn("Wake phrase detected",notes[-1])
+        cancelled=Event()
+        cancelled.set()
+        with patch.dict("sys.modules",{"sounddevice":device}),patch("argus_assistant.voice.recognizer",return_value=Rec([])):
+            self.assertEqual(listen_for_wake("model","hey argus",cancelled),"")
