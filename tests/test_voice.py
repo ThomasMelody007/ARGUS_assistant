@@ -50,3 +50,11 @@ class VoiceTests(unittest.TestCase):
         cancelled.set()
         with patch.dict("sys.modules",{"sounddevice":device}),patch("argus_assistant.voice.recognizer",return_value=Rec([])):
             self.assertEqual(listen_for_wake("model","hey argus",cancelled),"")
+
+
+    def test_fixed_utility_matching(self):
+        from argus_assistant.voice import utility_command
+        self.assertEqual(utility_command("Open Calculator."),"Calculator")
+        self.assertEqual(utility_command("launch task manager"),"Task Manager")
+        self.assertIsNone(utility_command("open powershell"))
+        self.assertIsNone(utility_command("open notepad and open calculator"))

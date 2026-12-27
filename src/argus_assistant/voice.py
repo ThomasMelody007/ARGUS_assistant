@@ -148,3 +148,14 @@ def listen_for_wake(model_dir,phrase,cancel,device=None,seconds=60,notify=None):
         if cancel.is_set():return ""
         tail=json.loads(rec.FinalResult()).get("text","")
         return tail if activated else wake_suffix(tail,phrase) or ""
+
+
+def utility_command(text):
+    """Recognise only complete, fixed local utility commands."""
+    from .computer import APPS
+    if not isinstance(text,str) or len(text)>100:return None
+    words=" ".join(text.casefold().split()).rstrip(".!?")
+    for name in APPS:
+        if words in (f"open {name.casefold()}",f"launch {name.casefold()}"):
+            return name
+    return None

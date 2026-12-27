@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add recognition/speech activity animation and fixed voice-to-Windows utility review via the existing approval path. Report when the local chat submission is rejected instead of incorrectly claiming it started.
+
 - Add bounded opt-in configurable local wake phrase sessions (Hey ARGUS by default), one-question capture and review, explicit microphone indication, cancellation and privacy-lock discard of pending recognition. No always-listening mode or automatic AI request. Physical Vosk and microphone verification remains open.
 
 - Add a no-code local workflow builder, bundled intelligence review, version 2 multi-step declarative format and atomic workflow replacement with disabled scheduling. Existing manifests remain supported; read-only permissions are checked before executing any step.

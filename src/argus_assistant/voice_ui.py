@@ -3,18 +3,19 @@ from queue import SimpleQueue,Empty
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
-    QFileDialog, QSlider, QComboBox, QLineEdit, QMessageBox,
+    QFileDialog, QSlider, QComboBox, QLineEdit, QMessageBox, QProgressBar,
 )
 from PySide6.QtCore import Qt
-from .voice import record_and_transcribe, transcribe_wav, input_devices, wake_words, listen_for_wake
+from .voice import record_and_transcribe, transcribe_wav, input_devices, wake_words, listen_for_wake, utility_command
 
 class VoicePage(QWidget):
-    def __init__(self, runtime, send_to_chat, ask_local=None, latest_answer=None):
+    def __init__(self, runtime, send_to_chat, ask_local=None, latest_answer=None, utility_callback=None):
         super().__init__()
         self.runtime = runtime
         self.send_to_chat = send_to_chat
         self.ask_local=ask_local
         self.latest_answer=latest_answer
+        self.utility_callback=utility_callback
         self.speaker = None
         self.workspace_locked=False
         self.ptt_active=False
@@ -30,6 +31,13 @@ class VoicePage(QWidget):
         self.status = QLabel("Microphone off. Select a local speech model to enable recognition.")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.activity=QProgressBar()
+        self.activity.setTextVisible(False)
+        self.activity.setRange(0,1)
+        self.activity.setValue(0)
+        self.activity.setAccessibleName("Recognition or speech activity, not microphone level")
+        self.activity.setMaximumHeight(5)
+        layout.addWidget(self.activity)
         self.model_label = QLabel("No speech model selected")
         self.model_label.setWordWrap(True)
         layout.addWidget(self.model_label)
@@ -75,6 +83,10 @@ class VoicePage(QWidget):
         send = QPushButton("Use text in AI Chat")
         send.clicked.connect(lambda: self.send_to_chat(self.text.toPlainText()))
         layout.addWidget(send)
+        if utility_callback is not None:
+            command=QPushButton("Review recognised Windows command")
+            command.clicked.connect(self.review_command)
+            layout.addWidget(command)
         if ask_local is not None:
             ask=QPushButton("Ask local AI with this text")
             ask.clicked.connect(self.ask_current)
@@ -126,6 +138,20 @@ class VoicePage(QWidget):
         self.stop.setEnabled(self.future is not None)
         self.detect.setEnabled(not self.workspace_locked and self.future is None and self.discovery is None)
         self.microphone.setEnabled(not self.workspace_locked and self.future is None and self.discovery is None)
+        self.update_activity()
+
+    def update_activity(self):
+        active=not self.workspace_locked and (self.future is not None or getattr(self,"speaking",False))
+        self.activity.setRange(0,0 if active else 1)
+        if not active:self.activity.setValue(0)
+
+    def review_command(self):
+        if self.workspace_locked or self.future is not None or self.utility_callback is None:return
+        name=utility_command(self.text.toPlainText())
+        if name is None:
+            self.status.setText("Try: Open Notepad, Open Calculator, or Open Task Manager. No arbitrary commands are supported.")
+            return
+        self.status.setText(self.utility_callback(name))
 
     def choose_model(self):
         directory = QFileDialog.getExistingDirectory(self, "Select extracted Vosk model")
@@ -288,7 +314,9 @@ class VoicePage(QWidget):
         name=getattr(state,"name","")
         messages={"Speaking":"Speaking locally","Ready":"Speech ready · output idle",
                   "Paused":"Speech paused","Error":"Speech engine error","Synthesizing":"Preparing speech"}
+        self.speaking=name in ("Speaking","Synthesizing")
         self.speech_status.setText(messages.get(name,"Speech engine state changed"))
+        self.update_activity()
 
     def set_workspace_locked(self,locked):
         self.workspace_locked=locked
@@ -309,3 +337,5 @@ class VoicePage(QWidget):
     def stop_speech(self):
         if self.speaker is not None:
             self.speaker.stop()
+        self.speaking=False
+        self.update_activity()

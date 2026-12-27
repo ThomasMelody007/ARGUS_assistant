@@ -244,7 +244,7 @@ class MainWindow(QMainWindow):
                 self.ai_tabs = ai_tabs
                 body.addWidget(ai_tabs, 1)
             elif section == "Voice Assistant":
-                self.voice_page = VoicePage(runtime, self.use_voice_text, self.ask_local_voice, self.latest_local_answer)
+                self.voice_page = VoicePage(runtime, self.use_voice_text, self.ask_local_voice, self.latest_local_answer, self.review_voice_utility)
                 body.addWidget(self.voice_page, 1)
             elif section == "Automations":
                 self.automation_page = AutomationPage(runtime)
@@ -315,7 +315,9 @@ class MainWindow(QMainWindow):
             elif section == "System":
                 system_tabs = AdaptiveTabs()
                 system_tabs.addTab(SystemPage(runtime), "Monitoring")
-                system_tabs.addTab(ComputerPage(runtime), "Computer utilities")
+                self.computer_page=ComputerPage(runtime)
+                self.system_tabs=system_tabs
+                system_tabs.addTab(self.computer_page, "Computer utilities")
                 system_tabs.addTab(ApplicationInventoryPage(runtime), "Installed apps")
                 system_tabs.addTab(FileSearchPage(runtime), "File search")
                 system_tabs.addTab(FileManagementPage(runtime), "File actions")
@@ -546,6 +548,15 @@ class MainWindow(QMainWindow):
             self.voice_page.text.setPlainText(text)
             self.open_section("Voice Assistant")
 
+    def review_voice_utility(self,name):
+        if self._locked:return "Workspace locked; no command executed."
+        page=self.computer_page
+        if page.apps.findText(name)<0:return "Unsupported utility."
+        page.apps.setCurrentText(name)
+        self.system_tabs.setCurrentIndex(1)
+        self.open_section("System")
+        return "Command prepared in Computer utilities. Review and click Open selected Windows utility to approve."
+
     def ask_local_voice(self,text):
         if self._locked or self.chat_page is None:
             return "Local AI unavailable while the workspace is locked."
@@ -565,7 +576,7 @@ class MainWindow(QMainWindow):
             return "Start a new local conversation before asking."
         chat.prompt.setPlainText(text)
         chat.submit()
-        return "Question submitted to the selected local AI model."
+        return "Question submitted to the selected local AI model." if chat.busy else chat.status.text()
 
     def latest_local_answer(self):
         chat=self.chat_page
