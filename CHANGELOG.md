@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record verified 301-test Windows build and all ten public feed smoke jobs; mark scoped memory permissions, weather and calendar/timetable briefing stages.
+
 - Add finance and investment conversational local draft entry points with individual vault-read approval, aggregate-only preview, separate currency totals and explicit prompt-copy consent. No account names, transactions, symbols, credentials or automatic tools; future-dated finance rows excluded.
 
 - Add lazy Windows power plan dialog with explicit plan change confirmation, active plan readback and clear unverified state. Group implementation work and defer broad repeated testing per user request.

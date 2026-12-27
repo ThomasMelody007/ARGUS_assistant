@@ -145,12 +145,12 @@ Implement persistent personal intelligence.
 - [x] Stage 10 — Memory search and editing.
 - [x] Stage 11 — Memory deletion and export.
 - [x] Stage 12 — Sensitive memory encryption.
-- [ ] Stage 13 — Memory permissions.
+- [x] Stage 13 — Memory permissions.
 - [ ] Stage 14 — Memory accuracy and privacy testing.
 
 ### Verification notes
 
-Windows run [52117848593](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52117848593) passed 277 tests, including saved goal and calendar entry local-context handoff with explicit selection, consent, UTC dates and omission of notes/unsaved changes. The stored records are local encrypted data; automatic retrieval, broader personalization and memory permission review remain open. Windows package run [52118107345](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52118107345) passed 282 tests, also verifying explicit local routine context and named encrypted minimal project snapshots (aggregate statistics only, not source files, paths, diagnostics or automatic project tracking).
+Windows run [52117848593](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52117848593) passed 277 tests, including saved goal and calendar entry local-context handoff with explicit selection, consent, UTC dates and omission of notes/unsaved changes. The stored records are local encrypted data; automatic retrieval, broader personalization and memory permission review remain open. Windows package run [52118107345](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52118107345) passed 282 tests, also verifying explicit local routine context and named encrypted minimal project snapshots (aggregate statistics only, not source files, paths, diagnostics or automatic project tracking). Windows run 52118733552 verified independent saved-record draft and memory embedding permissions, including denied source access and preservation of existing drafts. Existing history is not retroactively revoked.
 
 ### Completion requirements
 
@@ -252,8 +252,8 @@ Develop the personalised daily intelligence briefing.
 
 - [x] Stage 1 — Briefing generation framework.
 - [x] Stage 2 — Date and time information.
-- [ ] Stage 3 — Weather integration.
-- [ ] Stage 4 — Calendar and timetable summaries.
+- [x] Stage 3 — Weather integration.
+- [x] Stage 4 — Calendar and timetable summaries.
 - [ ] Stage 5 — Email summaries.
 - [x] Stage 6 — Deadlines and task summaries.
 - [ ] Stage 7 — Personalised news integration.
@@ -266,6 +266,8 @@ Develop the personalised daily intelligence briefing.
 - [x] Stage 14 — Briefing history.
 - [ ] Stage 15 — Source links and freshness indicators.
 - [x] Stage 16 — Scheduling and reliability testing.
+
+Windows run 52119402701 verified real encrypted calendar/timetable and forecast fixture summaries, including all-day dates and stale forecast omission. Public weather smoke [52119402613](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52119402613) passed fixed-coordinate UTC forecast and freshness checks. Local calendar and coarse-location weather scope only; live calendar sync and travel remain open.
 
 Financial, fitness and global intelligence sections will be activated as their respective integrations become available.
 
