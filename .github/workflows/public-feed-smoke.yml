@@ -15,6 +15,7 @@ on:
       - 'src/argus_assistant/github_public.py'
       - 'src/argus_assistant/public_news.py'
       - 'src/argus_assistant/satellite.py'
+      - 'src/argus_assistant/exchange_rates.py'
       - '.github/workflows/public-feed-smoke.yml'
 permissions:
   contents: read
@@ -281,4 +282,28 @@ jobs:
           body=client.image(snapshot.images[0],approved=True)
           assert len(body)>1024
           print("NASA EPIC metadata and actual archival JPEG verified; capture "+snapshot.images[0].captured_at)
+          PY
+
+
+  ecb-fx:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify published ECB reference-rate history
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.exchange_rates import ExchangeRateClient
+          from datetime import date, datetime, timezone
+          history=ExchangeRateClient().fetch(approved=True)
+          latest=history.days[0]
+          assert len(history.days)>30
+          assert 0<latest.cross_rate("GBP","USD")
+          assert 0 <= (datetime.now(timezone.utc).date()-date.fromisoformat(latest.day)).days <= 7
+          print(f"ECB verified {len(history.days)} published rate days; latest {latest.day}")
           PY

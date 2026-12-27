@@ -14,10 +14,11 @@ Owner preferences: keep working through successive milestones; routine commits a
 
 ## Verified checkpoint (2026-12-27)
 
-- Windows [52186637873](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52186637873), commit **1b89032**: **360 automated tests passed**, separate native read-only check, source and packaged startup/audio smoke, user-level install/removal and build all succeeded. This includes the startup fix, session intelligence watch, balance preview and privacy-aware briefing changes.
+- Windows [52187041363](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52187041363), commit **9f1c33d**: **365 automated tests passed** and complete native/packaged/install checks passed, including NASA image display and unified map. Public [52187041373](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52187041373) all 12 jobs passed, including actual NASA image data.
+- Earlier Windows [52186637873](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52186637873), commit **1b89032**: **360 automated tests passed**, separate native read-only check, source and packaged startup/audio smoke, user-level install/removal and build all succeeded. This includes the startup fix, session intelligence watch, balance preview and privacy-aware briefing changes.
 - Public [52185225833](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52185225833), commit **4daf8c4**: all 11 actual public data jobs passed, including CISA remediation and GDACS point geometry, ONS, OSIRIS aggregate, USGS, UK warnings, space weather, news, weather, market data and public GitHub.
-- Newer unified hazard maps, NASA EPIC imagery and speech serialization are implemented; NASA backend 3 tests passed locally. Check subsequent Windows and public-feed runs, including new NASA smoke, rather than treating queued CI as success.
-- Latest stage count at this checkpoint is 197/368 scoped stages checked, 171 unchecked. This is NOT a percentage of implementation effort or production readiness; read the qualification for each checked stage.
+- Newer speech serialization, TrueLayer account discovery and ECB rate history/conversion are implemented; backend checks passed. Check subsequent Windows and public-feed runs, including new ECB smoke, rather than treating queued CI as success.
+- Latest stage count at this checkpoint is 198/368 scoped stages checked, 170 unchecked. This is NOT a percentage of implementation effort or production readiness; read the qualification for each checked stage.
 
 ## Architecture / entry points
 
@@ -39,7 +40,7 @@ Owner supplied a four-panel design reference: dark premium command-centre dashbo
 ## Next development path (update as completed)
 
 1. Inspect latest Windows/public CI and fix any regression. Update PROGRESS.md with actual run IDs and counts. Review the unchecked ROADMAP stages by dependency, not just percentage.
-2. Banking: TrueLayer Data v3 account discovery and settled transaction preview/reconciliation, using official current schema and existing authorised credentials. No automatic import before review; no payment API, no trading. Live account authorisation and eligible provider setup are external requirements.
+2. Banking: TrueLayer Data v3 settled transaction preview/reconciliation (account discovery implemented; use documented async Data API v3 request protocol and confirm the actual result schema before parsing monetary transactions), using official current schema and existing authorised credentials. No automatic import before review; no payment API, no trading. Live account authorisation and eligible provider setup are external requirements.
 3. Global intelligence: expand responsibly with public regional/aggregate sources and provenance, improve unified map/filter and timestamp quality, preserve source separation. Additional historical/economic evidence and company/industry exposure should be descriptive and validated, not predictive guarantees.
 4. Productivity: actual authorised provider consent/OAuth sign-in, read-only calendar/mail, source freshness; better local reminders/scheduling. Never send mail or mutate external accounts without separate explicit approval.
 5. Research/coding: improve bounded local AI synthesis, source-grounded retrieval, project status, safe approved test tools; no arbitrary unreviewed shell execution.

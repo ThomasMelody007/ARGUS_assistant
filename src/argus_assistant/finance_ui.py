@@ -25,6 +25,9 @@ class FinancePage(QWidget):
             banking=QPushButton("Authorised bank balance preview")
             banking.clicked.connect(self.open_banking)
             layout.addWidget(banking)
+            exchange=QPushButton("ECB reference rates / currency conversion")
+            exchange.clicked.connect(self.open_exchange)
+            layout.addWidget(exchange)
         self.overview=FinanceOverview()
         layout.addWidget(self.overview)
         if context_callback is not None:
@@ -86,6 +89,12 @@ class FinancePage(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(200)
+
+    def open_exchange(self):
+        from .exchange_rates_ui import ExchangeRatesDialog
+        dialog=ExchangeRatesDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_banking(self):
         from .banking_read_ui import BankingPreviewDialog
