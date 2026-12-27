@@ -22,6 +22,7 @@ from .voice_ui import VoicePage
 from .planner_ui import PlannerPage
 from .email_drafts_ui import EmailDraftPage
 from .graph_ui import GraphPage
+from .public_news_ui import NewsPage
 from .reminders_ui import RemindersPage
 from .habits_ui import HabitsPage
 from .goals_ui import GoalsPage
@@ -192,6 +193,7 @@ class MainWindow(QMainWindow):
         nav_layout.addWidget(label(f"Development build  ·  {__version__}", "muted"))
         outer.addWidget(sidebar)
         self.dashboard_cards = {}
+        self.news_previews={}
         self.graph_previews={}
         self.graph_pages=[]
         self.chat_page = None
@@ -294,10 +296,11 @@ class MainWindow(QMainWindow):
                 body.addWidget(research_tabs,1)
             elif section == "Daily Briefing":
                 briefing_tabs = AdaptiveTabs()
-                briefing_page = BriefingPage(runtime, self.open_voice_text, graph_previews=self.graph_previews)
+                briefing_page = BriefingPage(runtime, self.open_voice_text, graph_previews=self.graph_previews,news_previews=self.news_previews)
                 briefing_tabs.addTab(briefing_page, "Daily briefing")
                 briefing_tabs.addTab(BriefingHistoryPage(runtime, briefing_page.output.toPlainText), "Local history")
                 briefing_tabs.addTab(WeeklyReviewPage(runtime), "Weekly review")
+                briefing_tabs.addTab(NewsPage(runtime,self.news_previews),"Official news")
                 body.addWidget(briefing_tabs, 1)
             elif section == "Email drafts":
                 email_tabs=AdaptiveTabs()

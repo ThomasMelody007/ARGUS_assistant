@@ -15,9 +15,10 @@ from .forecast_history import ForecastHistory
 from .integrations import SnapshotArchive
 
 class BriefingPage(QWidget):
-    def __init__(self, runtime, speak_callback, graph_previews=None):
+    def __init__(self, runtime, speak_callback, graph_previews=None,news_previews=None):
         super().__init__()
         self.runtime = runtime
+        self.news_previews=news_previews if news_previews is not None else {}
         self.graph_previews=graph_previews if graph_previews is not None else {}
         self.speak_callback = speak_callback
         self.future = None
@@ -64,6 +65,11 @@ class BriefingPage(QWidget):
         economics.toggled.connect(lambda checked:set_setting(self.path,"briefing_section_economics","true" if checked else "false"))
         self.sections["economics"]=economics
         layout.addWidget(economics)
+        news=QCheckBox("Include cached GOV.UK headlines for my selected topic (no live requests)")
+        news.setChecked(get_setting(self.path,"briefing_section_news","false")=="true")
+        news.toggled.connect(lambda checked:set_setting(self.path,"briefing_section_news","true" if checked else "false"))
+        self.sections["news"]=news
+        layout.addWidget(news)
         self.compact=QCheckBox("Compact briefing (up to three entries per list)")
         self.compact.setChecked(get_setting(self.path,"briefing_compact","false")=="true")
         self.compact.toggled.connect(lambda checked:set_setting(self.path,"briefing_compact","true" if checked else "false"))
@@ -147,6 +153,7 @@ class BriefingPage(QWidget):
         if graph:sections.add("graph")
         compact=self.compact.isChecked()
         weather=self.weather if "weather" in sections else None
+        news=self.news_previews.get(get_setting(self.path,"news_topic","All government announcements")) if "news" in sections else None
         def work():
             try:
                 planner = Planner(self.runtime.config.root / "planner.db", Credentials()) if "planner" in sections else None
@@ -167,7 +174,7 @@ class BriefingPage(QWidget):
             economics=EconomicStore(self.runtime.config.root/"economics.db") if "economics" in sections else None
             benchmark=ForecastHistory(self.runtime.config.root/"forecast.db",Credentials()) if include_benchmark else None
             partners=SnapshotArchive(self.runtime.config.root/"integrations.db",Credentials()) if include_partners else None
-            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable,sections=sections,compact=compact,intelligence=intelligence,economics=economics,benchmark=benchmark,partners=partners,graph=graph)
+            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable,sections=sections,compact=compact,intelligence=intelligence,economics=economics,benchmark=benchmark,partners=partners,graph=graph,news=news)
         self.future = self.runtime.tasks.submit(work)
 
     def poll(self):

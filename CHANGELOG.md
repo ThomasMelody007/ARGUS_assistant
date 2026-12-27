@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add topic-selected official GOV.UK news metadata, source links, licensing attribution, one-hour in-memory briefing freshness, persistent local topic preference and an actual-provider smoke job. No private searches or general media aggregation.
+
 - Add optional read-only Microsoft Graph Outlook unread-mail and calendar metadata previews using separately authorized short-lived delegated tokens, bounded single-page reads, in-memory-only retention, lock clearing and manual briefing inclusion. Live account verification and full OAuth sign-in remain outstanding.
 
 - Add recognition/speech activity animation and fixed voice-to-Windows utility review via the existing approval path. Report when the local chat submission is rejected instead of incorrectly claiming it started.

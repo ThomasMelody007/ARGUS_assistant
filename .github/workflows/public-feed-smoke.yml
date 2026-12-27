@@ -13,6 +13,7 @@ on:
       - 'src/argus_assistant/uk_weather_warnings.py'
       - 'src/argus_assistant/space_weather.py'
       - 'src/argus_assistant/github_public.py'
+      - 'src/argus_assistant/public_news.py'
       - '.github/workflows/public-feed-smoke.yml'
 permissions:
   contents: read
@@ -232,4 +233,24 @@ jobs:
           assert result.full_name.casefold()=="octocat/hello-world"
           assert result.branch and result.stars>=0
           print("Actual unauthenticated public GitHub repository metadata verified.")
+          PY
+
+  government-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch actual official announcement metadata
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.public_news import NewsClient
+          preview=NewsClient().fetch("All government announcements",approved=True)
+          assert 0<len(preview.headlines)<=10 and preview.total>=len(preview.headlines)
+          assert all(row.url.startswith("https://www.gov.uk/government/news/") for row in preview.headlines)
+          print("GOV.UK announcement feed passed schema validation.")
           PY
