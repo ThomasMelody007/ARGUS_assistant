@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add opt-in encrypted historical benchmark summaries with exact evaluated dataset SHA-256, methodology, date range, error/coverage metrics, duplicate detection and backup inclusion. No raw rows, filenames or trading signals retained.
+
 - Include development environment evidence in the asynchronous static project overview and record 233 verified Windows tests.
 
 - Add bounded read-only development environment snapshot: declared Python/Node constraints, dependency entry counts and local virtual-environment config evidence. No executable invocation, package installation or secret/config path display.

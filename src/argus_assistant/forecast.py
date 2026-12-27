@@ -2,6 +2,8 @@
 from dataclasses import dataclass
 from datetime import datetime
 import csv
+import hashlib
+import io
 import math
 from pathlib import Path
 
@@ -11,12 +13,16 @@ class Point:
     feature: float
     price: float
 
-def load_series(path):
-    path=Path(path)
-    if path.stat().st_size>5*1024*1024:
+def _read_payload(path):
+    with Path(path).open("rb") as stream:
+        payload=stream.read(5*1024*1024+1)
+    if len(payload)>5*1024*1024:
         raise ValueError("Series exceeds 5 MiB")
+    return payload
+
+def _parse_series(payload):
     points=[]
-    with path.open(encoding="utf-8-sig",newline="") as file:
+    with io.StringIO(payload.decode("utf-8-sig"),newline="") as file:
         reader=csv.DictReader(file)
         if not {"timestamp","feature","price"}.issubset(reader.fieldnames or []):
             raise ValueError("CSV requires timestamp, feature, price")
@@ -29,6 +35,22 @@ def load_series(path):
                 raise ValueError("Invalid dated feature or price")
             points.append(Point(at,feature,price))
     return points
+
+def load_series(path):
+    return _parse_series(_read_payload(path))
+
+def evaluate_file(path):
+    """Hash exactly the bounded bytes that were actually evaluated."""
+    payload=_read_payload(path)
+    points=_parse_series(payload)
+    report=evaluate(points)
+    from datetime import timezone
+    report["dataset_sha256"]=hashlib.sha256(payload).hexdigest()
+    report["input_count"]=len(points)
+    report["input_start"]=points[0].timestamp.astimezone(timezone.utc).isoformat()
+    report["input_end"]=points[-1].timestamp.astimezone(timezone.utc).isoformat()
+    report["method"]="chronological-linear-return-v1"
+    return report
 
 def evaluate(points):
     """One-step returns; all coefficients fit on strictly earlier observations."""
