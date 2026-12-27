@@ -12,12 +12,14 @@ def test_static_project_report(tmp_path):
     marker=tmp_path/"marker"
     (root/"good.py").write_text(f"from pathlib import Path\nPath({str(marker)!r}).touch()\n")
     (root/"bad.py").write_text("def broken(\n")
+    (root/"pyproject.toml").write_text('[project]\nrequires-python = ">=3.11"\n')
     dialog=ProjectAnalysisDialog(runtime,root)
     try:
         dialog.future.result(timeout=5)
         dialog.poll()
         assert "Python files statically reviewed: 2" in dialog.report.toPlainText()
         assert "bad.py" in dialog.report.toPlainText()
+        assert "Declared Python constraint: >=3.11" in dialog.report.toPlainText()
         assert not marker.exists()
     finally:
         dialog.close()

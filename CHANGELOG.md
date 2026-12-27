@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Include development environment evidence in the asynchronous static project overview and record 233 verified Windows tests.
+
 - Add bounded read-only development environment snapshot: declared Python/Node constraints, dependency entry counts and local virtual-environment config evidence. No executable invocation, package installation or secret/config path display.
 
 - Add Coding local-model task selector and new-code draft action. Provide optional user requirements, explicit source excerpts and editable chat handoff; nothing is automatically sent, written or executed.
