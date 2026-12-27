@@ -224,3 +224,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added lazy public GitHub metadata viewer to Git tools, with explicit external consent, exact identity, branch/counts/last push/retrieval and failure state. Dedicated persisted-consent desktop regression queued. No token access, private repositories, cloning or remote mutation.
 
 - Added authorized GitHub repository metadata transport with user-supplied fine-grained PAT, explicit approval, fixed api.github.com GET, no redirects and no token in returned metadata. Local transport test verifies exact host/header, deny-before-network, private visibility and failure handling. Actual private token unavailable; no authentication success claimed. UI vault workflow pending.
+
+- Added separate authorized GitHub dialog with fine-grained token input obscured, explicit vault save/remove, individual request consent and clear public/private visibility. Token never put in result/prompt; actual private repository authentication cannot be verified without authorized user token. Dedicated UI fixture queued.

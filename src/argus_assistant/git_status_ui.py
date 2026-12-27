@@ -23,12 +23,21 @@ class GitStatusPage(QWidget):
         public=QPushButton("Inspect public GitHub repository")
         public.clicked.connect(self.open_public)
         layout.addWidget(public)
+        authorized=QPushButton("Inspect authorized GitHub repository")
+        authorized.clicked.connect(self.open_authorized)
+        layout.addWidget(authorized)
         self.output=QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output,1)
         self.timer=QTimer(self)
         self.timer.setInterval(200)
         self.timer.timeout.connect(self.poll)
+
+    def open_authorized(self):
+        from .github_public_ui import PublicGitHubDialog
+        dialog=PublicGitHubDialog(self.runtime,self,authenticated=True)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_public(self):
         from .github_public_ui import PublicGitHubDialog

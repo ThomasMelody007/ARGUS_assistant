@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add separate authorized GitHub metadata dialog with explicit fine-grained-token save/remove in Windows Credential Manager and per-request confirmation. No token read before approval or automatic repository changes.
+
 - Extend fixed read-only GitHub metadata client for user-supplied fine-grained PATs, allowing selected private repositories only after explicit approval; no redirects, writes or tokens in results.
 
 - Expose public GitHub metadata viewer in Git tools with default-off external gate, individual lookup confirmation and explicit unavailable states. No credentials or repository changes.
