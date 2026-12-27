@@ -7,6 +7,8 @@ class PortfolioRiskPage(QWidget):
         super().__init__()
         self.service=service
         self.runtime=runtime
+        self.workspace_locked=False
+        self.exposure_dialog=None
         layout=QVBoxLayout(self)
         note=QLabel("Recorded price concentration and hypothetical price change by asset type, not a risk rating, market forecast or investment recommendation. Unpriced holdings and underlying fund exposure are excluded; currencies are not converted.")
         note.setWordWrap(True)
@@ -29,9 +31,32 @@ class PortfolioRiskPage(QWidget):
             historical=QPushButton("Historical scenario risk (local CSV)")
             historical.clicked.connect(self.open_historical)
             layout.addWidget(historical)
+        self.exposure_button=QPushButton("User-classified sector and company exposure")
+        self.exposure_button.clicked.connect(self.open_exposure)
+        layout.addWidget(self.exposure_button)
         self.output=QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output,1)
+
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        self.exposure_button.setEnabled(not locked)
+        if locked:
+            self.output.clear()
+            if self.exposure_dialog is not None:self.exposure_dialog.reject()
+
+    def open_exposure(self):
+        if self.workspace_locked:return
+        from .portfolio_exposure_ui import ExposureDialog
+        try:dialog=ExposureDialog(self.service(),self)
+        except Exception:
+            self.output.setPlainText("Encrypted portfolio unavailable.")
+            return
+        self.exposure_dialog=dialog
+        try:dialog.exec()
+        finally:
+            self.exposure_dialog=None
+            dialog.deleteLater()
 
     def open_historical(self):
         from .historical_risk_ui import HistoricalRiskDialog
@@ -40,6 +65,7 @@ class PortfolioRiskPage(QWidget):
         dialog.deleteLater()
 
     def refresh(self):
+        if self.workspace_locked:return
         try:
             rows=analyse(self.service().holdings(),{kind:box.value() for kind,box in self.inputs.items()})
             results=[]

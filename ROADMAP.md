@@ -459,7 +459,7 @@ Develop the advanced financial prediction and global economic analysis engine.
 - [ ] Stage 12 — Long-term economic scenarios.
 - [ ] Stage 13 — Supply chain risk analysis.
 - [ ] Stage 14 — Energy and commodity market analysis.
-- [ ] Stage 15 — Industry and company exposure analysis.
+- [ ] Stage 15 — Industry and company exposure analysis. (User-classified direct stock sector/recorded symbol exposure and partial sector shock implemented; Windows pending. Verified issuer classifications and fund look-through remain open.)
 - [x] Stage 16 — Historical backtesting.
 - [x] Stage 17 — Look-ahead bias and data leakage prevention.
 - [ ] Stage 18 — Paper trading environment.

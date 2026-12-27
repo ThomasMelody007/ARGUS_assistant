@@ -41,6 +41,27 @@ class Portfolio:
                            "value":value,"cost_basis":quantity*cost,"pnl":None if value is None else value-quantity*cost})
         return result
 
+    def set_sector(self,ident,sector,*,approved=False):
+        from .portfolio_exposure import SECTORS
+        if approved is not True:
+            raise PermissionError("Approve the selected local classification")
+        if sector is not None and sector not in SECTORS:
+            raise ValueError("Unsupported sector")
+        # Update the current encrypted record in one write transaction. Do not
+        # copy a stale price or classify an ETF/fund as a direct company.
+        with self.store.session() as (db,cipher):
+            row=db.execute("SELECT ciphertext FROM memories WHERE id=?",(ident,)).fetchone()
+            if row is None:raise ValueError("Holding no longer exists")
+            item=self.store._decode(cipher,row[0])
+            if item["category"]!="holding":raise ValueError("Select a direct stock holding")
+            data=json.loads(item["content"])
+            if data["kind"]!="Stock":raise ValueError("Only direct stock holdings can be classified")
+            if sector is None:data.pop("sector",None)
+            else:data["sector"]=sector
+            updated=self.store._item(item["title"],json.dumps(data),"holding",ident)
+            db.execute("UPDATE memories SET ciphertext=? WHERE id=?",(self.store._encode(cipher,updated),ident))
+            self.store._invalidate_semantics(db)
+
     def update_price(self,ident,price):
         holding=next((h for h in self.holdings() if h["id"]==ident),None)
         if holding is None:
@@ -71,6 +92,7 @@ class Portfolio:
         if holding is None:
             raise ValueError("Holding does not exist")
         data={key:holding[key] for key in ("kind","currency","quantity","cost")}
+        if holding.get("sector") is not None:data["sector"]=holding["sector"]
         history=list(holding.get("price_history",[]))
         if holding["price"] is not None:
             history.append({"price":holding["price"],"at":holding.get("price_date") or holding["price_at"],"source":holding["source"]})

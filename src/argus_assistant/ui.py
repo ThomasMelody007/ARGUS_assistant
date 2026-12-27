@@ -319,7 +319,8 @@ class MainWindow(QMainWindow):
                 invest_page = InvestmentsPage(runtime,context_callback=self.use_saved_context)
                 invest_tabs.addTab(invest_page, "Portfolio and projections")
                 invest_tabs.addTab(PortfolioTrackingPage(invest_page.service,runtime), "Watchlist and history")
-                invest_tabs.addTab(PortfolioRiskPage(invest_page.service,runtime), "Concentration and scenarios")
+                self.portfolio_risk_page=PortfolioRiskPage(invest_page.service,runtime)
+                invest_tabs.addTab(self.portfolio_risk_page, "Concentration and scenarios")
                 body.addWidget(invest_tabs, 1)
             elif section == "Finance":
                 finance_tabs = AdaptiveTabs()
@@ -602,6 +603,7 @@ class MainWindow(QMainWindow):
         self._locked=True
         self.today_panel.clear()
         self.intelligence_page.set_workspace_locked(True)
+        self.portfolio_risk_page.set_workspace_locked(True)
         self.agents_page.set_workspace_locked(True)
         for research_page in (self.research_page,self.web_research_page,self.coding_page,self.git_status_page,self.memory_page):research_page.set_workspace_locked(True)
         for scheduled_page in (self.briefing_page,self.weekly_review_page,self.reminders_page,self.automation_page):scheduled_page.set_workspace_locked(True)
@@ -620,6 +622,7 @@ class MainWindow(QMainWindow):
     def unlock_workspace(self):
         self._locked=False
         self.intelligence_page.set_workspace_locked(False)
+        self.portfolio_risk_page.set_workspace_locked(False)
         self.agents_page.set_workspace_locked(False)
         for research_page in (self.research_page,self.web_research_page,self.coding_page,self.git_status_page,self.memory_page):research_page.set_workspace_locked(False)
         for scheduled_page in (self.briefing_page,self.weekly_review_page,self.reminders_page,self.automation_page):scheduled_page.set_workspace_locked(False)
