@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add historical single-instrument paper trading with fictional cash, chronological replay, next-observation order fills/rejections, fees, cancellation, no shorting, valuation and frictionless buy-and-hold comparison. No broker or real orders; results are in-memory simulations.
+
 - Add explicitly approved Alpha Vantage US USD stock/ETF quote previews with exact instrument and currency validation, provider trading-day and retrieval provenance, stale/mismatch rejection and confirmed recorded valuation updates. No live or trading claim; actual API key verification pending.
 
 - Add encrypted confirmed local bill, subscription, direct debit and standing-order records with due dates, once/monthly/yearly recurrence, explicit manual paid markers, month-end preservation, overdue/upcoming review and optional finance briefing integration. Separate from heuristic estimates and bank balances; no payment or ledger transaction initiated.

@@ -26,6 +26,9 @@ class ForecastPage(QWidget):
         correlation.clicked.connect(self.open_correlation)
         actions.addWidget(correlation)
         layout.addLayout(actions)
+        replay=QPushButton("Historical paper trading")
+        replay.clicked.connect(self.open_replay)
+        layout.addWidget(replay)
         self.metrics=QLabel("No evaluated dataset")
         self.metrics.setWordWrap(True)
         layout.addWidget(self.metrics)
@@ -37,6 +40,12 @@ class ForecastPage(QWidget):
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(200)
+
+    def open_replay(self):
+        from .paper_replay_ui import PaperReplayDialog
+        dialog=PaperReplayDialog(self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_correlation(self):
         from .market_correlation_ui import MarketCorrelationDialog
