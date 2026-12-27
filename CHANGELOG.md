@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add original branded startup splash with real workspace and desktop initialization messages, no artificial wait, graceful fallback and measured startup time in local diagnostic logs.
+
 - Add explicit authenticated loopback partner snapshot exchange and reference server SDK using fresh challenge nonces and HMAC-SHA256 request/response validation. Only allowlisted metrics and expected partner identities are accepted, with retained preview approval separate. Actual local fixture exchange tested; existing partner producer deployments remain pending.
 
 - Add an explicitly approved SEC company-disclosure metadata preview for user-selected CIKs, form categories and official filing index links. Contact email is transmitted only as SEC fair-access identification and not saved. No inference about disclosure contents, brokerage or trading; live verification pending appropriate contact header.
