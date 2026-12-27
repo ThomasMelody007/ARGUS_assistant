@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Extend fixed read-only GitHub metadata client for user-supplied fine-grained PATs, allowing selected private repositories only after explicit approval; no redirects, writes or tokens in results.
+
 - Expose public GitHub metadata viewer in Git tools with default-off external gate, individual lookup confirmation and explicit unavailable states. No credentials or repository changes.
 
 - Add fixed public GitHub repository metadata lookup with explicit request consent, strict repository identity and no token, clone, writes or automatic upload. Actual public API smoke pending.

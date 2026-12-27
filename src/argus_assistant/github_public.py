@@ -1,4 +1,4 @@
-"""Explicit unauthenticated public GitHub repository metadata lookup."""
+"""Explicit read-only public or authorized GitHub repository metadata lookup."""
 from dataclasses import dataclass
 from datetime import datetime,timezone
 import http.client,json,re
@@ -17,6 +17,7 @@ class RepositorySnapshot:
     archived:bool
     pushed_at:str|None
     retrieved_at:str
+    private:bool=False
 
 def repository_name(value):
     if not isinstance(value,str) or len(value)>250:raise ValueError("Enter public owner/repository or GitHub URL.")
@@ -32,9 +33,9 @@ def repository_name(value):
     if value.split("/")[1] in (".",".."):raise ValueError("Invalid repository name.")
     return value
 
-def parse_repository(data,expected,now=None):
-    if not isinstance(data,dict) or data.get("private") is not False:
-        raise ValueError("Only public repository metadata is supported.")
+def parse_repository(data,expected,now=None,allow_private=False):
+    if not isinstance(data,dict) or type(data.get("private")) is not bool or (data["private"] and not allow_private):
+        raise ValueError("Repository visibility is unavailable or not approved.")
     full=data.get("full_name")
     if not isinstance(full,str) or repository_name(full).casefold()!=expected.casefold():
         raise ValueError("Unexpected repository identity.")
@@ -53,19 +54,36 @@ def parse_repository(data,expected,now=None):
         if at.utcoffset() is None:raise ValueError("Missing push timezone.")
         pushed=at.astimezone(timezone.utc).isoformat()
     now=now or datetime.now(timezone.utc)
-    return RepositorySnapshot(full,branch,*counts,archived,pushed,now.isoformat())
+    return RepositorySnapshot(full,branch,*counts,archived,pushed,now.isoformat(),data["private"])
 
 class PublicGitHubClient:
+    allow_private=False
+
+    def headers(self):
+        return {"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2026-03-10","User-Agent":"ARGUS-Assistant"}
+
     def fetch(self,value,approved=False):
         if approved is not True:raise PermissionError("Explicit public GitHub lookup approval required.")
         name=repository_name(value)
         connection=http.client.HTTPSConnection(HOST,timeout=15)
         try:
-            connection.request("GET","/repos/"+name,headers={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2026-03-10","User-Agent":"ARGUS-Assistant"})
+            connection.request("GET","/repos/"+name,headers=self.headers())
             response=connection.getresponse()
-            if response.status!=200:raise RuntimeError(f"Public GitHub lookup unavailable (HTTP {response.status}).")
+            if response.status!=200:raise RuntimeError(f"GitHub repository lookup unavailable (HTTP {response.status}).")
             raw=response.read(LIMIT+1)
             if len(raw)>LIMIT:raise RuntimeError("GitHub response exceeded preview limit.")
-            return parse_repository(json.loads(raw),name)
+            return parse_repository(json.loads(raw),name,allow_private=self.allow_private)
         finally:
             connection.close()
+
+class AuthorizedGitHubClient(PublicGitHubClient):
+    """Fine-grained PAT supplied by the user, never sent anywhere but api.github.com."""
+    allow_private=True
+
+    def __init__(self,token):
+        if not isinstance(token,str) or not re.fullmatch(r"github_pat_[A-Za-z0-9_]{20,240}",token):
+            raise ValueError("Enter a fine-grained GitHub personal access token.")
+        self._token=token
+
+    def headers(self):
+        return {**super().headers(),"Authorization":"Bearer "+self._token}
