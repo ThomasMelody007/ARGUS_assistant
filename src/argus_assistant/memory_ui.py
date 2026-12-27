@@ -51,7 +51,7 @@ class MemoryPage(QWidget):
             context.clicked.connect(self.prepare)
             layout.addWidget(context)
         if runtime is not None:
-            layout.addWidget(SemanticControl(runtime,lambda:[(r["title"],r["content"]) for r in self.records.values()]))
+            layout.addWidget(SemanticControl(runtime,lambda:[(r["title"],r["content"]) for r in self.records.values()],memory_store=self.get_store))
 
     def get_store(self):
         if self.store is None:

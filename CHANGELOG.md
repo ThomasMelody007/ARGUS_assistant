@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose disabled-by-default encrypted memory-vector retention and independent clear control in semantic search. Every search remains individually approved; retained derived vectors are included in encrypted memory DB backups and invalidated on source edits/deletion. Research vectors remain session-only.
+
 - Add encrypted opt-in memory vector snapshot keyed to exact approved excerpts and installed model digest. Atomic source mutation invalidates vectors; revision/clear epoch prevents stale in-flight writes. No query or plaintext excerpt cached. Filter known embedding models from automatic chat recommendations. UI wiring pending.
 
 - Extend isolated offline Ollama smoke with the official 46 MB all-minilm embedding model and genuine semantic ranking of synthetic CPU/fruit/garden passages. No personal text or external service access during inference; CI pending.
