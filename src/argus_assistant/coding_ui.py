@@ -46,9 +46,20 @@ class CodingPage(QWidget):
         self.tests.setEnabled(False)
         tools.addWidget(self.tests)
         layout.addLayout(tools)
+        self.analysis=QPushButton("Static project overview")
+        self.analysis.clicked.connect(self.open_analysis)
+        self.analysis.setEnabled(False)
+        layout.addWidget(self.analysis)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.setInterval(150)
+
+    def open_analysis(self):
+        if not self.root or self.future is not None:return
+        from .project_analysis_ui import ProjectAnalysisDialog
+        dialog=ProjectAnalysisDialog(self.runtime,self.root,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_tests(self):
         if not self.root or self.future is not None:return
@@ -96,6 +107,7 @@ class CodingPage(QWidget):
         self.open.setEnabled(False)
         self.create.setEnabled(False)
         self.tests.setEnabled(False)
+        self.analysis.setEnabled(False)
         self.info.setText("Inspecting selected project…")
         self.future=self.runtime.tasks.submit(inventory,directory)
         self.timer.start()
@@ -113,6 +125,7 @@ class CodingPage(QWidget):
                     item.setData(Qt.ItemDataRole.UserRole, file.relative_path)
                     self.files.addItem(item)
                 self.tests.setEnabled(True)
+                self.analysis.setEnabled(True)
                 self.info.setText(f"{len(files)} eligible source files (up to 1,500 results / 25,000 paths scanned).")
             except Exception:
                 self.info.setText("Project could not be inspected.")

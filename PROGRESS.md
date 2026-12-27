@@ -164,3 +164,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added lazy personal preference dialog with editable selected values, explicit save/clear, and confirmed local draft handoff. No automatic AI submission or inferred preference creation. Dedicated Qt regression queued.
 
 - Added bounded static project analysis over selected inventory. Counts languages and reports Python syntax issues while showing file/byte omissions. Two real temporary-project backend tests passed, including proof that source is not executed. Desktop report pending.
+
+- Added lazy read-only project overview dialog with background scan and plaintext bounded report; dedicated Qt regression queued. Closing the dialog stops polling, not an already-running bounded read-only scan.
