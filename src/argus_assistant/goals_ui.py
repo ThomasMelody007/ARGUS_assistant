@@ -5,12 +5,14 @@ from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineE
     QPushButton, QMessageBox)
 from .goals import Goals
 from .security import Credentials
+from .personal_context import goal_context
 
 
 class GoalsPage(QWidget):
-    def __init__(self, runtime, service=None):
+    def __init__(self, runtime, service=None, context_callback=None):
         super().__init__()
         self.runtime, self.goals = runtime, service
+        self.context_callback=context_callback
         self.records, self.ident = {}, None
         layout = QVBoxLayout(self)
         self.status = QLabel("Personal goals · manually track your progress.")
@@ -47,6 +49,10 @@ class GoalsPage(QWidget):
             button.clicked.connect(fn)
             buttons.addWidget(button)
         layout.addLayout(buttons)
+        if context_callback is not None:
+            self.prepare=QPushButton("Prepare selected saved goal in local AI")
+            self.prepare.clicked.connect(self.handoff)
+            layout.addWidget(self.prepare)
 
     def service(self):
         if self.goals is None:
@@ -108,3 +114,17 @@ class GoalsPage(QWidget):
                 self.refresh()
             except Exception:
                 self.status.setText("Could not delete goal.")
+
+    def handoff(self):
+        item=self.rows.currentItem()
+        row=self.records.get(item.data(Qt.ItemDataRole.UserRole)) if item else None
+        if row is None or self.context_callback is None:
+            self.status.setText("Select a saved goal first.")
+            return
+        try:prompt=goal_context(row)
+        except (KeyError,TypeError,ValueError):
+            self.status.setText("Saved goal context unavailable.")
+            return
+        if QMessageBox.question(self,"Review goal context","Copy the last loaded saved goal title, target date and recorded progress into an editable local AI draft? Notes and unsaved changes are omitted. Nothing is sent automatically.")!=QMessageBox.StandardButton.Yes:return
+        if self.context_callback(prompt) is False:
+            self.status.setText("Local chat could not accept a new draft. Existing drafts are preserved.")

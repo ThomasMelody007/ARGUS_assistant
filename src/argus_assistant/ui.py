@@ -300,16 +300,16 @@ class MainWindow(QMainWindow):
                 body.addWidget(EmailDraftPage(runtime, self.use_voice_text), 1)
             elif section == "Calendar":
                 calendar_tabs = AdaptiveTabs()
-                calendar_tabs.addTab(PlannerPage(runtime, "event"), "Calendar")
+                calendar_tabs.addTab(PlannerPage(runtime, "event",context_callback=self.use_voice_text), "Calendar")
                 calendar_tabs.addTab(TimetablePage(runtime), "Weekly timetable")
                 body.addWidget(calendar_tabs, 1)
             elif section == "Tasks":
                 planner_tabs = AdaptiveTabs()
-                planner_tabs.addTab(PlannerPage(runtime, "task"), "Tasks")
-                planner_tabs.addTab(PlannerPage(runtime, "assignment"), "Assignments")
+                planner_tabs.addTab(PlannerPage(runtime, "task",context_callback=self.use_voice_text), "Tasks")
+                planner_tabs.addTab(PlannerPage(runtime, "assignment",context_callback=self.use_voice_text), "Assignments")
                 planner_tabs.addTab(PlannerPage(runtime, "note"), "Personal notes")
                 planner_tabs.addTab(HabitsPage(runtime), "Habits")
-                planner_tabs.addTab(GoalsPage(runtime), "Goals")
+                planner_tabs.addTab(GoalsPage(runtime,context_callback=self.use_voice_text), "Goals")
                 planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify), "Reminders")
                 body.addWidget(planner_tabs, 1)
             elif section == "System":

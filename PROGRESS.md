@@ -248,3 +248,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Latest available Linux backend sweep: 185 passed and six platform/dependency skips out of 191 executed. 42 test modules require absent dependencies (including calendar and Qt); the first unfiltered sweep exposed the missing icalendar dependency, not a calendar assertion failure. Windows full suite remains authoritative.
 
 - Saved goal/calendar/task/assignment context backend now emits only selected, typed, minimal fields; notes/IDs omitted, date and recorded progress retained. Actual encrypted fixture tests pass; UI consent wiring pending. Git history Windows packaging passed in 52117209656 (269 tests).
+
+- Added per-entry consent in goal, calendar, task and assignment pages and Windows regressions for declined/approved selected records and unsaved form exclusion; Windows results pending.

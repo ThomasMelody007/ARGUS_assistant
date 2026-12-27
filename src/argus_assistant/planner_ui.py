@@ -7,12 +7,14 @@ from PySide6.QtWidgets import (
 from .planner import Planner
 from .security import Credentials
 from .calendar_import import import_ics
+from .personal_context import planner_context
 
 class PlannerPage(QWidget):
-    def __init__(self, runtime, kind, planner=None):
+    def __init__(self, runtime, kind, planner=None, context_callback=None):
         super().__init__()
         self.runtime = runtime
         self.kind = kind
+        self.context_callback=context_callback
         self.planner = planner
         self.records = {}
         self.import_future=None
@@ -81,6 +83,10 @@ class PlannerPage(QWidget):
         delete.clicked.connect(self.remove)
         buttons.addWidget(delete)
         layout.addLayout(buttons)
+        if context_callback is not None and kind in ("event","task","assignment"):
+            self.prepare=QPushButton("Prepare selected saved entry in local AI")
+            self.prepare.clicked.connect(self.handoff)
+            layout.addWidget(self.prepare)
 
     def service(self):
         if self.planner is None:
@@ -175,3 +181,16 @@ class PlannerPage(QWidget):
         self.import_future=None
         self.import_timer.stop()
         self.import_button.setEnabled(True)
+
+    def handoff(self):
+        row=self.records.get(self.selected_id())
+        if row is None or self.context_callback is None:
+            self.status.setText("Select a saved entry first.")
+            return
+        try:prompt=planner_context(row)
+        except (KeyError,TypeError,ValueError):
+            self.status.setText("Saved planner context unavailable.")
+            return
+        if QMessageBox.question(self,"Review planner context","Copy the last loaded saved title, date/time, recorded completion state and module where applicable into an editable local AI draft? Notes are omitted. Nothing is sent automatically.")!=QMessageBox.StandardButton.Yes:return
+        if self.context_callback(prompt) is False:
+            self.status.setText("Local chat could not accept a new draft. Existing drafts are preserved.")

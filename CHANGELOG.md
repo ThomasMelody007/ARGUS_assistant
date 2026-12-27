@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add per-entry local AI draft handoff to Goals, Calendar, Tasks and Assignments. Confirm before copying last-loaded saved fields; omit notes and unsaved form changes, preserve existing chat drafts.
+
 - Prepare minimal saved goal and calendar/task/assignment context for editable local AI prompts. Notes and record IDs are excluded by default; dates retain UTC and user-recorded progress is not inferred.
 
 - Record actual 267-test Windows package verification including source hashes and EML workflow, and local Git desktop/source smoke success; document quiet mode and research digest scope.

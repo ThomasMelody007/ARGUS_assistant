@@ -42,3 +42,24 @@ def test_assignment_page(tmp_path):
         assert planner.list("assignment")[0]["done"]
     finally:
         page.close()
+
+def test_selected_calendar_context_requires_consent(tmp_path,monkeypatch):
+    from datetime import datetime,timezone
+    from PySide6.QtWidgets import QMessageBox
+    planner=Planner(tmp_path/"planner.db",Vault())
+    planner.add("event","Appointment",datetime(2027,1,4,15,tzinfo=timezone.utc),"PRIVATE NOTES")
+    prompts=[]
+    page=PlannerPage(None,"event",planner,context_callback=prompts.append)
+    try:
+        page.refresh()
+        page.items.setCurrentRow(0)
+        monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.No)
+        page.prepare.click()
+        assert not prompts
+        monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.Yes)
+        page.prepare.click()
+        assert "Appointment" in prompts[0]
+        assert "2027-01-04T15:00:00+00:00" in prompts[0]
+        assert "PRIVATE NOTES" not in prompts[0]
+    finally:
+        page.close()
