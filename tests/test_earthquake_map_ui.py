@@ -36,6 +36,10 @@ def test_native_map_layers_and_approval(tmp_path, monkeypatch):
         dialog.show()
         app.processEvents()
         assert not dialog.canvas.grab().isNull()
+        dialog.canvas.set_globe(True)
+        assert not dialog.canvas.grab().isNull()
+        assert dialog.canvas.globe_point(180,-20)[1] is False
+        assert dialog.canvas.globe_point(0,20)[1] is True
     finally:
         dialog.close()
         runtime.close()

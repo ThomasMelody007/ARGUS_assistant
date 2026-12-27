@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add optional rotatable orthographic globe views to both native public hazard maps, using bundled Natural Earth outlines, front-hemisphere marker filtering, bounded zoom, existing data layers and keyboard-accessible event lists. No external tiles, simulated data or claims of full globe monitoring.
+
 - Add an independent persistent camera permission, disabled by default, checked before and after individual capture approval. Revoking it closes pending capture and discards the image preview; ordinary local image files remain independent.
 
 - Add optional one-shot local camera capture, device detection without opening a stream, approval before each bounded 15-second capture, in-memory still only, camera stop on completion/cancel/error/lock, metadata-free preview and separate local inference approval. Physical camera acceptance remains pending.

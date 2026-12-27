@@ -24,6 +24,8 @@ class DisasterMapDialog(QDialog):
         actions.addWidget(self.fetch)
         reset=QPushButton("Reset map view")
         actions.addWidget(reset)
+        globe=QCheckBox("Globe view")
+        actions.addWidget(globe)
         layout.addLayout(actions)
         layers=QGridLayout()
         self.layers={}
@@ -36,6 +38,7 @@ class DisasterMapDialog(QDialog):
         layout.addLayout(layers)
         body=QHBoxLayout()
         self.canvas=MapCanvas()
+        globe.toggled.connect(self.canvas.set_globe)
         self.canvas.setAccessibleName("Natural hazard map; use adjacent list to select events")
         reset.clicked.connect(self.canvas.reset_view)
         body.addWidget(self.canvas,3)
@@ -48,7 +51,7 @@ class DisasterMapDialog(QDialog):
         self.detail.setTextFormat(Qt.TextFormat.PlainText)
         self.detail.setWordWrap(True)
         layout.addWidget(self.detail)
-        layout.addWidget(QLabel("Map: Natural Earth · green / orange / red = GDACS published alert level · scroll to zoom, drag to pan"))
+        layout.addWidget(QLabel("Map: Natural Earth · green / orange / red = GDACS published alert level · scroll to zoom, drag to pan/rotate"))
         self.timer=QTimer(self)
         self.timer.setInterval(200)
         self.timer.timeout.connect(self.poll)
@@ -90,7 +93,7 @@ class DisasterMapDialog(QDialog):
         for code,check in self.layers.items():
             check.setText(f"{KINDS[code]} ({sum(e.kind==code for e in events)})")
         self.select(-1)
-        if snapshot:self.status.setText(f"{len(self.canvas.events)} visible / {snapshot.reported} reported supported events · {snapshot.omitted} missing valid point coordinates · {snapshot.quality}\nProvider: {snapshot.provider_at or 'unavailable'} · retrieved: {snapshot.retrieved_at}")
+        if snapshot:self.status.setText(f"{len(self.canvas.events)} layer-enabled / {snapshot.reported} reported supported events · {snapshot.omitted} missing valid point coordinates · {snapshot.quality}\nProvider: {snapshot.provider_at or 'unavailable'} · retrieved: {snapshot.retrieved_at}")
 
     def select(self,index):
         self.canvas.active=index

@@ -8,6 +8,7 @@ from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QLabel, QListWidget,
                                QMessageBox, QPushButton, QVBoxLayout, QWidget)
 from .earthquakes import EarthquakeClient
+from .globe import project,visible_segments
 
 
 class MapCanvas(QWidget):
@@ -23,12 +24,17 @@ class MapCanvas(QWidget):
         self.start = None
         self.last = None
         self.active = -1
+        self.globe_mode=False
+        self.centre_lon=0.0
+        self.centre_lat=20.0
+        self.rings=[]
         self.land = QPainterPath()
         self.land.setFillRule(Qt.FillRule.OddEvenFill)
         for polygon in json.loads(Path(__file__).with_name("assets").joinpath("world_land.json").read_text(encoding="utf-8")):
             for ring in polygon:
                 if not ring:
                     continue
+                self.rings.append(ring)
                 self.land.moveTo(ring[0][0], -ring[0][1])
                 for lon, lat in ring[1:]:
                     self.land.lineTo(lon, -lat)
@@ -37,19 +43,62 @@ class MapCanvas(QWidget):
     def scale(self):
         return min(self.width()/360, self.height()/180) * self.zoom
 
+    def globe_radius(self):
+        return min(self.width(),self.height())*.46*self.zoom
+
+    def globe_point(self,lon,lat):
+        x,y,visible=project(lon,lat,self.centre_lon,self.centre_lat)
+        radius=self.globe_radius()
+        return QPointF(self.width()/2+x*radius,self.height()/2+y*radius),visible
+
     def position(self, quake):
+        if self.globe_mode:return self.globe_point(quake.longitude,quake.latitude)[0]
         return QPointF(self.width()/2, self.height()/2) + self.offset + QPointF(
             quake.longitude*self.scale(), -quake.latitude*self.scale())
 
     def reset_view(self):
         self.zoom = 1.0
         self.offset = QPointF()
+        self.centre_lon=0.0
+        self.centre_lat=20.0
         self.update()
+
+    def set_globe(self,enabled):
+        self.globe_mode=enabled
+        self.reset_view()
+
+    def paint_globe(self,p):
+        radius=self.globe_radius()
+        center=QPointF(self.width()/2,self.height()/2)
+        p.setPen(QPen(QColor("#547586"),1.3))
+        p.setBrush(QColor("#101f30"))
+        p.drawEllipse(center,radius,radius)
+        for color,width,rings in (("#244053",.7, [[(lon,lat) for lat in range(-90,91,3)] for lon in range(-180,180,30)]+[[(lon,lat) for lon in range(-180,181,3)] for lat in range(-60,61,30)]), ("#539281",1.2,self.rings)):
+            p.setPen(QPen(QColor(color),width))
+            path=QPainterPath()
+            for ring in rings:
+                for a,b in visible_segments(ring,self.centre_lon,self.centre_lat):
+                    path.moveTo(center+QPointF(a[0]*radius,a[1]*radius))
+                    path.lineTo(center+QPointF(b[0]*radius,b[1]*radius))
+            p.drawPath(path)
 
     def paintEvent(self, event):
         p = QPainter(self)
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         p.fillRect(self.rect(), QColor("#091722"))
+        if self.globe_mode:self.paint_globe(p)
+        else:self.paint_flat(p)
+        for i in reversed(range(len(self.events))):
+            quake = self.events[i]
+            if self.globe_mode and not self.globe_point(quake.longitude,quake.latitude)[1]:continue
+            color = QColor(quake.marker_color if hasattr(quake,"marker_color") else ("#ff9966" if quake.magnitude >= 4.5 else "#64d8d0"))
+            p.setBrush(color)
+            p.setPen(QPen(QColor("#ffffff") if i == self.active else QColor("#091722"), 2))
+            radius = 9 if i == self.active else (quake.marker_size if hasattr(quake,"marker_size") else (5 if quake.magnitude >= 4.5 else 4))
+            p.drawEllipse(self.position(quake), radius, radius)
+        p.end()
+
+    def paint_flat(self,p):
         p.save()
         p.translate(self.width()/2+self.offset.x(), self.height()/2+self.offset.y())
         p.scale(self.scale(), self.scale())
@@ -63,17 +112,13 @@ class MapCanvas(QWidget):
         p.setBrush(QColor("#173a46"))
         p.drawPath(self.land)
         p.restore()
-        for i in reversed(range(len(self.events))):
-            quake = self.events[i]
-            color = QColor(quake.marker_color if hasattr(quake,"marker_color") else ("#ff9966" if quake.magnitude >= 4.5 else "#64d8d0"))
-            p.setBrush(color)
-            p.setPen(QPen(QColor("#ffffff") if i == self.active else QColor("#091722"), 2))
-            radius = 9 if i == self.active else (quake.marker_size if hasattr(quake,"marker_size") else (5 if quake.magnitude >= 4.5 else 4))
-            p.drawEllipse(self.position(quake), radius, radius)
-        p.end()
 
     def wheelEvent(self, event):
         old = self.zoom
+        if self.globe_mode:
+            self.zoom=min(3.0,max(1.0,old*(1.2 if event.angleDelta().y()>0 else .83)))
+            self.update()
+            return
         self.zoom = min(12.0, max(1.0, old * (1.25 if event.angleDelta().y() > 0 else 0.8)))
         anchor = event.position() - QPointF(self.width()/2, self.height()/2)
         self.offset = anchor + (self.offset-anchor)*(self.zoom/old)
@@ -87,7 +132,12 @@ class MapCanvas(QWidget):
 
     def mouseMoveEvent(self, event):
         if self.last is not None:
-            self.offset += event.position() - self.last
+            delta=event.position()-self.last
+            if self.globe_mode:
+                rate=90/max(1,self.globe_radius())
+                self.centre_lon=(self.centre_lon-delta.x()*rate+180)%360-180
+                self.centre_lat=max(-89,min(89,self.centre_lat+delta.y()*rate))
+            else:self.offset += delta
             self.last = event.position()
             self.update()
 
@@ -95,7 +145,7 @@ class MapCanvas(QWidget):
         if self.start is None:
             return
         if (event.position()-self.start).manhattanLength() < 5:
-            hits = [(self.position(q)-event.position()).manhattanLength() for q in self.events]
+            hits = [((self.position(q)-event.position()).manhattanLength() if not self.globe_mode or self.globe_point(q.longitude,q.latitude)[1] else float("inf")) for q in self.events]
             if hits and min(hits) < 12:
                 self.selected.emit(hits.index(min(hits)))
         self.start = self.last = None
@@ -125,9 +175,12 @@ class EarthquakeMapDialog(QDialog):
             controls.addWidget(box)
         reset = QPushButton("Reset view")
         controls.addWidget(reset)
+        globe=QCheckBox("Globe view")
+        controls.addWidget(globe)
         layout.addLayout(controls)
         body = QHBoxLayout()
         self.canvas = MapCanvas()
+        globe.toggled.connect(self.canvas.set_globe)
         reset.clicked.connect(self.canvas.reset_view)
         body.addWidget(self.canvas, 3)
         self.rows = QListWidget()
@@ -139,7 +192,7 @@ class EarthquakeMapDialog(QDialog):
         self.detail.setWordWrap(True)
         self.detail.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.detail)
-        layout.addWidget(QLabel("Map: Natural Earth (public domain) · scroll to zoom, drag to pan · USGS reports are not predictions."))
+        layout.addWidget(QLabel("Map: Natural Earth (public domain) · scroll to zoom, drag to pan/rotate · USGS reports are not predictions."))
         self.timer = QTimer(self)
         self.timer.setInterval(200)
         self.timer.timeout.connect(self.poll)
