@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add an original native seismic intelligence map with bundled public-domain Natural Earth land polygons, opt-in USGS events, selectable magnitude layers, visible counts, zoom/pan and event details. No remote tiles or invented points; broader OSIRIS layers remain external.
+
 - Record verified 311-test Windows checkpoint, packaged smoke and public feed results, distinguishing later implementation from pending verification.
 
 - Correct the GOV.UK search filter after the first live smoke returned zero results: use indexed press_release/news_story document types, not the news_article content schema. Keep the nonempty real-feed assertion and record GDACS transient connection timeout separately.

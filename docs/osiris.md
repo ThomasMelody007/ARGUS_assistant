@@ -31,3 +31,20 @@ Observation history filters by both metric and source. The optional daily
 briefing reads the latest stored values only, including their age and provenance.
 No live requests occur during briefing generation. The source-filtered history dialog opens on demand from Global Intelligence. For physical emergencies,
 use the relevant official warning services, not this aggregate desktop view.
+
+## Native seismic intelligence map
+
+Open Global Intelligence → Open local seismic intelligence map. The basemap
+works offline; USGS points are downloaded only after explicit approval and
+never persisted. Toggle the two magnitude bands, scroll to zoom, drag to pan
+or use the adjacent keyboard-accessible event list. Counts distinguish visible
+points from reported events and records omitted for missing or invalid data.
+The rolling 24-hour feed may be incomplete or stale; this is not an alert
+system or a prediction service. Other OSIRIS layers remain in the external map.
+
+Basemap: [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/),
+[public domain](https://www.naturalearthdata.com/about/terms-of-use/).
+Derived from [ne_110m_land.geojson](https://github.com/nvkelso/natural-earth-vector/blob/master/geojson/ne_110m_land.geojson)
+(blob SHA 04811d72fff2701ec67587e30ad8942675b511e3), with coordinates rounded
+to 0.01 degrees and only polygon rings retained. This is a schematic
+equirectangular view, not a navigation-grade map.

@@ -1,4 +1,4 @@
-"""USGS public seismicity aggregate; only counts are retained."""
+"""USGS seismicity aggregates and explicitly requested transient map events."""
 from datetime import datetime, timezone
 import http.client
 import json
@@ -50,6 +50,13 @@ def parse_feed(data, now=None):
 
 class EarthquakeClient:
     def fetch(self, *, approved=False):
+        return self._fetch(parse_feed, approved=approved)
+
+    def fetch_map(self, *, approved=False):
+        from .earthquake_map import parse_map
+        return self._fetch(parse_map, approved=approved)
+
+    def _fetch(self, parser, *, approved=False):
         if approved is not True:
             raise PermissionError("Public seismicity lookup requires approval")
         connection = http.client.HTTPSConnection(HOST,timeout=15)
@@ -62,7 +69,7 @@ class EarthquakeClient:
             payload=response.read(limit+1)
             if len(payload)>limit:
                 raise IntelligenceUnavailable("USGS feed exceeds response limit")
-            return parse_feed(json.loads(payload))
+            return parser(json.loads(payload))
         except (ValueError, OSError, OverflowError, http.client.HTTPException) as exc:
             raise IntelligenceUnavailable("USGS feed unreachable or invalid") from exc
         finally:

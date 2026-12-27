@@ -13,4 +13,4 @@ dev = ["pytest>=9.0.3,<10", "pyinstaller>=6,<7"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-argus_assistant = ["assets/*.ttf", "assets/*.txt", "assets/*.png", "assets/*.ico"]
+argus_assistant = ["assets/*.ttf", "assets/*.txt", "assets/*.png", "assets/*.ico", "assets/*.json"]
