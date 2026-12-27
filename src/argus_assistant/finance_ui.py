@@ -21,6 +21,10 @@ class FinancePage(QWidget):
         refresh = QPushButton("Load encrypted accounts")
         refresh.clicked.connect(self.refresh)
         layout.addWidget(refresh)
+        if runtime is not None:
+            banking=QPushButton("Authorised bank balance preview")
+            banking.clicked.connect(self.open_banking)
+            layout.addWidget(banking)
         self.overview=FinanceOverview()
         layout.addWidget(self.overview)
         if context_callback is not None:
@@ -82,6 +86,12 @@ class FinancePage(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(200)
+
+    def open_banking(self):
+        from .banking_read_ui import BankingPreviewDialog
+        dialog=BankingPreviewDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_context(self):
         from .financial_context_ui import FinancialContextDialog
