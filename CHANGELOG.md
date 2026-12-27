@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add a native GDACS multi-hazard map with six independent event layers, provider alert-coloured markers, reported/omitted counts, and no fabricated polygon centroids. Actual public point-geometry smoke queued. USGS and GDACS remain separate sources.
+
 - Expand official ONS economic intelligence with energy consumer-price inflation and seasonally adjusted quarterly unemployment series, preserved release provenance, stored briefing coverage and live provider smoke assertions. Not commodity spot prices or forecasts.
 
 - Add a persistent microphone master permission, new-session/re-arm checks, cancellation on disable, and Settings controls to review or stop ARGUS voice activity. Manual WAV transcription remains available without microphone permission. Status reflects ARGUS operations, not device-wide sensor usage.

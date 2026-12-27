@@ -50,6 +50,9 @@ class IntelligencePage(QWidget):
         native = QPushButton("Open local seismic intelligence map")
         native.clicked.connect(self.open_earthquake_map)
         layout.addWidget(native)
+        hazards=QPushButton("Open local multi-hazard intelligence map")
+        hazards.clicked.connect(self.open_hazards_map)
+        layout.addWidget(hazards)
         history=QPushButton("Open stored observation history")
         history.clicked.connect(self.open_history)
         tools=QHBoxLayout()
@@ -71,6 +74,12 @@ class IntelligencePage(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
+
+    def open_hazards_map(self):
+        from .disaster_map_ui import DisasterMapDialog
+        dialog=DisasterMapDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_earthquake_map(self):
         from .earthquake_map_ui import EarthquakeMapDialog

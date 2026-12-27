@@ -65,10 +65,10 @@ class MapCanvas(QWidget):
         p.restore()
         for i in reversed(range(len(self.events))):
             quake = self.events[i]
-            color = QColor("#ff9966" if quake.magnitude >= 4.5 else "#64d8d0")
+            color = QColor(quake.marker_color if hasattr(quake,"marker_color") else ("#ff9966" if quake.magnitude >= 4.5 else "#64d8d0"))
             p.setBrush(color)
             p.setPen(QPen(QColor("#ffffff") if i == self.active else QColor("#091722"), 2))
-            radius = 7 if i == self.active else (5 if quake.magnitude >= 4.5 else 4)
+            radius = 9 if i == self.active else (quake.marker_size if hasattr(quake,"marker_size") else (5 if quake.magnitude >= 4.5 else 4))
             p.drawEllipse(self.position(quake), radius, radius)
         p.end()
 

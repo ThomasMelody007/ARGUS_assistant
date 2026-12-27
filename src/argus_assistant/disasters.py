@@ -53,6 +53,13 @@ def parse_disasters(data,now=None):
 
 class DisasterClient:
     def fetch(self,*,approved=False):
+        return self._fetch(parse_disasters,approved=approved)
+
+    def fetch_map(self,*,approved=False):
+        from .disaster_map import parse_hazard_map
+        return self._fetch(parse_hazard_map,approved=approved)
+
+    def _fetch(self,parser,*,approved=False):
         if approved is not True:
             raise PermissionError("GDACS public lookup requires approval")
         connection=http.client.HTTPSConnection(HOST,timeout=15)
@@ -65,7 +72,7 @@ class DisasterClient:
             raw=response.read(limit+1)
             if len(raw)>limit:
                 raise IntelligenceUnavailable("GDACS response too large")
-            return parse_disasters(json.loads(raw))
+            return parser(json.loads(raw))
         except (ValueError,TypeError,OSError,http.client.HTTPException) as exc:
             raise IntelligenceUnavailable("GDACS feed unreachable or invalid") from exc
         finally:

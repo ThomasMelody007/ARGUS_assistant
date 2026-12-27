@@ -48,3 +48,12 @@ Derived from [ne_110m_land.geojson](https://github.com/nvkelso/natural-earth-vec
 (blob SHA 04811d72fff2701ec67587e30ad8942675b511e3), with coordinates rounded
 to 0.01 degrees and only polygon rings retained. This is a schematic
 equirectangular view, not a navigation-grade map.
+
+The separate native GDACS multi-hazard map offers six independent event-type
+layers (cyclone, flood, wildfire, earthquake, volcano, drought), with marker
+colour and size indicating the provider's green/orange/red alert categories.
+Only actual valid GeoJSON Point geometries are displayed; duplicate events
+retain the highest returned alert and unsupported geometry is omitted.
+Counts reflect the returned supported events, not global completeness.
+Provider publication time may be unavailable. USGS and GDACS are distinct
+feeds; their earthquake counts must not be added together.
