@@ -12,6 +12,9 @@ from .finance import Ledger
 from .investments import Portfolio
 from .habits import Habits
 from .osiris import ObservationStore
+from .briefing_history import BriefingHistory
+from .forecast_history import ForecastHistory
+from .cyber_catalog import SOURCE as CISA_SOURCE
 
 @dataclass(frozen=True)
 class AgentResult:
@@ -68,14 +71,22 @@ def default_registry(runtime):
         rows=Habits(root/"habits.db",Credentials()).list()
         return "\n".join(f"{r['name']}: {'done today' if r['today'] else 'open today'} · streak {r['streak']} days" for r in rows) or "No tracked habits."
     def intelligence():
-        store=ObservationStore(root/"osiris.db")
-        rows=[]
-        for metric in ("Reported aircraft","Reported satellites","Weather events","Reported incidents","Commercial aircraft","Reported vessels","Reported ports"):
-            found=store.history(metric,1)
-            if found:
-                row=found[0]
-                rows.append(f"{metric}: {row.count} · retrieved {row.retrieved_at} · {row.quality}")
-        return "\n".join(rows) or "No previously collected OSIRIS observations. No live request was made."
+        rows=ObservationStore(root/"osiris.db").latest(20)
+        header="Stored aggregate snapshots only; no live request."
+        return header+"\n"+"\n".join(f"{r.metric}: {r.count} · retrieved {r.retrieved_at} · {r.quality} · {r.source}" for r in rows) if rows else "No previously collected observations. No live request was made."
+    def defensive_cyber():
+        rows=[r for r in ObservationStore(root/"osiris.db").latest(100) if r.source==CISA_SOURCE]
+        if not rows:return "No stored official CISA catalog counts. Collect CISA data in Global Intelligence first."
+        return "Stored defensive CISA KEV catalog evidence, not attack telemetry or a scan.\n"+"\n".join(f"{r.metric}: {r.count} · release {r.provider_at or 'unknown'} · retrieved {r.retrieved_at} · {r.quality}" for r in rows)
+    def research():
+        rows=BriefingHistory(root/"research.db",Credentials(),kind="research").list()
+        if not rows:return "No explicitly saved local research evidence."
+        row=rows[0]
+        content=row["content"]
+        return f"Most recently saved local evidence · {row['title']}\nSaved report, not independently verified facts.\n{content[:4000]}"+("\n[Excerpt truncated]" if len(content)>4000 else "")
+    def benchmark():
+        history=ForecastHistory(root/"forecast.db",Credentials())
+        return build_briefing(sections={"benchmark"},benchmark=history)
     return AgentRegistry({
         "System monitoring":Action(Risk.READ_LOCAL,system),
         "Morning briefing":Action(Risk.SENSITIVE,briefing),
@@ -84,6 +95,9 @@ def default_registry(runtime):
         "Productivity summary":Action(Risk.SENSITIVE,productivity),
         "Habits summary":Action(Risk.SENSITIVE,habits),
         "Cached global intelligence":Action(Risk.READ_LOCAL,intelligence),
+        "Defensive cyber catalog":Action(Risk.READ_LOCAL,defensive_cyber),
+        "Saved research evidence":Action(Risk.SENSITIVE,research),
+        "Historical benchmark summary":Action(Risk.SENSITIVE,benchmark),
     })
 
 
@@ -95,6 +109,9 @@ ROUTES={
     "Productivity summary":{"tasks","calendar","deadlines","assignments","timetable"},
     "Habits summary":{"habits","streak","habit"},
     "Cached global intelligence":{"osiris","global intelligence","maritime","flight counts"},
+    "Defensive cyber catalog":{"cisa","kev","defensive cyber","vulnerability catalog"},
+    "Saved research evidence":{"saved research","research evidence","evidence history"},
+    "Historical benchmark summary":{"historical benchmark","holdout accuracy","benchmark history"},
 }
 
 def suggest_agent(text):

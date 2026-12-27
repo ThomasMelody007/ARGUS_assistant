@@ -214,3 +214,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added dedicated Qt benchmark-briefing regression using a real generated historical CSV and encrypted saved report; checks scheduled/declined runs do not read credentials, manual approval includes exact source fingerprint and resets checkbox. Windows CI pending.
 
 - Documented provider-specific terms and scope in docs/weather-intelligence.md and README. NOAA actual observed fractional Kp and freshness passed nine-job run 52115360252; Met Office nonempty real warning links remain unverified because live RSS was empty. No emergency monitoring guarantee.
+
+- Expanded fixed local specialist registry with defensive CISA catalog, approved saved local research evidence and historical benchmark summaries. Global snapshot specialist now includes latest per-source counts, not hardcoded OSIRIS-only metrics. Actual local DB regression passes sensitive deny-before-vault, source filtering and deterministic route ambiguity; no new model-driven actions or live network access. Windows CI pending.
