@@ -46,12 +46,22 @@ class MemoryPage(QWidget):
             button.clicked.connect(callback)
             controls.addWidget(button)
         layout.addLayout(controls)
+        preferences=QPushButton("Personal response preferences")
+        preferences.clicked.connect(self.open_preferences)
+        layout.addWidget(preferences)
         if context_callback is not None:
             context=QPushButton("Prepare selected memory in local chat")
             context.clicked.connect(self.prepare)
             layout.addWidget(context)
         if runtime is not None:
             layout.addWidget(SemanticControl(runtime,lambda:[(r["title"],r["content"]) for r in self.records.values()],memory_store=self.get_store))
+
+    def open_preferences(self):
+        from .preferences_ui import PreferencesDialog
+        dialog=PreferencesDialog(self.get_store(),self.context_callback,self)
+        dialog.exec()
+        dialog.deleteLater()
+        self.refresh()
 
     def get_store(self):
         if self.store is None:

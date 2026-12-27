@@ -160,3 +160,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Wired project creation into Coding with an exact four-file preview, default-deny confirmation and automatic local inventory (not test execution). Dedicated Qt regression queued; backend Windows run 52112635785 passed 222 tests including real test processes.
 
 - Windows 52112911014 passed 223 tests including the consent review dialog and actual test-process backend; checked bounded trusted project test execution only. Added explicit typed encrypted preference CRUD using existing atomic memory storage and semantic cache invalidation. Two local tests passed; dedicated UI pending.
+
+- Added lazy personal preference dialog with editable selected values, explicit save/clear, and confirmed local draft handoff. No automatic AI submission or inferred preference creation. Dedicated Qt regression queued.

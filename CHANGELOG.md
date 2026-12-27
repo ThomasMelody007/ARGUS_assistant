@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose encrypted preferences through Memory with clear unset states and separately approved editable local-chat handoff; no automatic preference inference or model submission.
+
 - Add encrypted personal response preferences for detail, distance/temperature units and date/time formats, with explicit value validation, atomic updates/clears and a reviewable local prompt.
 
 - Expose local Python starter creation through Coding, with confirmed folder/file preview and immediate read-only source inventory. Tests remain a separate approved action.
