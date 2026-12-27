@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose NOAA SWPC planetary Kp readings with exact fractional estimates, station counts, source/retrieval timestamps, explicit external consent and stale/unavailable status.
+
 - Add official NOAA SWPC three-hour observed planetary Kp snapshots, fractional values, station evidence, timestamp validation, bounded history and stale labeling. Actual provider smoke and desktop display pending.
 
 - Handle actual Met Office RSS HTTP redirect using bounded official HTTPS-only redirects; reject cross-domain destinations. Record verified 247-test Windows document and correlation milestones.

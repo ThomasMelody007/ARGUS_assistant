@@ -56,13 +56,24 @@ class IntelligencePage(QWidget):
         tools.addWidget(economics)
         warnings=QPushButton("UK weather warnings")
         warnings.clicked.connect(self.open_uk_warnings)
-        tools.addWidget(warnings)
         layout.addLayout(tools)
+        weather_tools=QHBoxLayout()
+        weather_tools.addWidget(warnings)
+        space=QPushButton("Space weather (NOAA)")
+        space.clicked.connect(self.open_space_weather)
+        weather_tools.addWidget(space)
+        layout.addLayout(weather_tools)
         layout.addWidget(QLabel("Historical financial research"))
         layout.addWidget(ForecastPage(runtime), 1)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
+
+    def open_space_weather(self):
+        from .space_weather_ui import SpaceWeatherDialog
+        dialog=SpaceWeatherDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_uk_warnings(self):
         from .uk_weather_warnings_ui import UKWarningsDialog
