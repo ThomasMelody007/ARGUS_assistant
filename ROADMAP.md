@@ -344,7 +344,7 @@ Develop the personal finance dashboard.
 - [x] Stage 3 — Manual transaction entry.
 - [x] Stage 4 — Bank statement imports.
 - [x] Stage 5 — Duplicate transaction detection.
-- [ ] Stage 6 — Authorised banking provider integration. (TrueLayer Data v3 manually authorised balance preview implemented; real connection, credentials, consent and sync remain open.)
+- [ ] Stage 6 — Authorised banking provider integration. (TrueLayer Data v3 manually authorised account discovery and balance preview implemented; real connection, credentials, consent and sync remain open.)
 - [x] Stage 7 — Multiple bank account support.
 - [ ] Stage 8 — Account balances and transaction synchronisation.
 - [x] Stage 9 — Automatic spending categorisation.
@@ -413,12 +413,12 @@ Integrate global situational awareness into ARGUS Assistant.
 - [x] Stage 3 — Hosted OSIRIS support.
 - [ ] Stage 4 — Self-hosted OSIRIS support.
 - [x] Stage 5 — Intelligence collection and normalisation.
-- [x] Stage 6 — Interactive global intelligence map. (Native USGS/GDACS maps, a unified source-separated workspace and globe mode; broader OSIRIS map remains external. Latest combined Qt check pending.)
+- [x] Stage 6 — Interactive global intelligence map. (Native USGS/GDACS maps, a unified source-separated workspace and globe mode; broader OSIRIS map remains external. Combined Qt check passed 52186810403.)
 - [x] Stage 7 — Intelligence layer controls. (Native magnitude and natural-hazard controls; broader OSIRIS layers remain external.)
 - [x] Stage 8 — Aggregate aviation intelligence.
 - [x] Stage 9 — Maritime and shipping intelligence.
 - [ ] Stage 10 — Port congestion monitoring.
-- [ ] Stage 11 — Satellite imagery integration. (NASA EPIC archived full-disc natural-colour image viewer implemented; live metadata/image and Windows rendering verification pending, not live video or georegistered layers.)
+- [ ] Stage 11 — Satellite imagery integration. (NASA EPIC archived full-disc natural-colour image viewer implemented; live metadata/image verified 52187041373, Windows rendering verification pending, not live video or georegistered layers.)
 - [x] Stage 12 — Natural disaster monitoring.
 - [x] Stage 13 — Severe weather intelligence.
 - [ ] Stage 14 — Geopolitical event monitoring.

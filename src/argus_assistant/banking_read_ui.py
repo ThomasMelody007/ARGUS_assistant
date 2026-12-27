@@ -11,10 +11,11 @@ class BankingPreviewDialog(QDialog):
         self.runtime=runtime
         self.client=client or BankBalanceClient()
         self.future=self.last_request=None
+        self.mode=None
         self.setWindowTitle("ARGUS · Authorised bank balance preview")
         self.resize(630,500)
         layout=QVBoxLayout(self)
-        self.status=QLabel("Optional TrueLayer Data v3 read-only preview. Requires your own already authorised Data connection, account ID and short-lived data-scoped client token. No bank login, payments, automatic sync or storage. Sandbox is selected by default.")
+        self.status=QLabel("Optional TrueLayer Data v3 read-only account and balance preview. Requires your own already authorised Data connection and short-lived data-scoped client token. Discover accounts or enter an account ID manually. No bank login, payments, automatic sync or storage. Sandbox is selected by default.")
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.status)
@@ -31,8 +32,17 @@ class BankingPreviewDialog(QDialog):
             field.setMaxLength(8192 if not self.fields else 200)
             self.fields.append(field)
             layout.addWidget(field)
-        self.consent=QCheckBox("I am authorised to access this account and token")
+        self.accounts=QComboBox()
+        self.accounts.setAccessibleName("Discovered account selection")
+        self.accounts.addItem("No accounts discovered",None)
+        self.accounts.currentIndexChanged.connect(self.select_account)
+        layout.addWidget(self.accounts)
+        self.environment.currentIndexChanged.connect(self.clear_accounts)
+        self.consent=QCheckBox("I am authorised to access this connection, account and token")
         layout.addWidget(self.consent)
+        self.discover=QPushButton("Approve connected account discovery")
+        self.discover.clicked.connect(lambda:self.collect(mode="accounts"))
+        layout.addWidget(self.discover)
         self.fetch=QPushButton("Approve one balance request")
         self.fetch.clicked.connect(self.collect)
         layout.addWidget(self.fetch)
@@ -43,30 +53,50 @@ class BankingPreviewDialog(QDialog):
         self.timer.setInterval(200)
         self.timer.timeout.connect(self.poll)
 
-    def collect(self):
+    def clear_accounts(self,*_):
+        self.accounts.clear()
+        self.accounts.addItem("No accounts discovered",None)
+        for field in self.fields:field.clear()
+        self.output.clear()
+        self.consent.setChecked(False)
+
+    def select_account(self,*_):
+        ident=self.accounts.currentData()
+        if ident:self.fields[2].setText(ident)
+
+    def collect(self,checked=False,*,mode="balance"):
         if self.future is not None:return
         if not self.runtime.config.external_allowed():
             self.status.setText("External connections disabled in Settings.")
             return
-        if not self.consent.isChecked() or not all(f.text().strip() for f in self.fields):
+        if not self.consent.isChecked() or not all(f.text().strip() for f in (self.fields[:2] if mode=="accounts" else self.fields)):
             self.status.setText("Enter authorised connection details and confirm access.")
             return
         if self.last_request is not None and time.monotonic()-self.last_request<60:
             self.status.setText("Allow 60 seconds between requests. Provider limits may be stricter.")
             return
         environment=self.environment.currentData()
-        if QMessageBox.question(self,"Approve bank data request",f"Send these credentials only to the official TrueLayer {environment} Data v3 balance endpoint? This is one read-only request. Nothing is stored or imported.",
+        endpoint="connected account list" if mode=="accounts" else "balance"
+        if QMessageBox.question(self,"Approve bank data request",f"Send these credentials only to the official TrueLayer {environment} Data v3 {endpoint} endpoint? This is one read-only request. Nothing is stored or imported.",
               QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
         if not self.runtime.config.external_allowed():return
         token,connection,account=(f.text().strip() for f in self.fields)
         self.last_request=time.monotonic()
         self.output.clear()
         self.fetch.setEnabled(False)
+        self.discover.setEnabled(False)
+        self.accounts.setEnabled(False)
         self.environment.setEnabled(False)
         self.consent.setChecked(False)
         for f in self.fields:f.clear()
-        self.status.setText("Requesting selected balance…")
-        self.future=self.runtime.tasks.submit(self.client.fetch,environment,token,connection,account,approved=True)
+        self.mode=mode
+        self.status.setText(f"Requesting {endpoint}…")
+        if mode=="accounts":
+            self.accounts.clear()
+            self.accounts.addItem("No accounts discovered",None)
+            self.future=self.runtime.tasks.submit(self.client.accounts,environment,token,connection,approved=True)
+        else:
+            self.future=self.runtime.tasks.submit(self.client.fetch,environment,token,connection,account,approved=True)
         self.timer.start()
 
     def poll(self):
@@ -74,9 +104,21 @@ class BankingPreviewDialog(QDialog):
         future,self.future=self.future,None
         self.timer.stop()
         self.fetch.setEnabled(True)
+        self.discover.setEnabled(True)
+        self.accounts.setEnabled(True)
         self.environment.setEnabled(True)
         try:
             row=future.result()
+            if self.mode=="accounts":
+                self.accounts.clear()
+                self.accounts.addItem("Select a discovered account",None)
+                for index,account in enumerate(row.accounts,1):
+                    self.accounts.addItem(f"{index} · {account.currency} {account.account_type} · {account.customer_segment}",account.ident)
+                self.output.setPlainText(f"Environment: {row.environment}\nAccounts returned: {len(row.accounts)}\nRetrieved (UTC): {row.retrieved_at}\n"
+                    + ("Provider page may be incomplete; pagination not yet supported.\n" if row.potentially_incomplete else "")
+                    + "Account holder names, bank account numbers and sort codes are not shown or retained. Select an account, re-enter the authorised token and connection, then approve a separate balance request.")
+                self.status.setText("Account discovery ready. No data saved.")
+                return
             lines=[f"Environment: {row.environment}","Provider-reported current balance: "+f"{row.currency} {row.current:,.2f}",
                    "Available balance (can include overdraft): "+(f"{row.currency} {row.available:,.2f}" if row.available is not None else "Not reported"),
                    "Overdraft facility: "+(f"{row.currency} {row.overdraft:,.2f}" if row.overdraft is not None else "Not reported"),
@@ -86,10 +128,13 @@ class BankingPreviewDialog(QDialog):
         except BankUnavailable as exc:
             self.status.setText(str(exc))
         except Exception:
-            self.status.setText("Balance unavailable. Check authorised credentials and provider access.")
+            self.status.setText("Bank data unavailable. Check authorised credentials and provider access.")
 
     def done(self,result):
         self.timer.stop()
+        if self.future is not None:self.future.cancel()
+        self.future=None
+        self.accounts.clear()
         self.output.clear()
         for field in self.fields:field.clear()
         super().done(result)

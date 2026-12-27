@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add individually approved TrueLayer Data v3 connected account discovery using documented account-list response, capped 50, discard holder names and banking identifiers, mask opaque ID entry and clear selection when switching environments. No paging/sync or credential retention.
+
 - Record successful Windows checkpoint 52186637873: 360 automated tests, native read-only check, all packaging/install/startup smokes passed; session intelligence watch startup regression resolved.
 
 - Unify explicitly requested local speech output for voice and briefings, block duplicate/paused speech and output during recognition, stop speech before microphone capture and retain existing drafts.

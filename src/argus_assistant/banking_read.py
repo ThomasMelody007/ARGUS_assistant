@@ -46,24 +46,72 @@ def parse_balance(data,environment,now=None):
                        (now or datetime.now(timezone.utc)).isoformat())
 
 
+@dataclass(frozen=True)
+class ConnectedAccount:
+    ident:str
+    account_type:str
+    customer_segment:str
+    currency:str
+
+
+@dataclass(frozen=True)
+class AccountPreview:
+    environment:str
+    accounts:tuple[ConnectedAccount,...]
+    potentially_incomplete:bool
+    retrieved_at:str
+
+
+def parse_accounts(data,environment,now=None):
+    if environment not in HOSTS or not isinstance(data,dict) or not isinstance(data.get("items"),list) or len(data["items"])>50:
+        raise ValueError("Invalid connected account response")
+    results=[]
+    seen=set()
+    for item in data["items"]:
+        if not isinstance(item,dict):raise ValueError("Invalid account resource")
+        ident=_identifier(item.get("id"))
+        if ident in seen or item.get("account_type") not in ("current","savings") or item.get("customer_segment") not in ("retail","business") or item.get("currency") not in ("GBP","EUR"):
+            raise ValueError("Invalid or unsupported connected account")
+        seen.add(ident)
+        # Deliberately discard names, account numbers, sort codes, IBAN and BIC.
+        results.append(ConnectedAccount(ident,item["account_type"],item["customer_segment"],item["currency"]))
+    pagination=data.get("pagination")
+    if pagination is not None and not isinstance(pagination,dict):
+        raise ValueError("Invalid account pagination")
+    cursor=(pagination or {}).get("next_cursor")
+    if cursor is not None and not isinstance(cursor,str):raise ValueError("Invalid account cursor")
+    return AccountPreview(environment,tuple(results),bool(cursor) or len(results)==50,
+                          (now or datetime.now(timezone.utc)).isoformat())
+
+
+def _request(environment,token,connection_id,path,parser,*,approved):
+    if approved is not True:raise PermissionError("Explicit read-only bank request approval required")
+    if environment not in HOSTS:raise ValueError("Unknown banking environment")
+    token,connection_id=_token(token),_identifier(connection_id)
+    conn=http.client.HTTPSConnection(HOSTS[environment],timeout=15)
+    try:
+        conn.request("GET",path,headers={"Authorization":"Bearer "+token,"Connection-Id":connection_id,
+                                      "Accept":"application/json","User-Agent":"ARGUS-Assistant"})
+        resp=conn.getresponse()
+        if resp.status!=200:
+            if resp.status in (401,403):raise BankUnavailable("Authorisation expired, missing or revoked.")
+            if resp.status==429:raise BankUnavailable("Provider request limit reached. Try again later.")
+            raise BankUnavailable("Banking provider returned unavailable data.")
+        raw=resp.read(256*1024+1)
+        if len(raw)>256*1024:raise ValueError("Response too large")
+        return parser(json.loads(raw),environment)
+    except (ValueError,TypeError,KeyError,OSError,http.client.HTTPException) as exc:
+        raise BankUnavailable("Banking response unavailable, malformed or unsupported.") from exc
+    finally:conn.close()
+
+
 class BankBalanceClient:
     def fetch(self,environment,token,connection_id,account_id,*,approved=False):
         if approved is not True:raise PermissionError("Explicit read-only bank request approval required")
-        if environment not in HOSTS:raise ValueError("Unknown banking environment")
-        token,connection_id,account_id=_token(token),_identifier(connection_id),_identifier(account_id)
-        conn=http.client.HTTPSConnection(HOSTS[environment],timeout=15)
-        try:
-            conn.request("GET",f"/v3/connected-accounts/{account_id}/balance",
-                         headers={"Authorization":"Bearer "+token,"Connection-Id":connection_id,
-                                  "Accept":"application/json","User-Agent":"ARGUS-Assistant"})
-            resp=conn.getresponse()
-            if resp.status!=200:
-                if resp.status in (401,403):raise BankUnavailable("Authorisation expired, missing or revoked.")
-                if resp.status==429:raise BankUnavailable("Provider request limit reached. Try again later.")
-                raise BankUnavailable("Banking provider returned an unavailable balance.")
-            raw=resp.read(256*1024+1)
-            if len(raw)>256*1024:raise ValueError("Response too large")
-            return parse_balance(json.loads(raw),environment)
-        except (ValueError,TypeError,KeyError,OSError,http.client.HTTPException) as exc:
-            raise BankUnavailable("Banking response unavailable, malformed or unsupported.") from exc
-        finally:conn.close()
+        account_id=_identifier(account_id)
+        return _request(environment,token,connection_id,f"/v3/connected-accounts/{account_id}/balance",
+                        parse_balance,approved=approved)
+
+    def accounts(self,environment,token,connection_id,*,approved=False):
+        return _request(environment,token,connection_id,"/v3/connected-accounts?type=account",
+                        parse_accounts,approved=approved)
