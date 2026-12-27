@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add individually approved TrueLayer Data v3 asynchronous transaction data request and status preview. Bounded historical range, fixed read-only data paths, masked ephemeral request UUID, separate consent, no auto-polling, completed results discarded until monetary schema verified.
+
 - Recognise active-looking weekly, monthly and annual recurring-payment candidates using bounded cadence and amount tolerances, exclude future or ambiguous evidence, and let users explicitly review and save local commitments. Support weekly due dates and use conservative candidates in manual-finance briefings. Nothing is paid or bank-verified.
 
 - Refine the intelligence page based on actual Windows renders: top map/globe actions, compact source and tool groups, properly sized count and timestamp columns, lazy historical research workspace with idle timer elimination and lock-safe result clearing. Capture actual unified globe in visual regression.

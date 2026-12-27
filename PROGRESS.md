@@ -22,6 +22,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- TrueLayer Data v3 transaction retrieval job and status preview implemented from official create/get references. Explicit independent approval, fixed endpoints, bounded date/page limits, no automated polling, no transaction payment or import path. Four backend tests passed; desktop fixture pending. The accessible official reference did not expose monetary item schema; completed payloads discarded pending verified schema and authorised sandbox.
+
 - Expanded subscription/recurring-outflow candidate analysis to weekly/monthly/yearly patterns, excluded future, stale or ambiguous evidence, and added explicit human confirmation into local commitment register with duplicate warning, editable cadence and due date. Weekly commitment advancement, manual-finance briefing integration, targeted checks passed; Windows UI fixture pending.
 
 - Reviewed actual Windows 1280×800 previews from 52187432311: dashboard and finance usable, native globe rendered, but intelligence controls were too tall and timestamp header clipped. Grouped source/tools rows, prioritised unified map, resized count/time/coverage columns, made historical research lazy and preserved its results within the session except privacy lock. CI capture now renders unified globe with checkbox synchronised. Windows re-render pending.
