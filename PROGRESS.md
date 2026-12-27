@@ -17,6 +17,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Banking preview Windows build 52185858613 succeeded. Count watch builds 52185997642 and 52186228183 failed MainWindow startup with missing Qt import; corrected the import and queued regression. Do not use those failed builds.
+
 - Direct individually approved local SAPI briefing playback and privacy-lock handling for daily/weekly report scheduling, local reminder/routines and declarative automation implemented. Added QT fixture for approval and pending-result discard; actual voice hardware still pending.
 
 - Session intelligence source-count watch implemented; local test verifies source/timestamp isolation, threshold and duplicate rejection. No live background requests or trading alerts. Windows UI pending.

@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Correct the new count-change watch Qt import after Windows CI caught a MainWindow startup NameError; preserve full failing regression suite and re-run updated Windows build.
+
 - Add explicitly approved local spoken briefing playback without overwriting a voice draft. Pause new daily/weekly review, routine/reminder and automation scheduling on privacy lock; discard pending sensitive report output and resume eligible schedules only after unlock. Pending claimed reminders can be reviewed after unlock.
 
 - Record verified 355-test Windows checkpoint, all 11 public feeds, ten newly checked scoped roadmap stages and a durable account-transfer HANDOVER.md with actual remaining work, architecture and verification boundaries.
