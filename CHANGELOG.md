@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record actual 267-test Windows package verification including source hashes and EML workflow, and local Git desktop/source smoke success; document quiet mode and research digest scope.
+
 - Add persistent quiet mode and live-refreshing session notification history. Quiet mode suppresses status/tray alerts, not due-item records; lock suppression remains independent.
 
 - Add recent local commits button to Git tools, with separate tracked-status view and disabled controls during asynchronous inspection.

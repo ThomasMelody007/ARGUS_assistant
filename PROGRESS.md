@@ -239,8 +239,10 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Added digest-aware source date review and conflict detection for identical source labels with different input bytes. Actual multi-format Qt test now asserts SHA-256 display; backend source review and extraction regressions passed.
 
-- Local Git history backend: actual temporary repository with 32 commits returns the newest 30, requires explicit approval and leaves HEAD unchanged. Remote protocols and lazy fetch disabled for local Git inspection. Two local tests passed; desktop wiring and Windows CI pending.
+- Local Git history backend: actual temporary repository with 32 commits returns the newest 30, requires explicit approval and leaves HEAD unchanged. Remote protocols and lazy fetch disabled for local Git inspection. Two local tests passed; desktop wiring committed; Windows automated tests and source smoke passed in 52117209656, final packaged build pending.
 
-- Added asynchronous recent local commits view and desktop regression using actual temporary Git repository; Windows Qt result pending.
+- Added asynchronous recent local commits view and desktop regression using actual temporary Git repository; Windows automated tests and source smoke succeeded in 52117209656, packaged build pending.
 
 - Persistent quiet mode suppresses new status/tray notifications while preserving session records, live-refreshing viewer and independent lock suppression. Local notification tests passed; desktop consent and popup suppression regression queued. Already displayed OS tray messages cannot be withdrawn by this setting.
+
+- Latest available Linux backend sweep: 185 passed and six platform/dependency skips out of 191 executed. 42 test modules require absent dependencies (including calendar and Qt); the first unfiltered sweep exposed the missing icalendar dependency, not a calendar assertion failure. Windows full suite remains authoritative.
