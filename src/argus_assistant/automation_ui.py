@@ -1,11 +1,10 @@
 from datetime import datetime
-import json
 from threading import Event
 from PySide6.QtCore import QTimer,QTime
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QCheckBox,QTimeEdit,QFileDialog,QPlainTextEdit,QMessageBox
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QCheckBox,QTimeEdit,QFileDialog,QPlainTextEdit,QMessageBox,QDialog,QDialogButtonBox,QLineEdit
 from .agents import default_registry
-from .automation import Skill,read_skill,parse_skill,due,run_skill
-from .storage import get_setting,set_setting
+from .automation import Skill,Workflow,ALLOWED_ACTIONS,steps,encode_skill,read_skill,parse_skill,due,run_skill
+from .storage import get_setting,set_setting,database
 
 class SkillPage(QWidget):
     def __init__(self,runtime,changed):
@@ -16,7 +15,7 @@ class SkillPage(QWidget):
         self.info=QLabel("Local catalogue · JSON manifests only. No executable extensions.")
         self.info.setWordWrap(True)
         layout.addWidget(self.info)
-        for label,callback in [("Install built-in system check",self.builtin),("Import JSON skill",self.import_file),("Remove installed skill",self.remove)]:
+        for label,callback in [("Install built-in system check",self.builtin),("Build custom workflow",self.build),("Install public intelligence review",self.intelligence),("Import / replace JSON skill",self.import_file),("Remove installed skill",self.remove)]:
             button=QPushButton(label)
             button.clicked.connect(callback)
             layout.addWidget(button)
@@ -25,19 +24,49 @@ class SkillPage(QWidget):
     def refresh(self):
         try:
             skill=parse_skill(get_setting(self.path,"installed_skill",""))
-            self.info.setText(f"Installed: {skill.name}\nAction: {skill.action}\nLocal read-only access")
+            self.info.setText(f"Installed: {skill.name}\nActions: {', '.join(steps(skill))}\nLocal read-only access")
         except (ValueError,TypeError):
             self.info.setText("No installed skill. Only local read-only JSON manifests are supported.")
 
     def install(self,skill):
-        if QMessageBox.question(self,"Install local skill",f"Install {skill.name} with permission to run the local system summary?")==QMessageBox.StandardButton.Yes:
-            set_setting(self.path,"automation_enabled","false")
-            set_setting(self.path,"installed_skill",json.dumps({"name":skill.name,"action":skill.action,"version":skill.version}))
+        actions=", ".join(steps(skill))
+        if QMessageBox.question(self,"Install / replace local workflow",f"Install {skill.name}? It replaces the existing workflow, disables scheduling and may run only these read-only local actions: {actions}.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
+            with database(self.path) as db:
+                db.executemany("INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[
+                    ("automation_enabled","false"),("installed_skill",encode_skill(skill)),("automation_last_date","")])
             self.refresh()
             self.changed()
 
     def builtin(self):
         self.install(Skill("Daily system check","System monitoring"))
+
+    def intelligence(self):
+        self.install(Workflow("Stored intelligence review",("Cached global intelligence","Defensive cyber catalog")))
+
+    def build(self):
+        dialog=QDialog(self)
+        dialog.setWindowTitle("Build a local workflow")
+        layout=QVBoxLayout(dialog)
+        name=QLineEdit()
+        name.setPlaceholderText("Workflow name")
+        layout.addWidget(name)
+        layout.addWidget(QLabel("Select read-only actions in the displayed execution order. No live requests."))
+        choices={}
+        for action in sorted(ALLOWED_ACTIONS):
+            box=QCheckBox(action)
+            choices[action]=box
+            layout.addWidget(box)
+        buttons=QDialogButtonBox(QDialogButtonBox.StandardButton.Ok|QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        layout.addWidget(buttons)
+        if dialog.exec()!=QDialog.DialogCode.Accepted:return
+        try:
+            skill=Workflow(name.text().strip(),tuple(action for action,box in choices.items() if box.isChecked()))
+        except ValueError:
+            self.info.setText("Enter a valid name and choose at least one action.")
+            return
+        self.install(skill)
 
     def import_file(self):
         path,_=QFileDialog.getOpenFileName(self,"Select declarative skill","","JSON (*.json)")
@@ -50,8 +79,8 @@ class SkillPage(QWidget):
             self.install(skill)
 
     def remove(self):
-        set_setting(self.path,"automation_enabled","false")
-        set_setting(self.path,"installed_skill","")
+        with database(self.path) as db:
+            db.executemany("INSERT INTO settings VALUES (?,?) ON CONFLICT(key) DO UPDATE SET value=excluded.value",[("automation_enabled","false"),("installed_skill","")])
         self.refresh()
         self.changed()
 
@@ -113,7 +142,7 @@ class AutomationPage(QWidget):
         self.cancel=Event()
         self.start_button.setEnabled(False)
         self.stop_button.setEnabled(True)
-        self.info.setText("Running approved local system summary…")
+        self.info.setText("Running approved read-only local workflow…")
         if scheduled:
             set_setting(self.path,"automation_last_date",datetime.now().date().isoformat())
         self.future=self.runtime.tasks.submit(run_skill,self.skill,self.registry,self.cancel)

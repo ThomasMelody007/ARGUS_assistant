@@ -22,3 +22,19 @@ class AutomationTests(unittest.TestCase):
     def test_manifest_rejects_rich_text_names(self):
         with self.assertRaises(ValueError):
             parse_skill('{"name":"<img>","action":"System monitoring","version":1}')
+
+    def test_multi_step_manifest_and_permission_recheck(self):
+        from argus_assistant.automation import encode_skill
+        raw='{"name":"Review","actions":["System monitoring","Cached global intelligence"],"version":2}'
+        skill=parse_skill(raw)
+        self.assertEqual(parse_skill(encode_skill(skill)),skill)
+        calls=[]
+        registry=AgentRegistry({"System monitoring":Action(Risk.READ_LOCAL,lambda:calls.append("sys") or "CPU"),"Cached global intelligence":Action(Risk.READ_LOCAL,lambda:calls.append("intel") or "Cached")})
+        result=run_skill(skill,registry)
+        self.assertEqual(calls,["sys","intel"])
+        self.assertEqual(result.status,"completed")
+        self.assertIn("Cached",result.output)
+        bad=AgentRegistry({"System monitoring":Action(Risk.READ_LOCAL,lambda:calls.append("unexpected")),"Cached global intelligence":Action(Risk.SENSITIVE,lambda:"private")})
+        with self.assertRaises(PermissionError):run_skill(skill,bad)
+        self.assertNotIn("unexpected",calls)
+        with self.assertRaises(ValueError):parse_skill('{"name":"Bad","actions":["System monitoring","Finance summary"],"version":2}')

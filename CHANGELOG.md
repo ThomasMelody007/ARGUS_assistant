@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add a no-code local workflow builder, bundled intelligence review, version 2 multi-step declarative format and atomic workflow replacement with disabled scheduling. Existing manifests remain supported; read-only permissions are checked before executing any step.
+
 - Add personal overview, stored fitness and automation-status specialists, plus a bounded group report with separate sensitive-source approvals, cancellation and attributed local outputs. No external calls or model-generated tool execution.
 
 - Add a permissioned encrypted ARGUS partner dashboard, bounded schema-validated imports, source age/import timestamps, latest-record replacement and removal, aggregate-only local AI drafts and optional per-run briefing. Partner-side live APIs remain unverified.
