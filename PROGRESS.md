@@ -17,6 +17,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Unified natural hazard map combines independently approved USGS/GDACS source snapshots, mapped-point counts, distinct coverage/omissions, source-specific filtering and click details; shared globe/flat map supports selection of overlapping reports. Syntax verified; Windows Qt fixture pending.
+
 - Banking preview Windows build 52185858613 succeeded. Count watch builds 52185997642 and 52186228183 failed MainWindow startup with missing Qt import; corrected the import and queued regression. Do not use those failed builds.
 
 - Direct individually approved local SAPI briefing playback and privacy-lock handling for daily/weekly report scheduling, local reminder/routines and declarative automation implemented. Added QT fixture for approval and pending-result discard; actual voice hardware still pending.

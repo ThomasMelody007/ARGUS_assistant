@@ -62,10 +62,15 @@ class IntelligencePage(QWidget):
         layout.addWidget(link)
         native = QPushButton("Open local seismic intelligence map")
         native.clicked.connect(self.open_earthquake_map)
-        layout.addWidget(native)
+        maps=QHBoxLayout()
+        maps.addWidget(native)
         hazards=QPushButton("Open local multi-hazard intelligence map")
         hazards.clicked.connect(self.open_hazards_map)
-        layout.addWidget(hazards)
+        maps.addWidget(hazards)
+        layout.addLayout(maps)
+        unified=QPushButton("Open unified natural hazard map / globe")
+        unified.clicked.connect(self.open_unified_map)
+        layout.addWidget(unified)
         history=QPushButton("Open stored observation history")
         history.clicked.connect(self.open_history)
         tools=QHBoxLayout()
@@ -132,6 +137,12 @@ class IntelligencePage(QWidget):
     def open_cyber_catalog(self):
         from .cyber_catalog_ui import CyberCatalogDialog
         dialog=CyberCatalogDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def open_unified_map(self):
+        from .unified_map_ui import UnifiedHazardDialog
+        dialog=UnifiedHazardDialog(self.runtime,self)
         dialog.exec()
         dialog.deleteLater()
 

@@ -413,7 +413,7 @@ Integrate global situational awareness into ARGUS Assistant.
 - [x] Stage 3 — Hosted OSIRIS support.
 - [ ] Stage 4 — Self-hosted OSIRIS support.
 - [x] Stage 5 — Intelligence collection and normalisation.
-- [x] Stage 6 — Interactive global intelligence map. (Native USGS/GDACS maps and globe mode; broader OSIRIS map remains external.)
+- [x] Stage 6 — Interactive global intelligence map. (Native USGS/GDACS maps, a unified source-separated workspace and globe mode; broader OSIRIS map remains external. Latest combined Qt check pending.)
 - [x] Stage 7 — Intelligence layer controls. (Native magnitude and natural-hazard controls; broader OSIRIS layers remain external.)
 - [x] Stage 8 — Aggregate aviation intelligence.
 - [x] Stage 9 — Maritime and shipping intelligence.

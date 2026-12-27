@@ -88,7 +88,10 @@ class MapCanvas(QWidget):
         p.fillRect(self.rect(), QColor("#091722"))
         if self.globe_mode:self.paint_globe(p)
         else:self.paint_flat(p)
-        for i in reversed(range(len(self.events))):
+        order = [i for i in reversed(range(len(self.events))) if i != self.active]
+        if 0 <= self.active < len(self.events):
+            order.append(self.active)
+        for i in order:
             quake = self.events[i]
             if self.globe_mode and not self.globe_point(quake.longitude,quake.latitude)[1]:continue
             color = QColor(quake.marker_color if hasattr(quake,"marker_color") else ("#ff9966" if quake.magnitude >= 4.5 else "#64d8d0"))

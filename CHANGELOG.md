@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add unified native USGS/GDACS globe and flat map, independent opt-in retrieval, source-specific filters, counts and details, no misleading combined event total, and active marker prioritisation.
+
 - Correct the new count-change watch Qt import after Windows CI caught a MainWindow startup NameError; preserve full failing regression suite and re-run updated Windows build.
 
 - Add explicitly approved local spoken briefing playback without overwriting a voice draft. Pause new daily/weekly review, routine/reminder and automation scheduling on privacy lock; discard pending sensitive report output and resume eligible schedules only after unlock. Pending claimed reminders can be reviewed after unlock.
