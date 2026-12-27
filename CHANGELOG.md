@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record verified 280-test package and complete scoped recorded portfolio allocation chart milestone; routine context also passed desktop verification.
+
 - Plot actual recorded portfolio valuations as currency-filtered timestamped observations, skipping absent/unpriced-only rows. No interpolation, return calculation or inferred missing data.
 
 - Add consented portfolio valuation history capture, review and deletion dialog. Deletion is limited to valuation records (never holdings), with up to 100 recent snapshots shown.

@@ -382,7 +382,7 @@ Develop the investment monitoring platform.
 - [x] Stage 8 — Profit and loss calculations.
 - [ ] Stage 9 — Historical performance tracking.
 - [x] Stage 10 — Dividend tracking.
-- [ ] Stage 11 — Portfolio allocation charts.
+- [x] Stage 11 — Portfolio allocation charts.
 - [x] Stage 12 — Investment watchlists.
 - [x] Stage 13 — Adjustable investment growth projections.
 - [ ] Stage 14 — Supported investment platform integrations.
@@ -394,7 +394,7 @@ Develop the investment monitoring platform.
 
 ### Verification notes
 
-Windows run 52009934876 (144 tests) verified combined manually recorded valuation snapshots by currency. Unpriced/unrecorded assets, debts, live quotes and exchange rates are excluded.
+Windows run 52009934876 (144 tests) verified combined manually recorded valuation snapshots by currency. Unpriced/unrecorded assets, debts, live quotes and exchange rates are excluded. Windows run [52118031408](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52118031408) passed 280 tests including actual encrypted fixture allocation bar charts by asset type and currency, explicit unpriced omissions and zero-total unavailable percentages. This is recorded allocation, not live price verification.
 
 ### Completion requirements
 
