@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add local OFX 2 XML bank/card statement preview and explicit atomic transaction import, enforcing one account currency, bounded decoding and duplicate FITID protection. Original bank identifiers are not retained; no opening balance changes or live bank access. Older SGML OFX and cross-format deduplication remain unsupported.
+
 - Add original branded startup splash with real workspace and desktop initialization messages, no artificial wait, graceful fallback and measured startup time in local diagnostic logs.
 
 - Add explicit authenticated loopback partner snapshot exchange and reference server SDK using fresh challenge nonces and HMAC-SHA256 request/response validation. Only allowlisted metrics and expected partner identities are accepted, with retained preview approval separate. Actual local fixture exchange tested; existing partner producer deployments remain pending.

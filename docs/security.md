@@ -50,3 +50,13 @@ native vault; startup/manual lock hides the workspace and rate-limits failed
 attempts. It is a privacy screen, not cryptographic protection of in-memory
 data, Windows Hello, or protection from a person with control of the same OS
 account. Background work may continue while the screen is locked.
+
+OFX 2 XML statement imports are limited to explicitly selected local files,
+5 MiB and 5,000 posted transactions; DTD/entity declarations, multi-account
+statements and currency conversions are rejected. The user reviews the
+selected account, counts and sample transactions before an atomic import.
+Only hashed transaction identifiers are retained for OFX deduplication.
+Amounts, dates and descriptions are encrypted with the existing finance key.
+This is not a live bank connection; overlap with manually entered or CSV
+records requires review. The preview does not adjust opening or closing
+balances and does not store bank account identifiers from the file.

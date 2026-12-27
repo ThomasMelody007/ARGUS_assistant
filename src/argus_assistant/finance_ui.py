@@ -63,6 +63,9 @@ class FinancePage(QWidget):
         self.import_button = QPushButton("Import CSV")
         self.import_button.clicked.connect(self.import_csv)
         controls.addWidget(self.import_button)
+        ofx=QPushButton("Import OFX 2")
+        ofx.clicked.connect(self.import_ofx)
+        controls.addWidget(ofx)
         layout.addLayout(controls)
         self.auto_category = QCheckBox("Fill blank categories from matching account history")
         self.auto_category.setToolTip("Opt-in for new transactions and CSV imports. Only unambiguous earlier manually labelled matches are used.")
@@ -144,6 +147,15 @@ class FinancePage(QWidget):
             self.refresh()
         except Exception:
             self.status.setText("Transaction could not be saved. Check the date and signed amount.")
+
+    def import_ofx(self):
+        ident=self.accounts.currentData()
+        if not ident or self.future is not None:return
+        from .ofx_import_ui import OfxImportDialog
+        dialog=OfxImportDialog(self.runtime,self.service(),ident,self.currency_by_id[ident],self.auto_category.isChecked(),self)
+        dialog.exec()
+        dialog.deleteLater()
+        self.refresh()
 
     def import_csv(self):
         ident = self.accounts.currentData()
