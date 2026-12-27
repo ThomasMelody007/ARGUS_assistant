@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Integrate lazy alarm/routine manager and opt-in background in-app scheduling into Reminders; only aggregate notification counts leave the encrypted schedule display. No Windows scheduled task or closed-app alarm is installed. Windows UI regression pending.
+
 - Add encrypted one-time alarms and selected-weekday local routines with durable atomic due claims, 15-minute recurring catch-up window and backup coverage. Desktop scheduling controls pending.
 
 - Diagnose failed native window-close test using a genuine isolated Win32 window instead of Qt platform-dependent visibility, verifying HWND ownership and visibility before closing. No failing test suppressed.
