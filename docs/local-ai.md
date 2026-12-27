@@ -30,3 +30,15 @@ invalidates the snapshot when a new persistent search is requested. Clear
 vectors explicitly to discard it. Previously exported backups may contain
 older encrypted snapshots. This is not background indexing or unrestricted
 AI access to the filesystem.
+
+## Image intelligence
+
+Research → Open local image analysis: select a PNG/JPEG, review the decoded
+preview (maximum 1,600 pixels along the longer edge), enter the ID of an
+already-installed local vision model and explicitly approve processing.
+The prepared PNG has no original metadata or filename attached. ARGUS uses
+the fixed loopback [Ollama vision chat API](https://docs.ollama.com/capabilities/vision)
+and does not request remote inference. Disable Ollama cloud features first.
+The answer is model-generated, not verified OCR. Large images, unsupported
+models, missing Ollama and malformed results produce unavailable states.
+No automatic camera access, persistence or image-driven actions.

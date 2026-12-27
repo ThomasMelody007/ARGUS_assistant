@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicitly approved on-device PNG/JPEG image analysis and transcription through an installed local Ollama vision model. Bounded decoding and re-encoding, preview, metadata removal and fixed loopback transport; no automatic capture, storage or image-driven actions. Real model accuracy and physical camera support remain unverified.
+
 - Add a local 1–5 asset historical scenario risk calculator using exact aligned price-return periods and explicitly entered constant weights. Report per-period sample volatility, worst observed return, empirical fifth percentile (100+ observations), and drawdown only with contiguous matching data. No actual portfolio performance or future-loss claim.
 
 - Add optional per-message saved-context review for local chat: bounded lexical retrieval of matching encrypted memories and saved preferences, unchecked excerpts, explicit review, permission recheck and draft preservation on cancellation. No automatic retrieval on later messages. Included excerpts are visible in the conversation.

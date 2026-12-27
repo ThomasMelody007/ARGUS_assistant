@@ -47,6 +47,9 @@ class ResearchPage(QWidget):
         export=QPushButton("Export displayed evidence as text")
         export.clicked.connect(self.export)
         layout.addWidget(export)
+        vision=QPushButton("Open local image analysis")
+        vision.clicked.connect(self.open_vision)
+        layout.addWidget(vision)
         self.results = QPlainTextEdit()
         self.results.setReadOnly(True)
         layout.addWidget(self.results, 1)
@@ -55,6 +58,12 @@ class ResearchPage(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.setInterval(150)
+
+    def open_vision(self):
+        from .local_vision_ui import LocalVisionDialog
+        dialog=LocalVisionDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def select(self):
         if self.future is not None:
