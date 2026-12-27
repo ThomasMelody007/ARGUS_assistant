@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add fixed Windows powercfg existing-plan discovery and individually approved active-plan selection, with stale-current guard, no-op for current selection and readback verification. No plan creation, deletion or automatic settings change.
+
 - Harden briefing weather date/freshness handling centrally: UTC model and forecast-day labels, source attribution, reject mismatched days and invalid extrema, omit stale/future retrieval times. Add real encrypted calendar/timetable briefing fixture.
 
 - Expose independent OpenAI and Claude cloud selection, isolated native key entries, default-decline provider-specific request confirmation before reading the selected vault key, and cleared partial text on Claude refusal. Actual Claude API access still requires user credentials.

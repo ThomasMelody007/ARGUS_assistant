@@ -288,3 +288,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Optional cloud page now selects OpenAI or Claude, with separate native Credential Manager slots and default-decline confirmation before key retrieval. Provider switching clears key/model/output fields but preserves unsent prompt. Actual API costs/retention apply; Claude UI fixture pending and live verification requires user key.
 
 - Weather model UTC date checked against provider daily date; briefing uses central 30-minute retrieval and bounded model-time freshness gate, rejects future retrieval timestamps and labels source/UTC dates. Actual encrypted calendar, timetable and weather fixture briefing test passes locally. Updated public weather smoke queued.
+
+- Added bounded Windows power-plan discovery and explicit selection backend using fixed documented powercfg operations, GUID validation, stale current-state guard and verification. Local protocol fixtures passed; actual Windows read-only and same-plan no-op queued, physical switching not performed. Official docs: https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options.
