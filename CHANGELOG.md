@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose asynchronous local market-return correlation with two selected CSVs and exact hourly/daily cadence; bound the underlying price CSV read itself to 5 MiB.
+
 - Add descriptive two-series return correlation using exact matching UTC hourly/24-hour interval boundaries, no imputation, minimum overlap and undefined constant-series states.
 
 - Extend actual isolated Ollama smoke to application-built coding generation and document summary prompts using synthetic text only; do not execute, auto-save or grade model output.

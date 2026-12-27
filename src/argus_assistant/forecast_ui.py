@@ -22,6 +22,9 @@ class ForecastPage(QWidget):
         history=QPushButton("Benchmark history")
         history.clicked.connect(self.open_history)
         actions.addWidget(history)
+        correlation=QPushButton("Market correlation")
+        correlation.clicked.connect(self.open_correlation)
+        actions.addWidget(correlation)
         layout.addLayout(actions)
         self.metrics=QLabel("No evaluated dataset")
         self.metrics.setWordWrap(True)
@@ -34,6 +37,12 @@ class ForecastPage(QWidget):
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(200)
+
+    def open_correlation(self):
+        from .market_correlation_ui import MarketCorrelationDialog
+        dialog=MarketCorrelationDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_history(self):
         from .forecast_history import ForecastHistory

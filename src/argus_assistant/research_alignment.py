@@ -1,5 +1,5 @@
 """Create a timestamp-aligned dataset from locally stored feed counts and supplied prices."""
-import csv
+import csv,io
 from datetime import datetime,timedelta
 from decimal import Decimal,InvalidOperation
 from pathlib import Path
@@ -14,10 +14,12 @@ def _time(value):
 
 def load_prices(path):
     path=Path(path)
-    if path.stat().st_size>5*1024*1024:
+    with path.open("rb") as stream:
+        payload=stream.read(5*1024*1024+1)
+    if len(payload)>5*1024*1024:
         raise ValueError("Price CSV exceeds 5 MiB")
     result=[]
-    with path.open(encoding="utf-8-sig",newline="") as file:
+    with io.StringIO(payload.decode("utf-8-sig"),newline="") as file:
         reader=csv.DictReader(file)
         if not {"timestamp","price"}.issubset(reader.fieldnames or []):
             raise ValueError("Price CSV requires timestamp and price")
