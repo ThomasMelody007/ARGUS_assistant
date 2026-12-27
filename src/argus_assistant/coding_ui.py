@@ -1,5 +1,5 @@
 from PySide6.QtCore import QTimer, Qt
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QFileDialog, QPlainTextEdit, QListWidget, QListWidgetItem
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFileDialog, QPlainTextEdit, QListWidget, QListWidgetItem
 from .coding import inventory, read_source, python_analysis
 from pathlib import Path
 
@@ -34,10 +34,23 @@ class CodingPage(QWidget):
         self.syntax=QPushButton("Check selected Python syntax and structure")
         self.syntax.setEnabled(False)
         self.syntax.clicked.connect(self.check_syntax)
-        layout.addWidget(self.syntax)
+        tools=QHBoxLayout()
+        tools.addWidget(self.syntax)
+        self.tests=QPushButton("Run trusted project tests")
+        self.tests.clicked.connect(self.open_tests)
+        self.tests.setEnabled(False)
+        tools.addWidget(self.tests)
+        layout.addLayout(tools)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.setInterval(150)
+
+    def open_tests(self):
+        if not self.root or self.future is not None:return
+        from .test_runner_ui import ProjectTestsDialog
+        dialog=ProjectTestsDialog(self.runtime,self.root,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def select_project(self):
         if self.future is not None:
@@ -51,6 +64,7 @@ class CodingPage(QWidget):
             self.review.setEnabled(False)
             self.syntax.setEnabled(False)
             self.open.setEnabled(False)
+            self.tests.setEnabled(False)
             self.info.setText("Inspecting selected project…")
             self.future = self.runtime.tasks.submit(inventory, directory)
             self.timer.start()
@@ -67,6 +81,7 @@ class CodingPage(QWidget):
                     item = QListWidgetItem(f"{file.relative_path} · {file.language}")
                     item.setData(Qt.ItemDataRole.UserRole, file.relative_path)
                     self.files.addItem(item)
+                self.tests.setEnabled(True)
                 self.info.setText(f"{len(files)} eligible source files (up to 1,500 results / 25,000 paths scanned).")
             except Exception:
                 self.info.setText("Project could not be inspected.")

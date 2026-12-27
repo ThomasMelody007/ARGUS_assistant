@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Wire the explicit trusted-project test runner into Coding. Show exact project, interpreter, fixed unittest/pytest command and unsandboxed-execution warning before consent; display bounded exit status and output without automatically running model text.
+
 - Add explicit trusted-project unittest/pytest execution backend with fixed argv, selected local Python, scoped tests directory, reduced credential environment, bounded output and timeout. Executes real project test code; not a sandbox. Test process cleanup is limited to the tracked process and known descendants. Local real passing/failing/timeout/output-limit tests passed.
 
 - Add local trailing-window robust anomaly research for imported feature observations and realized returns. Each score uses only twenty earlier observations, reports undefined zero-dispersion windows, and makes no price predictions or trading decisions.
