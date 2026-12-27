@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add exact recorded asset-type allocation calculations from a single portfolio snapshot, grouped by currency with no FX conversion. Unpriced counts and undefined zero-total percentages are explicit.
+
 - Add per-entry local AI draft handoff to Goals, Calendar, Tasks and Assignments. Confirm before copying last-loaded saved fields; omit notes and unsaved form changes, preserve existing chat drafts.
 
 - Prepare minimal saved goal and calendar/task/assignment context for editable local AI prompts. Notes and record IDs are excluded by default; dates retain UTC and user-recorded progress is not inferred.

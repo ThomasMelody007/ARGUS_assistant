@@ -250,3 +250,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Saved goal/calendar/task/assignment context backend now emits only selected, typed, minimal fields; notes/IDs omitted, date and recorded progress retained. Actual encrypted fixture tests pass; UI consent wiring pending. Git history Windows packaging passed in 52117209656 (269 tests).
 
 - Added per-entry consent in goal, calendar, task and assignment pages and Windows regressions for declined/approved selected records and unsaved form exclusion; Windows results pending.
+
+- Added one-snapshot currency-separated asset type allocation calculations using exact Decimal values and explicit zero-total/unpriced handling; actual encrypted portfolio fixture tests passed, chart UI pending.
