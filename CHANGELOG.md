@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add actual historical model-fit explanation, baseline comparison and optional user-labelled comparison of disjoint equal-cadence benchmark windows. Flag descriptive relative-error/coverage deterioration thresholds; no causal, statistical-significance or future-performance claim. Include comparison in retained benchmark briefings.
+
 - Add historical single-instrument paper trading with fictional cash, chronological replay, next-observation order fills/rejections, fees, cancellation, no shorting, valuation and frictionless buy-and-hold comparison. No broker or real orders; results are in-memory simulations.
 
 - Add explicitly approved Alpha Vantage US USD stock/ETF quote previews with exact instrument and currency validation, provider trading-day and retrieval provenance, stale/mismatch rejection and confirmed recorded valuation updates. No live or trading claim; actual API key verification pending.

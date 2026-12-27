@@ -34,3 +34,11 @@ class ForecastHistoryTests(unittest.TestCase):
             with self.assertRaises(PermissionError):history.remove(record["id"])
             self.assertTrue(history.remove(record["id"],True))
             self.assertEqual(history.list(),[])
+
+    def test_disjoint_comparable_windows_only(self):
+        from argus_assistant.forecast_history import compare_prior
+        start={"series_label":"example","cadence_seconds":86400,"method":"chronological-linear-return-v1","test_count":20,"input_start":"2020-01-01T00:00:00+00:00","input_end":"2020-02-01T00:00:00+00:00","dataset_sha256":"a"*64,"mae":0.01,"zero_return_mae":0.02,"observed_coverage":.9}
+        end={**start,"input_start":"2020-03-01T00:00:00+00:00","input_end":"2020-04-01T00:00:00+00:00","dataset_sha256":"b"*64,"mae":0.02,"observed_coverage":.6}
+        self.assertIn("Review: relative error",compare_prior(end,[start,end]))
+        self.assertIn("No eligible",compare_prior({**end,"cadence_seconds":3600},[start]))
+        self.assertIn("No eligible",compare_prior({**end,"input_start":"2020-01-10T00:00:00+00:00"},[start]))

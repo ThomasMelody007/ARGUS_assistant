@@ -120,7 +120,9 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
                 row=rows[0]
                 lines.append(f"• Saved {row['saved_at']} · input window {row['input_start']} to {row['input_end']} · dataset SHA-256 {row['dataset_sha256']}")
                 lines.append(f"• Holdout MAE {row['mae']*100:.3f} percentage points · zero-return baseline {row['zero_return_mae']*100:.3f} · observed coverage {row['observed_coverage']:.1%} · {row['test_count']} held-out outcomes")
-                lines.append("Source availability is user-supplied. Historical accuracy does not establish future performance.")
+                from .forecast_history import compare_prior
+            lines.append(compare_prior(row,rows))
+            lines.append("Source availability is user-supplied. Historical accuracy does not establish future performance.")
         except Exception:
             lines.append("Encrypted benchmark history unavailable.")
     if "partners" in sections and partners is not None:

@@ -1,6 +1,6 @@
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QFileDialog,QTableWidget,QTableWidgetItem,QAbstractItemView
-from .forecast import evaluate_file
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QFileDialog,QTableWidget,QTableWidgetItem,QAbstractItemView,QMessageBox
+from .forecast import evaluate_file,explain_report
 
 class ForecastPage(QWidget):
     def __init__(self,runtime):
@@ -26,6 +26,9 @@ class ForecastPage(QWidget):
         correlation.clicked.connect(self.open_correlation)
         actions.addWidget(correlation)
         layout.addLayout(actions)
+        explain=QPushButton("Explain historical model and evidence")
+        explain.clicked.connect(self.explain)
+        layout.addWidget(explain)
         replay=QPushButton("Historical paper trading")
         replay.clicked.connect(self.open_replay)
         layout.addWidget(replay)
@@ -40,6 +43,15 @@ class ForecastPage(QWidget):
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(200)
+
+    def explain(self):
+        if self.last_report is None:
+            self.status.setText("Evaluate a dataset before explaining the model.")
+            return
+        box=QMessageBox(self)
+        box.setWindowTitle("Historical evidence explanation")
+        box.setText(explain_report(self.last_report))
+        box.exec()
 
     def open_replay(self):
         from .paper_replay_ui import PaperReplayDialog

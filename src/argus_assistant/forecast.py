@@ -50,6 +50,9 @@ def evaluate_file(path):
     report["input_start"]=points[0].timestamp.astimezone(timezone.utc).isoformat()
     report["input_end"]=points[-1].timestamp.astimezone(timezone.utc).isoformat()
     report["method"]="chronological-linear-return-v1"
+    steps={(b.timestamp-a.timestamp).total_seconds() for a,b in zip(points,points[1:])}
+    step=next(iter(steps)) if len(steps)==1 else None
+    report["cadence_seconds"]=int(step) if step is not None and step.is_integer() else None
     return report
 
 def evaluate(points):
@@ -116,3 +119,18 @@ def evaluate(points):
             "error_radius":radius,"target_coverage":.8,"observed_coverage":coverage,
             "mae":mae(pred),"zero_return_mae":mae([0]*len(actual)),
             "mean_return_mae":mae([ym]*len(actual)),"results":results}
+
+
+def explain_report(report):
+    """Explain the actual historical fit; no invented causal explanation."""
+    slope,intercept=report["slope"],report["intercept"]
+    better=report["mae"]<report["zero_return_mae"]
+    return "\n".join((
+        "Historical linear model: estimated next-observation fractional return = intercept + slope × feature.",
+        f"Intercept {intercept:.6g}; slope {slope:.6g} per supplied feature unit.",
+        f"Fitted only on {report['train_count']} earlier observations; {report['calibration_count']} later observations calibrate the band; {report['test_count']} observations held out.",
+        f"Holdout mean absolute error {report['mae']*100:.4f} percentage points; zero-return baseline {report['zero_return_mae']*100:.4f}.",
+        "The model had lower error than the zero-return baseline on this holdout." if better else "The model did not beat the zero-return baseline on this holdout.",
+        f"Empirical band ±{report['error_radius']*100:.4f} percentage points; observed coverage {report['observed_coverage']:.1%}.",
+        "Feature units, source availability and causal meaning are user-supplied. This is historical evidence, not a real-time forecast or investment recommendation.",
+    ))
