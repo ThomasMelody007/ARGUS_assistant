@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add declarative skill developer schema and command-line tooling to list allowed actions, create new validated JSON manifests without overwriting, and validate existing copies. Reject duplicate manifest JSON keys. CLI never installs, schedules or executes a workflow.
+
 - Add optional password-encrypted whole-archive backup with authenticated AES-256-GCM and scrypt key derivation, bounded 128 MiB archive, no overwrite, explicit recovery to a new folder, and wrong-passphrase/tamper rejection before extraction. Original vault keys are never exported.
 
 - Add manually loaded Today dashboard cards summarising the encrypted planner, weekly timetable, open/due tasks and daily habit records. Bounded preview, no invented entries, background load and clearing on privacy lock/date change.

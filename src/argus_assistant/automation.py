@@ -46,10 +46,18 @@ def encode_skill(skill):
     else:raise ValueError("Invalid skill")
     return json.dumps(fields,ensure_ascii=False)
 
+def _unique_fields(pairs):
+    result={}
+    for key,value in pairs:
+        if key in result:raise ValueError("Duplicate manifest field")
+        result[key]=value
+    return result
+
+
 def parse_skill(raw):
     if not isinstance(raw,(str,bytes)) or len(raw)>8192:
         raise ValueError("Skill manifest exceeds size limit")
-    data=json.loads(raw)
+    data=json.loads(raw,object_pairs_hook=_unique_fields)
     if not isinstance(data,dict):raise ValueError("Invalid manifest fields")
     if set(data)=={"name","action","version"}:return Skill(**data)
     if set(data)=={"name","actions","version"} and isinstance(data["actions"],list):

@@ -14,6 +14,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Declarative skill SDK schema/CLI added; create, validate, no-overwrite and duplicate field rejection tests passed locally. Arbitrary executable Python extensions remain intentionally unsupported without verified isolation.
+
 - Whole-archive password encryption implemented for backups; actual local cryptographic roundtrip, incorrect-passphrase and modified-tag rejection, no unauthorized restore, and separate-folder recovery fixture passed. Windows UI/physical recovery pending; temp local ZIP handling and original vault key requirement documented.
 
 - Dashboard now includes explicitly loaded local agenda/focus cards using existing encrypted stores; today aggregation fixture passes. Windows UI pending.

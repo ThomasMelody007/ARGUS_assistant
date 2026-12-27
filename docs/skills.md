@@ -42,3 +42,15 @@ new JSON file for sharing; no application state or credentials are included.
 Removing a catalogue copy does not uninstall the active workflow. The
 catalogue stores only validated manifests in local settings. This is not an
 online marketplace and does not execute third-party Python or dependencies.
+
+## Developer SDK (declarative manifests)
+
+The repository contains `sdk/skill-manifest.schema.json` for editor validation. After installing ARGUS, use the same validator as the application:
+
+```powershell
+.venv\Scripts\python.exe -m argus_assistant.skill_sdk actions
+.venv\Scripts\python.exe -m argus_assistant.skill_sdk create review.json --name "Daily review" --action "System monitoring" --action "Cached global intelligence"
+.venv\Scripts\python.exe -m argus_assistant.skill_sdk validate review.json
+```
+
+The CLI only creates and validates manifest data; it never installs, schedules or runs an extension. Import and approve within the desktop application. Runtime validation is authoritative, rejects duplicate JSON keys, unknown properties, incompatible versions and disallowed actions. No executable Python plugin SDK is provided.
