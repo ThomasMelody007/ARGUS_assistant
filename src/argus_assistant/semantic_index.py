@@ -84,5 +84,58 @@ def indexed_rank(provider,index,model,query,texts,limit=10):
     if any(len(row)!=len(query_vector) for row in cached):
         raise ValueError("Embedding model returned inconsistent dimensions")
     if not saved:
-        raise ValueError("Memory changed during indexing. Reload before searching.")
+        raise ValueError("Source or encrypted index changed during indexing. Reload before searching.")
     return sorted([(i,sum(a*b for a,b in zip(row,query_vector))) for i,row in enumerate(cached)],key=lambda row:row[1],reverse=True)[:limit]
+
+
+class DocumentVectorIndex:
+    """One encrypted cache of explicitly loaded excerpts, not a file crawler.
+
+    Reopening the same passage text and model permits reuse; changed excerpts
+    or their order invalidate the cache. No path, document text or query is
+    stored. The revision prevents a concurrent clear from resurrecting data.
+    """
+    def __init__(self, store):
+        self.store = store
+
+    @staticmethod
+    def _setup(db):
+        db.execute("CREATE TABLE IF NOT EXISTS document_vectors (id INTEGER PRIMARY KEY CHECK(id=1), ciphertext BLOB NOT NULL)")
+        db.execute("CREATE TABLE IF NOT EXISTS document_vector_epoch (id INTEGER PRIMARY KEY CHECK(id=1), epoch INTEGER NOT NULL)")
+        db.execute("INSERT OR IGNORE INTO document_vector_epoch VALUES (1,0)")
+
+    def load(self, model, digest, texts):
+        with self.store.session() as (db, cipher):
+            self._setup(db)
+            revision = db.execute("SELECT epoch FROM document_vector_epoch WHERE id=1").fetchone()[0]
+            row = db.execute("SELECT ciphertext FROM document_vectors WHERE id=1").fetchone()
+            if row is None:
+                return revision, None
+            item = self.store._decode(cipher, row[0])
+            if (item.get("model"),item.get("digest"),item.get("fingerprint")) != (model,digest,_fingerprint(texts)):
+                # Remove superseded material immediately, not after inference.
+                db.execute("DELETE FROM document_vectors")
+                db.execute("UPDATE document_vector_epoch SET epoch=epoch+1 WHERE id=1")
+                return revision+1, None
+            return revision, vectors({"embeddings":item["vectors"]},len(texts))
+
+    def save(self, revision, model, digest, texts, rows):
+        checked = vectors({"embeddings":[list(row) for row in rows]},len(texts))
+        with self.store.session() as (db,cipher):
+            self._setup(db)
+            current = db.execute("SELECT epoch FROM document_vector_epoch WHERE id=1").fetchone()[0]
+            if revision != current:
+                return False
+            value = {"model":model,"digest":digest,"fingerprint":_fingerprint(texts),"vectors":checked}
+            db.execute("INSERT INTO document_vectors VALUES (1,?) ON CONFLICT(id) DO UPDATE SET ciphertext=excluded.ciphertext",
+                       (self.store._encode(cipher,value),))
+            db.execute("UPDATE document_vector_epoch SET epoch=epoch+1 WHERE id=1")
+            return True
+
+    def clear(self):
+        if not self.store.path.exists():
+            return
+        with self.store.session() as (db,_):
+            self._setup(db)
+            db.execute("DELETE FROM document_vectors")
+            db.execute("UPDATE document_vector_epoch SET epoch=epoch+1 WHERE id=1")

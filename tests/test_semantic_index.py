@@ -47,3 +47,33 @@ class IndexTests(unittest.TestCase):
             revision,_=index.load("fixture","a",["Changed"])
             index.clear()
             self.assertFalse(index.save(revision,"fixture","a",["Changed"],[(1.,0.)]))
+
+class DocumentIndexTests(unittest.TestCase):
+    def test_reuse_changed_text_clear_and_missing_key(self):
+        from argus_assistant.semantic_index import DocumentVectorIndex
+        from argus_assistant.memory import MemoryUnavailable
+        with tempfile.TemporaryDirectory() as d:
+            path=Path(d)/"research.db"
+            vault=Vault()
+            store=MemoryStore(path,vault,key_name="research-encryption-key")
+            index=DocumentVectorIndex(store)
+            provider=Provider()
+            texts=["CPU private passage","Golf private passage"]
+            self.assertEqual(indexed_rank(provider,index,"fixture","CPU",texts)[0][0],0)
+            self.assertEqual(len(provider.calls),2)
+            indexed_rank(provider,DocumentVectorIndex(store),"fixture","Golf",texts)
+            self.assertEqual(len(provider.calls),3)
+            self.assertNotIn(b"private passage",path.read_bytes())
+            revision,_=index.load("fixture",provider.digest,texts)
+            index.clear()
+            self.assertFalse(index.save(revision,"fixture",provider.digest,texts,[(1.,0.),(0.,1.)]))
+            indexed_rank(provider,index,"fixture","Golf",texts)
+            revised=["Changed passage"]
+            revision,cached=index.load("fixture",provider.digest,revised)
+            self.assertIsNone(cached)
+            with store.session() as (db,_):
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM document_vectors").fetchone()[0],0)
+            indexed_rank(provider,index,"fixture","Golf",revised)
+            vault.values.clear()
+            with self.assertRaises(MemoryUnavailable):
+                index.load("fixture",provider.digest,revised)

@@ -52,7 +52,7 @@ def evaluate_file(path):
     report["method"]="chronological-linear-return-v1"
     steps={(b.timestamp-a.timestamp).total_seconds() for a,b in zip(points,points[1:])}
     step=next(iter(steps)) if len(steps)==1 else None
-    report["cadence_seconds"]=int(step) if step is not None and step.is_integer() else None
+    report["cadence_seconds"]=int(step) if step is not None and step.is_integer() and 1<=step<=31*86400 else None
     return report
 
 def evaluate(points):

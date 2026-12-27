@@ -25,7 +25,8 @@ class MemoryStore:
                 db.execute("CREATE TABLE IF NOT EXISTS memories (id TEXT PRIMARY KEY, ciphertext BLOB NOT NULL)")
                 key = self.credentials.get(self.key_name)
                 if key is None:
-                    if db.execute("SELECT 1 FROM memories LIMIT 1").fetchone():
+                    protected_cache = any(db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?", (table,)).fetchone() and db.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() for table in ("semantic_cache","document_vectors"))
+                    if protected_cache or db.execute("SELECT 1 FROM memories LIMIT 1").fetchone():
                         raise MemoryUnavailable("Memory encryption key is missing; existing data was preserved")
                     key = Fernet.generate_key().decode("ascii")
                     self.credentials.store(self.key_name, key)

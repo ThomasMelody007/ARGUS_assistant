@@ -20,3 +20,13 @@ embedding-model inference requires a local Ollama installation and is not yet
 verified in this environment.
 
 Reference: https://docs.ollama.com/capabilities/embeddings
+
+For local document semantic search, the optional **Reuse encrypted document
+vectors** checkbox retains a single vector snapshot under the encrypted
+research database key. It contains a digest of the selected excerpts and
+model identity, not the original files, paths or query. Select the same
+documents again to reuse it. A different selected excerpt set or model
+invalidates the snapshot when a new persistent search is requested. Clear
+vectors explicitly to discard it. Previously exported backups may contain
+older encrypted snapshots. This is not background indexing or unrestricted
+AI access to the filesystem.

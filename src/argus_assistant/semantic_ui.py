@@ -4,12 +4,15 @@ from .semantic import LocalEmbeddings,rank_texts
 from .semantic_index import MemoryVectorIndex,indexed_rank
 
 class SemanticControl(QWidget):
-    def __init__(self,runtime,sources,memory_store=None):
+    def __init__(self,runtime,sources,memory_store=None,document_index=None):
         super().__init__()
         self.runtime=runtime
         self.sources=sources
         self.future=None
         self.memory_store=memory_store
+        self.document_index=document_index
+        self.index_factory=(lambda:MemoryVectorIndex(self.memory_store())) if memory_store is not None else document_index
+        self.index_label="memory" if memory_store is not None else "document"
         layout=QVBoxLayout(self)
         self.status=QLabel("Optional local semantic search · use a separately installed Ollama embedding model. Only the first 60 loaded passages/records are considered; each is limited to 2,000 characters.")
         self.status.setWordWrap(True)
@@ -22,10 +25,10 @@ class SemanticControl(QWidget):
         layout.addWidget(self.query)
         self.consent=QCheckBox("I have disabled Ollama cloud features")
         layout.addWidget(self.consent)
-        if memory_store is not None:
+        if self.index_factory is not None:
             row=QHBoxLayout()
-            self.persist=QCheckBox("Reuse encrypted memory vectors")
-            self.persist.setToolTip("Store only model-bound derived vectors, encrypted with memories. Edits and deletions invalidate them. Queries are not retained.")
+            self.persist=QCheckBox(f"Reuse encrypted {self.index_label} vectors")
+            self.persist.setToolTip("Store only model-bound derived vectors. Changed excerpts or models require new embeddings. Queries are not retained.")
             row.addWidget(self.persist,1)
             self.clear_index=QPushButton("Clear vectors")
             self.clear_index.clicked.connect(self.remove_index)
@@ -43,12 +46,12 @@ class SemanticControl(QWidget):
 
     def remove_index(self):
         if self.future is not None:return
-        if QMessageBox.question(self,"Clear memory vectors","Delete the encrypted derived vector snapshot? Saved memories will be kept.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        if QMessageBox.question(self,"Clear encrypted vectors","Delete the encrypted derived vector snapshot? Original records and documents will be kept.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
         try:
-            MemoryVectorIndex(self.memory_store()).clear()
-            self.status.setText("Encrypted derived vectors cleared. Saved memories kept.")
+            self.index_factory().clear()
+            self.status.setText("Encrypted derived vectors cleared. Original records kept.")
         except Exception:
-            self.status.setText("Could not clear derived vectors. Secure memory storage unavailable.")
+            self.status.setText("Could not clear derived vectors. Secure local storage unavailable.")
 
     def permission_granted(self):
         if self.memory_store is None:return True
@@ -70,19 +73,19 @@ class SemanticControl(QWidget):
         if not records:
             self.status.setText("Load local records or select documents first.")
             return
-        persistent=self.memory_store is not None and self.persist.isChecked()
-        extra=" Derived vectors will be retained encrypted with your memories; query text is not retained." if persistent else " No new vectors will be retained."
+        persistent=self.index_factory is not None and self.persist.isChecked()
+        extra=" Derived vectors will be retained encrypted in local storage; query text is not retained." if persistent else " No new vectors will be retained."
         if QMessageBox.question(self,"Approve local embedding search",f"Process {len(records)} loaded excerpts using the selected local Ollama embedding model?"+extra,QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
             if not self.permission_granted():
                 self.status.setText("New memory embedding searches are disabled or unavailable in Settings.")
                 return
             try:
-                index=MemoryVectorIndex(self.memory_store()) if persistent else None
+                index=self.index_factory() if persistent else None
             except Exception:
                 self.status.setText("Encrypted vector storage unavailable.")
                 return
             self.button.setEnabled(False)
-            if self.memory_store is not None:
+            if self.index_factory is not None:
                 self.persist.setEnabled(False)
                 self.clear_index.setEnabled(False)
             self.status.setText("Searching with local embeddings…")
@@ -109,6 +112,6 @@ class SemanticControl(QWidget):
         self.future=None
         self.timer.stop()
         self.button.setEnabled(True)
-        if self.memory_store is not None:
+        if self.index_factory is not None:
             self.persist.setEnabled(True)
             self.clear_index.setEnabled(True)

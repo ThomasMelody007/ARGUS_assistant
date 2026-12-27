@@ -5,6 +5,9 @@ from .research import extract, search, evidence_report, summarisation_prompt
 from .source_review import review_sources
 from pathlib import Path
 from .semantic_ui import SemanticControl
+from .semantic_index import DocumentVectorIndex
+from .memory import MemoryStore
+from .security import Credentials
 
 class ResearchPage(QWidget):
     def __init__(self, runtime, local_chat=None):
@@ -47,7 +50,8 @@ class ResearchPage(QWidget):
         self.results = QPlainTextEdit()
         self.results.setReadOnly(True)
         layout.addWidget(self.results, 1)
-        layout.addWidget(SemanticControl(runtime,lambda:[(f"{p.source} · {p.location}",p.text) for p in self.passages]),1)
+        index=lambda:DocumentVectorIndex(MemoryStore(runtime.config.root/"research.db",Credentials(),key_name="research-encryption-key"))
+        layout.addWidget(SemanticControl(runtime,lambda:[(f"{p.source} · {p.location}",p.text) for p in self.passages],document_index=index),1)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.setInterval(150)
