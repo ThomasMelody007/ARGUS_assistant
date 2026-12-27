@@ -17,6 +17,7 @@ class VoicePage(QWidget):
         self.latest_answer=latest_answer
         self.utility_callback=utility_callback
         self.speaker = None
+        self.session_dialog=None
         self.workspace_locked=False
         self.ptt_active=False
         self.wake_active=False
@@ -77,6 +78,9 @@ class VoicePage(QWidget):
         wake_row.addWidget(self.wake_phrase)
         wake_row.addWidget(self.wake_button)
         layout.addLayout(wake_row)
+        self.session_button=QPushButton("Start bounded local voice conversation")
+        self.session_button.clicked.connect(self.open_session)
+        layout.addWidget(self.session_button)
         self.text = QPlainTextEdit()
         self.text.setPlaceholderText("Transcript or text to speak")
         layout.addWidget(self.text)
@@ -132,6 +136,7 @@ class VoicePage(QWidget):
         supported=not self.input_rows or (0<=index<len(self.input_rows) and self.input_rows[index]["supported"])
         self.record.setEnabled(ready and supported)
         self.wake_button.setEnabled(ready and supported)
+        self.session_button.setEnabled(ready and supported)
         self.wake_phrase.setEnabled(ready and supported)
         self.ptt.setEnabled(not self.workspace_locked and (self.ptt_active or (ready and supported)))
         self.file.setEnabled(ready)
@@ -184,6 +189,23 @@ class VoicePage(QWidget):
         if self.future is not None:
             self.status.setText("Stopping local recognition…")
         self.buttons()
+
+    def open_session(self):
+        if not self.session_button.isEnabled():return
+        from .voice_session_ui import VoiceSessionDialog
+        phrase=self.wake_phrase.text().strip()
+        try:wake_words(phrase)
+        except ValueError:
+            self.status.setText("Choose two to five English wake words.");return
+        self.stop_speech()
+        index=self.microphone.currentIndex()
+        device=self.input_rows[index]["index"] if self.input_rows and 0<=index<len(self.input_rows) else None
+        dialog=VoiceSessionDialog(self.runtime,self.model_dir,phrase,device,self)
+        self.session_dialog=dialog
+        try:dialog.exec()
+        finally:
+            self.session_dialog=None
+            dialog.deleteLater()
 
     def start_wake(self):
         if not self.wake_button.isEnabled():return
@@ -321,6 +343,7 @@ class VoicePage(QWidget):
     def set_workspace_locked(self,locked):
         self.workspace_locked=locked
         if locked:
+            if self.session_dialog is not None:self.session_dialog.reject()
             self.discard_result=True
             self.stop_recording()
             self.stop_speech()

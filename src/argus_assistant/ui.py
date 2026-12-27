@@ -662,6 +662,7 @@ class MainWindow(QMainWindow):
         self.agents_page.cancel.set()
         self.automation_page.cancel.set()
         if self.voice_page is not None:
+            if self.voice_page.session_dialog is not None:self.voice_page.session_dialog.reject()
             self.voice_page.cancel.set()
             self.voice_page.stop_speech()
         if self.chat_page is not None:

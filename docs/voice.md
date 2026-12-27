@@ -11,3 +11,16 @@ Real microphone, speaker, Vosk model and SAPI voice checks require a supported W
 Actual optional-package install, audio-device enumeration without capture and seven voice regression tests passed in [52012853407](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52012853407) on 26 December 2026. Hold-to-talk release/cancellation also passed in the full 177-test Windows build [52012646129](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52012646129). A physical microphone, local model and actual speaker remain necessary for real-user acceptance.
 
 The voice page includes animated activity (not a measured level), plus a fixed-command review button for “Open Notepad”, “Open Calculator” and “Open Task Manager”. Review navigates to the existing Windows utility control; launching requires its normal separate approval. Arbitrary speech-to-shell execution is not supported.
+
+## Bounded conversation
+
+Choose the Vosk model and microphone, configure your wake phrase, and open
+**Start bounded local voice conversation**. Enter an already-installed local
+Ollama model and confirm its cloud features are disabled. Explicit approval
+allows up to three wake-activated questions; each listen lasts at most 60
+seconds. A stop phrase after the wake phrase ends the session. Optional SAPI
+speech must finish before the microphone is re-armed; unavailable or
+unconfirmed speech ends the session. Stop, privacy lock or dialog closure
+cancels work, without initiating further listening. This is not an
+always-on assistant, and the separate transient conversation is not archived.
+Real microphone, wake and speaker acceptance is still needed.
