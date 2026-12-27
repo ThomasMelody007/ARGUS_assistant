@@ -13,6 +13,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Reference-inspired voice activity visualisation implemented for main voice page and bounded conversation; state-driven, not amplitude. Added Qt regression; Windows pending.
+
 - Original reference-inspired dashboard visual pass implemented; real local telemetry only, no invented figures. Windows render and regression checks pending.
 
 | Area | Implemented preview | Remaining work |

@@ -5,6 +5,7 @@ from PySide6.QtCore import QTimer,Qt
 from PySide6.QtWidgets import (QCheckBox,QDialog,QLabel,QLineEdit,QMessageBox,
                                QPlainTextEdit,QPushButton,QVBoxLayout)
 from .ai import Ollama
+from .voice_visual import VoiceCore
 from .voice import listen_for_wake
 from .voice_session import answer_question
 
@@ -26,6 +27,8 @@ class VoiceSessionDialog(QDialog):
         self.status.setWordWrap(True)
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         layout.addWidget(self.status)
+        self.core=VoiceCore()
+        layout.addWidget(self.core)
         self.model=QLineEdit()
         self.model.setPlaceholderText("Installed local Ollama model ID")
         layout.addWidget(self.model)
@@ -61,6 +64,7 @@ class VoiceSessionDialog(QDialog):
         self.active_model=model
         self.use_speech=self.spoken.isChecked()
         self.phase="checking"
+        self.core.set_phase("thinking")
         self.status.setText("Checking installed local model before opening microphone…")
         self.start_button.setEnabled(False)
         self.stop_button.setEnabled(True)
@@ -78,6 +82,7 @@ class VoiceSessionDialog(QDialog):
             self.finish("Session finished · microphone off.")
             return
         self.phase="listening"
+        self.core.set_phase("recognition")
         self.status.setText(f"Listening locally · turn {len(self.history)//2+1}/3 · say {self.phrase} followed by a question.")
         self.future=self.runtime.tasks.submit(listen_for_wake,self.model_dir,self.phrase,self.cancel,device=self.device)
 
@@ -117,6 +122,7 @@ class VoiceSessionDialog(QDialog):
                     self.finish("No further question or stop phrase · microphone off.")
                     return
                 self.phase="thinking"
+                self.core.set_phase("thinking")
                 self.status.setText("Microphone off · generating local answer…")
                 self.future=self.runtime.tasks.submit(answer_question,self.provider,self.active_model,self.history,result,self.cancel)
             elif self.phase=="thinking":
@@ -124,6 +130,7 @@ class VoiceSessionDialog(QDialog):
                 self.transcript.setPlainText("\n\n".join(("You: " if r["role"]=="user" else "ARGUS: ")+r["content"] for r in result))
                 if self.use_speech:
                     self.phase="speaking"
+                    self.core.set_phase("speaking")
                     self.status.setText("Speaking locally · microphone off.")
                     self.speech_active=False
                     self.speech_started=time.monotonic()
@@ -138,6 +145,7 @@ class VoiceSessionDialog(QDialog):
 
     def stop(self):
         self.cancel.set()
+        self.core.set_phase("stopping")
         if self.speaker is not None:self.speaker.stop()
         if self.future is None:self.finish("Voice session stopped · microphone off.")
         else:self.status.setText("Stopping current operation…")
@@ -145,6 +153,7 @@ class VoiceSessionDialog(QDialog):
     def finish(self,message):
         self.cancel.set()
         self.phase="idle"
+        self.core.set_phase("idle")
         self.timer.stop()
         if self.speaker is not None:
             self.speaker.stop()

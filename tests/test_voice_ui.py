@@ -144,3 +144,23 @@ def test_microphone_master_permission_preserves_wav(tmp_path,monkeypatch):
         page.timer.stop()
         page.close()
         runtime.close()
+
+def test_voice_core_follows_reported_state_and_hides_timer(tmp_path):
+    from types import SimpleNamespace
+    runtime=Runtime.start(Config(tmp_path))
+    page=voice_ui.VoicePage(runtime,lambda _:None)
+    try:
+        assert page.core.phase=="idle"
+        page.speech_state(SimpleNamespace(name="Speaking"))
+        assert page.core.phase=="speaking"
+        assert not page.core.timer.isActive()
+        page.show()
+        assert page.core.timer.isActive()
+        page.hide()
+        assert not page.core.timer.isActive()
+        page.set_workspace_locked(True)
+        assert page.core.phase=="locked"
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

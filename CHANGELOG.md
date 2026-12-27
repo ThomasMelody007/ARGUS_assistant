@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add an original animated ARGUS voice core to the voice workspace and bounded conversation dialog, driven by actual recognition, processing, speech and lock states. No simulated audio waveform; animation stops when idle or hidden.
+
 - Refresh the original ARGUS dashboard with a navy command-centre palette, branded sidebar, local-time greeting, restrained horizon illustration, and actual rolling CPU/RAM telemetry. Existing card preferences and both themes remain supported.
 
 - Add browsable bundled and saved local declarative skill catalogue, strict manifest preview, explicit save/replace and export, bounded 50 entries, separate activation, and approved removal. No downloads or untrusted code execution.

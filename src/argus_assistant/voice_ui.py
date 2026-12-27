@@ -6,6 +6,7 @@ from PySide6.QtWidgets import (
     QFileDialog, QSlider, QComboBox, QLineEdit, QMessageBox, QProgressBar,
 )
 from PySide6.QtCore import Qt
+from .voice_visual import VoiceCore
 from .voice import record_and_transcribe, transcribe_wav, input_devices, wake_words, listen_for_wake, utility_command
 
 class VoicePage(QWidget):
@@ -33,6 +34,8 @@ class VoicePage(QWidget):
         self.status = QLabel("Microphone off. Select a local speech model to enable recognition.")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        self.core=VoiceCore()
+        layout.addWidget(self.core)
         self.activity=QProgressBar()
         self.activity.setTextVisible(False)
         self.activity.setRange(0,1)
@@ -163,6 +166,11 @@ class VoicePage(QWidget):
         active=not self.workspace_locked and (self.future is not None or getattr(self,"speaking",False))
         self.activity.setRange(0,0 if active else 1)
         if not active:self.activity.setValue(0)
+        if self.workspace_locked:phase="locked"
+        elif self.future is not None:phase="stopping" if self.cancel.is_set() else "recognition"
+        elif getattr(self,"speaking",False):phase="speaking"
+        else:phase="idle"
+        self.core.set_phase(phase)
 
     def review_command(self):
         if self.workspace_locked or self.future is not None or self.utility_callback is None:return
