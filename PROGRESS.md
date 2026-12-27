@@ -278,3 +278,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Memory settings controls and enforcement now distinguish saved-record local drafts from normal coding/voice/research draft handoff, and deny memory embedding source access before approval or processing when disabled. Desktop regressions pending; existing conversations/drafts and vectors are not retroactively erased.
 
 - Date-based monthly and yearly calendar recurrence now supports explicit month days (including negative month-end offsets), true leap-day skipping, COUNT and EXDATE. Actual local recurrence tests pass; icalendar import/dedup Windows tests pending. Completed 284-test valuation graph package confirmed in 52118429266.
+
+- All-day event model stores calendar dates without UTC midnight, supports multi-day exclusive end, briefing date inclusion and selected local AI context. Local actual encrypted record tests pass; import and calendar desktop controls pending.

@@ -1,6 +1,25 @@
-from datetime import datetime, timezone, timedelta
+from datetime import date, datetime, timezone, timedelta
 import json
 from .memory import MemoryStore
+
+def all_day_payload(start,end=None,notes=""):
+    """Store calendar dates without assigning a timezone or midnight instant."""
+    if type(start) is not date or (end is not None and type(end) is not date):
+        raise ValueError("All-day events require calendar dates.")
+    end=end or start+timedelta(days=1)
+    if end<=start:raise ValueError("All-day end date must be after the start.")
+    return {"when":None,"all_day_start":start.isoformat(),"all_day_end":end.isoformat(),"notes":notes,"done":False}
+
+
+def event_on_date(row,now):
+    if row.get("all_day_start"):
+        return date.fromisoformat(row["all_day_start"])<=now.date()<date.fromisoformat(row["all_day_end"])
+    return bool(row["when"] and datetime.fromisoformat(row["when"]).astimezone(now.tzinfo).date()==now.date())
+
+
+def event_time_label(row,now):
+    return "All day" if row.get("all_day_start") else datetime.fromisoformat(row["when"]).astimezone(now.tzinfo).strftime("%H:%M")
+
 
 class Planner:
     def __init__(self, path, credentials):
@@ -22,6 +41,9 @@ class Planner:
             payload["module"] = module
         return self.store.save(title, json.dumps(payload), kind)
 
+    def add_all_day(self,title,start,end=None,notes=""):
+        return self.store.save(title,json.dumps(all_day_payload(start,end,notes)),"event")
+
     def list(self, kind=None):
         items = []
         for record in self.store.list():
@@ -29,7 +51,7 @@ class Planner:
                 continue
             payload = json.loads(record["content"])
             items.append({"id": record["id"], "kind": record["category"], "title": record["title"], **payload})
-        return sorted(items, key=lambda item: (item["done"], item["when"] is None, item["when"] or "", item["title"].casefold()))
+        return sorted(items, key=lambda item: (item["done"], not (item["when"] or item.get("all_day_start")), item["when"] or item.get("all_day_start") or "", item["title"].casefold()))
 
     def set_done(self, ident, done=True, now=None):
         item = next((row for row in self.list() if row["kind"] in ("task", "assignment") and row["id"] == ident), None)

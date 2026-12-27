@@ -1,6 +1,7 @@
 from datetime import datetime, timezone, timedelta
 from .recurring import potential_recurring
 from .system_monitor import Sampler
+from .planner import event_on_date,event_time_label
 
 BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics", "benchmark"))
 
@@ -21,13 +22,11 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
         lines += ["", "Planner: not connected"]
     else:
         try:
-            today = now.date()
-            events = [row for row in planner.list("event")
-                      if row["when"] and datetime.fromisoformat(row["when"]).astimezone(now.tzinfo).date() == today]
+            events = [row for row in planner.list("event") if event_on_date(row,now)]
             due = planner.due(now)
             upcoming = planner.upcoming(now)
             lines += ["", "Today's calendar"]
-            lines += capped([f"• {datetime.fromisoformat(row['when']).astimezone(now.tzinfo).strftime('%H:%M')} — {row['title']}" for row in events]) or ["No local events today."]
+            lines += capped([f"• {event_time_label(row,now)} — {row['title']}" for row in events]) or ["No local events today."]
             lines += ["", "Due tasks and assignments"]
             lines += capped([f"• {row.get('module', '') + ' — ' if row.get('module') else ''}{row['title']}" for row in due]) or ["No overdue local tasks or assignments."]
             lines += ["", "Upcoming deadlines · next seven days"]

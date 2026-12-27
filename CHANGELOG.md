@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add timezone-independent all-day calendar record model, including exclusive end date and correct date inclusion in briefing and selected-record local AI context. No invented midnight timestamp or alarm.
+
 - Extend bounded timed calendar imports with monthly date and month-end rules plus yearly date recurrence. Skip nonexistent dates (including non-leap-year February 29), retain count and exclusions, and reject unsupported ordinal rules.
 
 - Enforce independent saved-record draft and memory embedding gates in Settings and at action time. Denial retains current chat draft and blocks memory embedding source access; existing history, vectors and manual viewing remain intact.

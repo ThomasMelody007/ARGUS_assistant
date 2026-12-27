@@ -35,6 +35,12 @@ def planner_context(record):
     kind = record["kind"]
     if kind not in ("event", "task", "assignment"):
         raise ValueError("Choose a calendar entry, task or assignment.")
+    if kind=="event" and record.get("all_day_start"):
+        start=date.fromisoformat(record["all_day_start"])
+        end=date.fromisoformat(record["all_day_end"])
+        if end<=start:raise ValueError("Invalid saved all-day dates.")
+        return _prompt({"kind":"all-day event","title":_title(record["title"]),
+                        "calendar_start_date":start.isoformat(),"calendar_end_date_exclusive":end.isoformat()})
     when = record["when"]
     if when is not None:
         stamp = datetime.fromisoformat(when)
