@@ -34,6 +34,12 @@ def test_memory_vector_cache_opt_in_and_clear(tmp_path,monkeypatch):
         monkeypatch.setattr(QMessageBox,"question",lambda *a:QMessageBox.StandardButton.No)
         control.start()
         assert not provider.calls
+        runtime.config.set_memory_permission("embeddings",False)
+        control.sources=lambda:(_ for _ in ()).throw(AssertionError("Denied sources access"))
+        control.start()
+        assert control.future is None and not provider.calls
+        runtime.config.set_memory_permission("embeddings",True)
+        control.sources=lambda:[("Test","Private memory")]
         monkeypatch.setattr(QMessageBox,"question",lambda *a:QMessageBox.StandardButton.Yes)
         for _ in range(2):
             control.start()

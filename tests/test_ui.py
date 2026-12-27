@@ -86,3 +86,23 @@ def test_session_notification_quiet_mode(tmp_path,monkeypatch):
     finally:
         window.close()
         runtime.close()
+
+def test_saved_record_draft_permission_is_independent(tmp_path):
+    runtime=Runtime.start(Config(tmp_path))
+    window=MainWindow(runtime)
+    try:
+        window.memory_controls["draft"].setChecked(False)
+        assert not runtime.config.memory_permission("draft")
+        window.chat_page.prompt.setPlainText("Keep this draft")
+        assert not window.use_saved_context("Private context")
+        assert window.chat_page.prompt.toPlainText()=="Keep this draft"
+        window.chat_page.prompt.clear()
+        assert window.use_voice_text("Manual ordinary draft")
+        window.chat_page.prompt.clear()
+        window.memory_controls["draft"].setChecked(True)
+        assert window.use_saved_context("Private context")
+        assert window.chat_page.prompt.toPlainText()=="Private context"
+        assert not window.chat_page.history
+    finally:
+        window.close()
+        runtime.close()

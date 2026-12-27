@@ -52,7 +52,7 @@ class PreferencesDialog(QDialog):
         except ValueError:
             self.status.setText("Choose a preference first.")
             return
-        if self.callback and QMessageBox.question(self,"Review in local chat","Copy the current selections into an editable local chat prompt? Nothing is sent automatically.")==QMessageBox.StandardButton.Yes:
+        if self.callback and QMessageBox.question(self,"Review in local chat","Copy the current selections into an editable local chat prompt? Nothing is sent automatically.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
             if self.callback(prompt) is not False:
                 self.accept()
             else:

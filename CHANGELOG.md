@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Enforce independent saved-record draft and memory embedding gates in Settings and at action time. Denial retains current chat draft and blocks memory embedding source access; existing history, vectors and manual viewing remain intact.
+
 - Add independent persistent permissions for new saved-record local AI draft handoffs and memory embedding operations. Existing manual workflows remain permitted by default, with individual approval still required.
 
 - Verify scoped project/routine memory milestone after successful 282-test Windows package.

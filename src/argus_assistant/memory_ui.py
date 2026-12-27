@@ -143,5 +143,6 @@ class MemoryPage(QWidget):
         except ValueError:
             self.status.setText("Choose a memory first.")
             return
-        if QMessageBox.question(self,"Prepare local AI context","Copy this memory excerpt into the editable local AI prompt? It will not be sent until you choose Send.")==QMessageBox.StandardButton.Yes:
-            self.context_callback(prompt)
+        if QMessageBox.question(self,"Prepare local AI context","Copy this memory excerpt into the editable local AI prompt? It will not be sent until you choose Send.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
+            if self.context_callback(prompt) is False:
+                self.status.setText("Local chat could not accept a new memory draft. Check Settings or existing draft.")

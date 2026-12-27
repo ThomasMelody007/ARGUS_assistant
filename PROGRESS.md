@@ -274,3 +274,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Current local backend sweep: 192 passed and six skips of 198 executed; 44 dependency-limited modules deferred to Windows CI.
 
 - Added validated independent persistent memory permissions for saved-record draft and memory embeddings. Defaults preserve existing individually approved local use; local backend settings test passed. Enforcement wiring pending.
+
+- Memory settings controls and enforcement now distinguish saved-record local drafts from normal coding/voice/research draft handoff, and deny memory embedding source access before approval or processing when disabled. Desktop regressions pending; existing conversations/drafts and vectors are not retroactively erased.

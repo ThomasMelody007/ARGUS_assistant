@@ -300,17 +300,17 @@ class MainWindow(QMainWindow):
                 body.addWidget(EmailDraftPage(runtime, self.use_voice_text), 1)
             elif section == "Calendar":
                 calendar_tabs = AdaptiveTabs()
-                calendar_tabs.addTab(PlannerPage(runtime, "event",context_callback=self.use_voice_text), "Calendar")
+                calendar_tabs.addTab(PlannerPage(runtime, "event",context_callback=self.use_saved_context), "Calendar")
                 calendar_tabs.addTab(TimetablePage(runtime), "Weekly timetable")
                 body.addWidget(calendar_tabs, 1)
             elif section == "Tasks":
                 planner_tabs = AdaptiveTabs()
-                planner_tabs.addTab(PlannerPage(runtime, "task",context_callback=self.use_voice_text), "Tasks")
-                planner_tabs.addTab(PlannerPage(runtime, "assignment",context_callback=self.use_voice_text), "Assignments")
+                planner_tabs.addTab(PlannerPage(runtime, "task",context_callback=self.use_saved_context), "Tasks")
+                planner_tabs.addTab(PlannerPage(runtime, "assignment",context_callback=self.use_saved_context), "Assignments")
                 planner_tabs.addTab(PlannerPage(runtime, "note"), "Personal notes")
                 planner_tabs.addTab(HabitsPage(runtime), "Habits")
-                planner_tabs.addTab(GoalsPage(runtime,context_callback=self.use_voice_text), "Goals")
-                planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify,context_callback=self.use_voice_text), "Reminders")
+                planner_tabs.addTab(GoalsPage(runtime,context_callback=self.use_saved_context), "Goals")
+                planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify,context_callback=self.use_saved_context), "Reminders")
                 body.addWidget(planner_tabs, 1)
             elif section == "System":
                 system_tabs = AdaptiveTabs()
@@ -321,7 +321,7 @@ class MainWindow(QMainWindow):
                 system_tabs.addTab(FileManagementPage(runtime), "File actions")
                 body.addWidget(system_tabs, 1)
             elif section == "Memory":
-                body.addWidget(MemoryPage(runtime,context_callback=self.use_voice_text), 1)
+                body.addWidget(MemoryPage(runtime,context_callback=self.use_saved_context), 1)
             elif section == "Settings":
                 body.addWidget(label("Appearance"))
                 self.theme = QComboBox()
@@ -344,6 +344,15 @@ class MainWindow(QMainWindow):
                 external.toggled.connect(runtime.config.set_external_allowed)
                 body.addWidget(external)
                 body.addWidget(label("Off by default. New OpenAI, hosted OSIRIS, weather and public intelligence requests are blocked while disabled. Local services and already-started operations are unaffected."))
+                body.addWidget(label("Saved-record local AI permissions"))
+                self.memory_controls={}
+                for scope,title in (("draft","Allow new saved-record context drafts"),("embeddings","Allow new memory embedding searches")):
+                    control=QCheckBox(title)
+                    control.setChecked(runtime.config.memory_permission(scope))
+                    control.toggled.connect(lambda enabled,scope=scope:self.set_memory_permission(scope,enabled))
+                    self.memory_controls[scope]=control
+                    body.addWidget(control)
+                body.addWidget(label("Individual approval still applies. Disabling a permission blocks new handoffs or memory searches; it does not erase existing drafts, conversation history or encrypted vectors. Manual viewing, editing, exporting and deleting remain available."))
                 body.addWidget(label("Microphone recording requires a manual start. No camera is accessed. Local AI requires confirmation that Ollama cloud features are disabled. External OSIRIS requests require a manual start."))
                 audit = QPlainTextEdit()
                 audit.setReadOnly(True)
@@ -564,6 +573,28 @@ class MainWindow(QMainWindow):
             return None
         latest=chat.history[-1]
         return latest["content"] if latest["role"]=="assistant" else None
+
+    def set_memory_permission(self,scope,enabled):
+        try:
+            self.runtime.config.set_memory_permission(scope,enabled)
+        except Exception:
+            box=self.memory_controls[scope]
+            box.blockSignals(True)
+            try:box.setChecked(self.runtime.config.memory_permission(scope))
+            except Exception:
+                box.setChecked(False)
+                box.setEnabled(False)
+            box.blockSignals(False)
+            self.statusBar().showMessage("Memory permission change failed; previous setting remains. Check local settings.",15000)
+
+    def use_saved_context(self,text):
+        if self._locked:return False
+        try:allowed=self.runtime.config.memory_permission("draft")
+        except Exception:allowed=False
+        if not allowed:
+            self.statusBar().showMessage("New saved-record AI drafts are disabled or unavailable in Settings.",15000)
+            return False
+        return self.use_voice_text(text)
 
     def use_voice_text(self, text):
         # Shared passive handoff from voice, coding, research, memory and email.
