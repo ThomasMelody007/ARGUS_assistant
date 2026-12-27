@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add independent persistent permissions for new saved-record local AI draft handoffs and memory embedding operations. Existing manual workflows remain permitted by default, with individual approval still required.
+
 - Verify scoped project/routine memory milestone after successful 282-test Windows package.
 
 - Record verified 280-test package and complete scoped recorded portfolio allocation chart milestone; routine context also passed desktop verification.

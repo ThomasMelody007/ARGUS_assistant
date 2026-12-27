@@ -272,3 +272,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Windows package 52118107345 passed 282 tests including actual encrypted minimal project memory approval and routine context. Marked scoped project/routine memory stage checked; automatic project tracking remains unimplemented. Valuation graph builds pending.
 
 - Current local backend sweep: 192 passed and six skips of 198 executed; 44 dependency-limited modules deferred to Windows CI.
+
+- Added validated independent persistent memory permissions for saved-record draft and memory embeddings. Defaults preserve existing individually approved local use; local backend settings test passed. Enforcement wiring pending.

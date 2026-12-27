@@ -55,3 +55,14 @@ class Config:
         if type(enabled) is not bool:
             raise ValueError("Invalid quiet notification preference")
         set_setting(self.database,"notification_quiet","true" if enabled else "false")
+
+    def memory_permission(self, scope):
+        """Control new, individually confirmed local-AI use of saved records."""
+        if scope not in ("draft", "embeddings"):
+            raise ValueError("Unknown memory permission")
+        return get_setting(self.database,"memory_permission_"+scope,"true")=="true"
+
+    def set_memory_permission(self,scope,enabled):
+        if scope not in ("draft","embeddings") or type(enabled) is not bool:
+            raise ValueError("Invalid memory permission")
+        set_setting(self.database,"memory_permission_"+scope,"true" if enabled else "false")
