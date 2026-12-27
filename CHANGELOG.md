@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add optional password-encrypted whole-archive backup with authenticated AES-256-GCM and scrypt key derivation, bounded 128 MiB archive, no overwrite, explicit recovery to a new folder, and wrong-passphrase/tamper rejection before extraction. Original vault keys are never exported.
+
 - Add manually loaded Today dashboard cards summarising the encrypted planner, weekly timetable, open/due tasks and daily habit records. Bounded preview, no invented entries, background load and clearing on privacy lock/date change.
 
 - Add optional rotatable orthographic globe views to both native public hazard maps, using bundled Natural Earth outlines, front-hemisphere marker filtering, bounded zoom, existing data layers and keyboard-accessible event lists. No external tiles, simulated data or claims of full globe monitoring.
