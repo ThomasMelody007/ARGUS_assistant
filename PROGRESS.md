@@ -190,3 +190,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added source-date review action to local Research and dedicated Windows desktop regression using actual generated PDF, Word and Excel documents, asserting per-format evidence locations and metadata caveats. Format extraction roadmap stages await this combined desktop run.
 
 - Extended actual network-none local model workflow to send synthetic app-built code-generation and document-summary prompts and require nonempty streamed output. No generated code execution, no private data, no assertions of semantic accuracy. Actual smoke queued.
+
+- Added pairwise historical market return correlation for two selected price CSVs, enforcing timezone-aware chronological data, exact hourly/24-hour boundaries and no gap filling. Two backend tests passed including missing-period exclusion, constant returns, shifted series and insufficient overlap. No predictive or trading claims; UI pending.

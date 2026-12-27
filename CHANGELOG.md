@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add descriptive two-series return correlation using exact matching UTC hourly/24-hour interval boundaries, no imputation, minimum overlap and undefined constant-series states.
+
 - Extend actual isolated Ollama smoke to application-built coding generation and document summary prompts using synthetic text only; do not execute, auto-save or grade model output.
 
 - Expose source metadata age review with user-adjustable threshold and add real PDF/Word/Excel combined desktop extraction and evidence regression.
