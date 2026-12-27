@@ -43,7 +43,7 @@ def parse_news(data,topic,now=None):
     rows=[]
     seen=set()
     for item in data["results"]:
-        if not isinstance(item,dict) or item.get("format")!="news_article":
+        if not isinstance(item,dict) or item.get("content_store_document_type") not in ("press_release","news_story"):
             raise ValueError("Unexpected document type")
         link=item.get("link")
         if not isinstance(link,str) or not re.fullmatch(r"/government/news/[a-zA-Z0-9][a-zA-Z0-9_-]{0,400}",link):
@@ -61,11 +61,11 @@ class NewsClient:
     def fetch(self,topic,approved=False):
         if approved is not True:raise PermissionError("Individual news lookup approval required")
         if topic not in TOPICS:raise ValueError("Select a listed topic")
-        query={"count":10,"order":"-public_timestamp","filter_format":"news_article","fields":"title,link,public_timestamp,format"}
+        query={"count":10,"order":"-public_timestamp","filter_content_store_document_type":["press_release","news_story"],"fields":"title,link,public_timestamp,content_store_document_type"}
         if TOPICS[topic]:query["q"]=TOPICS[topic]
         connection=http.client.HTTPSConnection(HOST,timeout=15)
         try:
-            connection.request("GET","/api/search.json?"+urlencode(query),headers={"Accept":"application/json","User-Agent":"ARGUS-Assistant"})
+            connection.request("GET","/api/search.json?"+urlencode(query,doseq=True),headers={"Accept":"application/json","User-Agent":"ARGUS-Assistant"})
             response=connection.getresponse()
             if response.status!=200:raise RuntimeError(f"GOV.UK announcements unavailable (HTTP {response.status}).")
             payload=response.read(LIMIT+1)
