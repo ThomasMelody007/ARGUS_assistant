@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose accessible recorded asset-type allocation bar chart, with readable per-currency totals, missing-price counts and zero-total state; no FX or provider lookup.
+
 - Add exact recorded asset-type allocation calculations from a single portfolio snapshot, grouped by currency with no FX conversion. Unpriced counts and undefined zero-total percentages are explicit.
 
 - Add per-entry local AI draft handoff to Goals, Calendar, Tasks and Assignments. Confirm before copying last-loaded saved fields; omit notes and unsaved form changes, preserve existing chat drafts.

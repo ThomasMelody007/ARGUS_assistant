@@ -42,6 +42,9 @@ class PortfolioTrackingPage(QWidget):
         refresh=QPushButton("Load watchlist, dividends and allocation")
         refresh.clicked.connect(self.refresh)
         layout.addWidget(refresh)
+        chart=QPushButton("View asset allocation chart")
+        chart.clicked.connect(self.show_allocation)
+        layout.addWidget(chart)
         self.allocation=QPlainTextEdit()
         self.allocation.setReadOnly(True)
         layout.addWidget(self.allocation,1)
@@ -91,3 +94,14 @@ class PortfolioTrackingPage(QWidget):
                 self.refresh()
             except Exception:
                 self.status.setText("Record could not be removed.")
+
+    def show_allocation(self):
+        from .portfolio_allocation_ui import AllocationDialog
+        try:
+            portfolio=self.service()
+        except Exception:
+            self.status.setText("Encrypted portfolio unavailable.")
+            return
+        dialog=AllocationDialog(portfolio,self)
+        dialog.exec()
+        dialog.deleteLater()

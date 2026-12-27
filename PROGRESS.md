@@ -252,3 +252,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added per-entry consent in goal, calendar, task and assignment pages and Windows regressions for declined/approved selected records and unsaved form exclusion; Windows results pending.
 
 - Added one-snapshot currency-separated asset type allocation calculations using exact Decimal values and explicit zero-total/unpriced handling; actual encrypted portfolio fixture tests passed, chart UI pending.
+
+- Added currency-separated recorded asset allocation chart in portfolio tracking and actual encrypted-fixture Qt regression (25/75 bars, missing and zero prices). Windows UI verification pending.
