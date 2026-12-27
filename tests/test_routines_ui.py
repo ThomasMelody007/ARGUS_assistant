@@ -45,3 +45,24 @@ def test_routine_dialog_and_in_app_scheduler(tmp_path):
         dialog.close()
         page.close()
         runtime.close()
+
+def test_routine_context_requires_selection_and_approval(tmp_path,monkeypatch):
+    from PySide6.QtWidgets import QMessageBox
+    service=Routines(tmp_path/"routines.db",Vault())
+    service.add_weekly("Private saved routine",10,15,[2])
+    prompts=[]
+    dialog=RoutinesDialog(lambda:service,context_callback=prompts.append)
+    try:
+        dialog.prepare.click()
+        assert not prompts
+        dialog.rows.setCurrentRow(0)
+        monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.No)
+        dialog.prepare.click()
+        assert not prompts
+        monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.Yes)
+        dialog.prepare.click()
+        assert "Wednesday" in prompts[0] and "10:15" in prompts[0]
+        assert "last_fired" not in prompts[0]
+        assert len(service.list())==1
+    finally:
+        dialog.close()

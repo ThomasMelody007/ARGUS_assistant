@@ -52,3 +52,24 @@ def planner_context(record):
             raise ValueError("Invalid saved module.")
         data["module"] = module
     return _prompt(data)
+
+
+def routine_context(record):
+    data = {"kind": "local alarm or routine", "title": _title(record["title"])}
+    if record["kind"] == "once":
+        stamp = datetime.fromisoformat(record["when"])
+        if stamp.tzinfo is None or stamp.utcoffset() is None:
+            raise ValueError("Saved alarm must include a time zone.")
+        data["scheduled_utc"] = stamp.astimezone(timezone.utc).isoformat()
+    elif record["kind"] == "weekly":
+        hour, minute, weekdays = record["hour"], record["minute"], record["weekdays"]
+        if (type(hour) is not int or type(minute) is not int or not 0 <= hour <= 23 or not 0 <= minute <= 59
+                or not isinstance(weekdays, list) or not weekdays
+                or any(type(day) is not int or not 0 <= day <= 6 for day in weekdays)):
+            raise ValueError("Invalid saved routine.")
+        names = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+        data.update(weekdays=[names[i] for i in sorted(set(weekdays))], local_wall_clock=f"{hour:02d}:{minute:02d}")
+    else:
+        raise ValueError("Invalid saved schedule type.")
+    data["delivery_scope"] = "In-app notifications only while ARGUS runs and reminders are enabled; delivery is not guaranteed."
+    return _prompt(data)

@@ -3,12 +3,16 @@ from PySide6.QtCore import Qt,QDateTime,QTime
 from PySide6.QtWidgets import (QDialog,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,QComboBox,
     QDateTimeEdit,QTimeEdit,QCheckBox,QPushButton,QListWidget,QListWidgetItem,QMessageBox)
 
+from .personal_context import routine_context
+
 DAYS=("Mon","Tue","Wed","Thu","Fri","Sat","Sun")
 
 class RoutinesDialog(QDialog):
-    def __init__(self,service,parent=None):
+    def __init__(self,service,parent=None,context_callback=None):
         super().__init__(parent)
         self.service=service
+        self.context_callback=context_callback
+        self.records={}
         self.setWindowTitle("Local alarms and recurring routines")
         self.resize(620,490)
         layout=QVBoxLayout(self)
@@ -55,6 +59,10 @@ class RoutinesDialog(QDialog):
         close.clicked.connect(self.reject)
         actions.addWidget(close)
         layout.addLayout(actions)
+        if context_callback is not None:
+            self.prepare=QPushButton("Prepare selected saved schedule in local AI")
+            self.prepare.clicked.connect(self.handoff)
+            layout.addWidget(self.prepare)
         self.mode.currentIndexChanged.connect(self.change_mode)
         self.change_mode()
         self.reload()
@@ -89,6 +97,7 @@ class RoutinesDialog(QDialog):
     def reload(self):
         try:
             rows=self.service().list()
+            self.records={row["id"]:row for row in rows}
             self.rows.clear()
             for row in rows:
                 if row["kind"]=="once":
@@ -102,6 +111,8 @@ class RoutinesDialog(QDialog):
                 item.setData(Qt.ItemDataRole.UserRole,row["id"])
                 self.rows.addItem(item)
         except Exception:
+            self.records.clear()
+            self.rows.clear()
             self.status.setText("Could not read encrypted schedules.")
 
     def delete(self):
@@ -115,3 +126,19 @@ class RoutinesDialog(QDialog):
             self.status.setText("Schedule removed.")
         except Exception:
             self.status.setText("Could not remove schedule.")
+
+    def handoff(self):
+        item=self.rows.currentItem()
+        row=self.records.get(item.data(Qt.ItemDataRole.UserRole)) if item else None
+        if row is None or self.context_callback is None:
+            self.status.setText("Select a saved schedule first.")
+            return
+        try:prompt=routine_context(row)
+        except (KeyError,TypeError,ValueError):
+            self.status.setText("Saved schedule context unavailable.")
+            return
+        if QMessageBox.question(self,"Review schedule context","Copy the saved title and scheduled time or weekdays into an editable local AI draft? No notification history is copied. Nothing is sent automatically.",
+                                QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        if self.context_callback(prompt) is False:
+            self.status.setText("Local chat could not accept a new draft. Existing drafts are preserved.")
+        else:self.accept()

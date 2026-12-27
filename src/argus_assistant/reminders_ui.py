@@ -7,11 +7,12 @@ from .security import Credentials
 from .storage import get_setting,set_setting
 
 class RemindersPage(QWidget):
-    def __init__(self,runtime,service,notify,routine_service=None):
+    def __init__(self,runtime,service,notify,routine_service=None,context_callback=None):
         super().__init__()
         self.runtime=runtime
         self.service=service
         self.notify=notify
+        self.context_callback=context_callback
         self.tracker=ReminderTracker()
         self.future=None
         self.routine_service=routine_service or (lambda:Routines(runtime.config.root/"routines.db",Credentials()))
@@ -49,7 +50,7 @@ class RemindersPage(QWidget):
         if enabled:self.routine_ticks=15
 
     def manage_routines(self):
-        dialog=RoutinesDialog(self.routine_service,self)
+        dialog=RoutinesDialog(self.routine_service,self,context_callback=self.context_callback)
         dialog.exec()
         dialog.deleteLater()
 

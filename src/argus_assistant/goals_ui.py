@@ -125,6 +125,6 @@ class GoalsPage(QWidget):
         except (KeyError,TypeError,ValueError):
             self.status.setText("Saved goal context unavailable.")
             return
-        if QMessageBox.question(self,"Review goal context","Copy the last loaded saved goal title, target date and recorded progress into an editable local AI draft? Notes and unsaved changes are omitted. Nothing is sent automatically.")!=QMessageBox.StandardButton.Yes:return
+        if QMessageBox.question(self,"Review goal context","Copy the last loaded saved goal title, target date and recorded progress into an editable local AI draft? Notes and unsaved changes are omitted. Nothing is sent automatically.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
         if self.context_callback(prompt) is False:
             self.status.setText("Local chat could not accept a new draft. Existing drafts are preserved.")

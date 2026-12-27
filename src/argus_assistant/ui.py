@@ -310,7 +310,7 @@ class MainWindow(QMainWindow):
                 planner_tabs.addTab(PlannerPage(runtime, "note"), "Personal notes")
                 planner_tabs.addTab(HabitsPage(runtime), "Habits")
                 planner_tabs.addTab(GoalsPage(runtime,context_callback=self.use_voice_text), "Goals")
-                planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify), "Reminders")
+                planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify,context_callback=self.use_voice_text), "Reminders")
                 body.addWidget(planner_tabs, 1)
             elif section == "System":
                 system_tabs = AdaptiveTabs()

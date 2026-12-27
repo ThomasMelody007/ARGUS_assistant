@@ -191,6 +191,6 @@ class PlannerPage(QWidget):
         except (KeyError,TypeError,ValueError):
             self.status.setText("Saved planner context unavailable.")
             return
-        if QMessageBox.question(self,"Review planner context","Copy the last loaded saved title, date/time, recorded completion state and module where applicable into an editable local AI draft? Notes are omitted. Nothing is sent automatically.")!=QMessageBox.StandardButton.Yes:return
+        if QMessageBox.question(self,"Review planner context","Copy the last loaded saved title, date/time, recorded completion state and module where applicable into an editable local AI draft? Notes are omitted. Nothing is sent automatically.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
         if self.context_callback(prompt) is False:
             self.status.setText("Local chat could not accept a new draft. Existing drafts are preserved.")
