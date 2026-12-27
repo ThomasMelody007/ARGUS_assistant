@@ -16,6 +16,8 @@ class ResearchPage(QWidget):
         self.local_chat = local_chat
         self.passages = []
         self.future = None
+        self.workspace_locked=False
+        self.discard=False
         layout = QVBoxLayout(self)
         self.status = QLabel("Select up to 10 local documents. Files are read only; not sent externally.")
         self.status.setWordWrap(True)
@@ -54,26 +56,41 @@ class ResearchPage(QWidget):
         self.results.setReadOnly(True)
         layout.addWidget(self.results, 1)
         index=lambda:DocumentVectorIndex(MemoryStore(runtime.config.root/"research.db",Credentials(),key_name="research-encryption-key"))
-        layout.addWidget(SemanticControl(runtime,lambda:[(f"{p.source} · {p.location}",p.text) for p in self.passages],document_index=index),1)
+        self.semantic=SemanticControl(runtime,lambda:[(f"{p.source} · {p.location}",p.text) for p in self.passages],document_index=index)
+        layout.addWidget(self.semantic,1)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.setInterval(150)
 
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        self.semantic.set_workspace_locked(locked)
+        if locked:
+            self.discard=True
+            self.passages=[]
+            self.query.clear()
+            self.results.clear()
+            if self.future is not None:self.future.cancel()
+            self.status.setText("Document preview cleared for privacy lock. Select documents again after unlocking.")
+        self.add.setEnabled(not locked and self.future is None)
+
     def open_vision(self):
+        if self.workspace_locked:return
         from .local_vision_ui import LocalVisionDialog
         dialog=LocalVisionDialog(self.runtime,self)
         dialog.exec()
         dialog.deleteLater()
 
     def select(self):
-        if self.future is not None:
+        if self.workspace_locked or self.future is not None:
             return
         files, _ = QFileDialog.getOpenFileNames(self, "Choose documents", "", "Documents (*.txt *.md *.csv *.log *.pdf *.docx *.xlsx)")
-        if not files:
+        if not files or self.workspace_locked:
             return
         if len(files) > 10:
             self.status.setText("Select no more than 10 documents at once.")
             return
+        self.discard=False
         self.add.setEnabled(False)
         self.status.setText("Reading selected files locally…")
         def work():
@@ -90,44 +107,53 @@ class ResearchPage(QWidget):
     def poll(self):
         if self.future is not None and self.future.done():
             try:
-                self.passages, failures = self.future.result()
-                self.status.setText(f"Indexed {len(self.passages)} passages locally · {failures} file(s) unavailable. Search is limited to extracted text.")
-                self.results.clear()
+                passages, failures = self.future.result()
+                if self.discard or self.workspace_locked:
+                    self.status.setText("Pending document preview discarded.")
+                else:
+                    self.passages=passages
+                    self.status.setText(f"Indexed {len(self.passages)} passages locally · {failures} file(s) unavailable. Search is limited to extracted text.")
+                    self.results.clear()
             except Exception:
-                self.status.setText("Document indexing failed.")
+                self.status.setText("Pending document preview discarded." if self.discard else "Document indexing failed.")
             self.future = None
             self.timer.stop()
-            self.add.setEnabled(True)
+            self.add.setEnabled(not self.workspace_locked)
 
     def search(self):
+        if self.workspace_locked:return
         results = search(self.passages, self.query.text())
         self.results.setPlainText("\n\n".join(f"[{p.source} · {p.location}]\nFile modified (UTC): {p.modified_at or 'unknown'} (not publication date)\n{p.text[:2500]}" for p in results) or "No matches in the selected documents.")
 
 
     def report(self):
+        if self.workspace_locked:return
         try:
             self.results.setPlainText(evidence_report(self.passages,self.query.text()))
         except ValueError:
             self.status.setText("Enter a research query of 1–300 characters.")
 
     def review_dates(self):
+        if self.workspace_locked:return
         days,ok=QInputDialog.getInt(self,"Review threshold","Flag file metadata older than how many days?",365,1,3650)
-        if ok:self.results.setPlainText(review_sources(self.passages,days))
+        if ok and not self.workspace_locked:self.results.setPlainText(review_sources(self.passages,days))
 
     def summarise(self):
+        if self.workspace_locked:return
         try:
             prompt=summarisation_prompt(self.passages,self.query.text())
         except ValueError as exc:
             self.status.setText(str(exc))
             return
         if QMessageBox.question(self,"Prepare local document summary","Put bounded excerpts and source labels into the local chat editor? Nothing is submitted automatically; review the text first.")==QMessageBox.StandardButton.Yes:
-            self.local_chat(prompt)
+            if not self.workspace_locked:self.local_chat(prompt)
 
     def export(self):
+        if self.workspace_locked:return
         if not self.results.toPlainText():
             return
         path,_=QFileDialog.getSaveFileName(self,"Export local evidence (plaintext)","ARGUS-evidence.txt","Text files (*.txt)")
-        if path:
+        if path and not self.workspace_locked:
             try:
                 with Path(path).open("x",encoding="utf-8") as file:
                     file.write(self.results.toPlainText())

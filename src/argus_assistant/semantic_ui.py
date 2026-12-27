@@ -9,6 +9,8 @@ class SemanticControl(QWidget):
         self.runtime=runtime
         self.sources=sources
         self.future=None
+        self.workspace_locked=False
+        self.discard=False
         self.memory_store=memory_store
         self.document_index=document_index
         self.index_factory=(lambda:MemoryVectorIndex(self.memory_store())) if memory_store is not None else document_index
@@ -44,9 +46,24 @@ class SemanticControl(QWidget):
         self.timer.timeout.connect(self.poll)
         self.timer.setInterval(200)
 
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        if locked:
+            self.discard=True
+            self.query.clear()
+            self.output.clear()
+            self.consent.setChecked(False)
+            if self.future is not None:self.future.cancel()
+            self.status.setText("Semantic search paused; pending results will be discarded.")
+        self.button.setEnabled(not locked and self.future is None)
+        if self.index_factory is not None:
+            self.persist.setEnabled(not locked and self.future is None)
+            self.clear_index.setEnabled(not locked and self.future is None)
+
     def remove_index(self):
-        if self.future is not None:return
+        if self.workspace_locked or self.future is not None:return
         if QMessageBox.question(self,"Clear encrypted vectors","Delete the encrypted derived vector snapshot? Original records and documents will be kept.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        if self.workspace_locked:return
         try:
             self.index_factory().clear()
             self.status.setText("Encrypted derived vectors cleared. Original records kept.")
@@ -59,7 +76,7 @@ class SemanticControl(QWidget):
         except Exception:return False
 
     def start(self):
-        if self.future is not None:
+        if self.workspace_locked or self.future is not None:
             return
         if not self.permission_granted():
             self.status.setText("New memory embedding searches are disabled or unavailable in Settings.")
@@ -76,7 +93,7 @@ class SemanticControl(QWidget):
         persistent=self.index_factory is not None and self.persist.isChecked()
         extra=" Derived vectors will be retained encrypted in local storage; query text is not retained." if persistent else " No new vectors will be retained."
         if QMessageBox.question(self,"Approve local embedding search",f"Process {len(records)} loaded excerpts using the selected local Ollama embedding model?"+extra,QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
-            if not self.permission_granted():
+            if self.workspace_locked or not self.permission_granted():
                 self.status.setText("New memory embedding searches are disabled or unavailable in Settings.")
                 return
             try:
@@ -84,6 +101,7 @@ class SemanticControl(QWidget):
             except Exception:
                 self.status.setText("Encrypted vector storage unavailable.")
                 return
+            self.discard=False
             self.button.setEnabled(False)
             if self.index_factory is not None:
                 self.persist.setEnabled(False)
@@ -103,15 +121,18 @@ class SemanticControl(QWidget):
             return
         try:
             matches=self.future.result()
-            self.output.setPlainText("\n\n".join(f"{label} · similarity {score:.3f}\n{text[:1500]}" for (label,text),score in matches))
-            self.status.setText("Local ranking ready. Similarity is not factual confidence.")
+            if self.discard or self.workspace_locked:
+                self.status.setText("Pending semantic result discarded.")
+            else:
+                self.output.setPlainText("\n\n".join(f"{label} · similarity {score:.3f}\n{text[:1500]}" for (label,text),score in matches))
+                self.status.setText("Local ranking ready. Similarity is not factual confidence.")
         except ValueError as exc:
-            self.status.setText(str(exc))
+            self.status.setText("Pending semantic result discarded." if self.discard else str(exc))
         except Exception:
-            self.status.setText("Local embedding model unavailable or returned invalid vectors.")
+            self.status.setText("Pending semantic result discarded." if self.discard else "Local embedding model unavailable or returned invalid vectors.")
         self.future=None
         self.timer.stop()
-        self.button.setEnabled(True)
+        self.button.setEnabled(not self.workspace_locked)
         if self.index_factory is not None:
-            self.persist.setEnabled(True)
-            self.clear_index.setEnabled(True)
+            self.persist.setEnabled(not self.workspace_locked)
+            self.clear_index.setEnabled(not self.workspace_locked)

@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Strengthen workspace lock for research, semantic search, coding and local Git: clear transient private previews, block new work, cancel queued operations, discard late results through unlock. Existing records and original files preserved; requests already sent may still complete.
+
 - Add ECB reference-rate history and local currency conversion with dates, validated XML, exact Decimal cross-rate calculation, no live-price claim and no ledger mutations or personal amounts sent. Add real ECB feed smoke.
 
 - Add individually approved TrueLayer Data v3 connected account discovery using documented account-list response, capped 50, discard holder names and banking identifiers, mask opaque ID entry and clear selection when switching environments. No paging/sync or credential retention.

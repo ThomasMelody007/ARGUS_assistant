@@ -11,6 +11,7 @@ class WebResearchPage(QWidget):
         self.runtime=runtime
         self.future=None
         self.discard=False
+        self.workspace_locked=False
         layout=QVBoxLayout(self)
         self.status=QLabel("Optional public web research. Save your OpenAI key in AI Chat and enable external providers. Only the typed query is sent; usage charges may apply.")
         self.status.setWordWrap(True)
@@ -38,12 +39,22 @@ class WebResearchPage(QWidget):
         self.timer.setInterval(250)
         self.timer.timeout.connect(self.poll)
 
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        if locked:
+            self.discard=True
+            self.query.clear()
+            self.output.clear()
+            if self.future is not None:self.future.cancel()
+            self.status.setText("Research preview cleared. Sent requests may still complete or incur charges.")
+        self.run.setEnabled(not locked and self.future is None)
+
     def open_source(self,url):
-        if self.runtime.config.external_allowed() and url.scheme()=="https":
+        if not self.workspace_locked and self.runtime.config.external_allowed() and url.scheme()=="https":
             QDesktopServices.openUrl(url)
 
     def start(self):
-        if self.future is not None:
+        if self.workspace_locked or self.future is not None:
             return
         if not self.runtime.config.external_allowed():
             self.status.setText("External provider requests are disabled in Settings.")
@@ -59,6 +70,7 @@ class WebResearchPage(QWidget):
             return
         if QMessageBox.question(self,"Approve public internet research","Send only this public query to OpenAI and allow web search? Model and search charges may apply.")!=QMessageBox.StandardButton.Yes:
             return
+        if self.workspace_locked or not self.runtime.config.external_allowed():return
         self.discard=False
         self.output.clear()
         self.run.setEnabled(False)
@@ -76,14 +88,14 @@ class WebResearchPage(QWidget):
             return
         try:
             result=self.future.result()
-            if not self.discard:
+            if not self.discard and not self.workspace_locked:
                 self.output.setHtml(result.html_body)
                 self.status.setText(f"{result.citations} source citation(s) · retrieved {result.retrieved_at}. Review linked sources.")
             else:
                 self.status.setText("Result discarded.")
         except Exception:
-            self.status.setText("Research unavailable or no valid cited output. Check key, model and provider.")
+            self.status.setText("Result discarded." if self.discard else "Research unavailable or no valid cited output. Check key, model and provider.")
         self.future=None
         self.timer.stop()
-        self.run.setEnabled(True)
+        self.run.setEnabled(not self.workspace_locked)
         self.cancel.setEnabled(False)

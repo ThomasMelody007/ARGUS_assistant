@@ -11,6 +11,8 @@ class CodingPage(QWidget):
         self.use_chat = use_chat
         self.root = None
         self.future = None
+        self.workspace_locked=False
+        self.discard=False
         self.selected = None
         layout = QVBoxLayout(self)
         self.info = QLabel("Select a project to inspect its source locally. No files are modified or executed.")
@@ -64,22 +66,36 @@ class CodingPage(QWidget):
         self.timer.timeout.connect(self.poll)
         self.timer.setInterval(150)
 
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        if locked:
+            self.discard=True
+            self.root=self.selected=None
+            self.files.clear()
+            self.preview.clear()
+            if self.future is not None:self.future.cancel()
+            for button in (self.tests,self.analysis,self.review,self.syntax):button.setEnabled(False)
+            self.info.setText("Source preview cleared for privacy lock. Select project again after unlocking.")
+        self.open.setEnabled(not locked and self.future is None)
+        self.create.setEnabled(not locked and self.future is None)
+        self.generate.setEnabled(not locked)
+
     def open_analysis(self):
-        if not self.root or self.future is not None:return
+        if self.workspace_locked or not self.root or self.future is not None:return
         from .project_analysis_ui import ProjectAnalysisDialog
         dialog=ProjectAnalysisDialog(self.runtime,self.root,self)
         dialog.exec()
         dialog.deleteLater()
 
     def open_tests(self):
-        if not self.root or self.future is not None:return
+        if self.workspace_locked or not self.root or self.future is not None:return
         from .test_runner_ui import ProjectTestsDialog
         dialog=ProjectTestsDialog(self.runtime,self.root,self)
         dialog.exec()
         dialog.deleteLater()
 
     def create_project(self):
-        if self.future is not None:return
+        if self.workspace_locked or self.future is not None:return
         from .project_scaffold import preview_project,create_project
         parent=QFileDialog.getExistingDirectory(self,"Choose parent folder for new project")
         if not parent:return
@@ -95,7 +111,7 @@ class CodingPage(QWidget):
         box.setText(f"Create new folder {target} and these four starter files?\n\n"+"\n".join(files)+"\n\nNo existing files will be overwritten. Nothing will be executed, installed or pushed.")
         box.setStandardButtons(QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No)
         box.setDefaultButton(QMessageBox.StandardButton.No)
-        if box.exec()!=QMessageBox.StandardButton.Yes:return
+        if box.exec()!=QMessageBox.StandardButton.Yes or self.workspace_locked:return
         try:created=create_project(parent,name,approved=True)
         except (ValueError,OSError) as exc:
             self.info.setText(f"Project creation did not complete. Inspect any newly created folder; nothing was deleted. {exc}")
@@ -103,11 +119,13 @@ class CodingPage(QWidget):
         self.inspect_project(str(created))
 
     def select_project(self):
-        if self.future is not None:return
+        if self.workspace_locked or self.future is not None:return
         directory=QFileDialog.getExistingDirectory(self,"Select approved project folder")
         if directory:self.inspect_project(directory)
 
     def inspect_project(self,directory):
+        if self.workspace_locked or self.future is not None:return
+        self.discard=False
         self.root=directory
         self.files.clear()
         self.preview.clear()
@@ -124,6 +142,13 @@ class CodingPage(QWidget):
 
     def poll(self):
         if self.future is not None and self.future.done():
+            if self.discard or self.workspace_locked:
+                self.future=None
+                self.timer.stop()
+                self.open.setEnabled(not self.workspace_locked)
+                self.create.setEnabled(not self.workspace_locked)
+                self.info.setText("Pending project preview discarded.")
+                return
             try:
                 files = self.future.result()
                 self.files.clear()
@@ -141,11 +166,11 @@ class CodingPage(QWidget):
                 self.info.setText("Project could not be inspected.")
             self.future = None
             self.timer.stop()
-            self.open.setEnabled(True)
-            self.create.setEnabled(True)
+            self.open.setEnabled(not self.workspace_locked)
+            self.create.setEnabled(not self.workspace_locked)
 
     def select_file(self, item, previous=None):
-        if item is None:
+        if self.workspace_locked or item is None:
             self.review.setEnabled(False)
             self.syntax.setEnabled(False)
             self.selected=None
@@ -162,25 +187,27 @@ class CodingPage(QWidget):
             self.syntax.setEnabled(False)
 
     def check_syntax(self):
-        if self.selected and self.syntax.isEnabled():
+        if not self.workspace_locked and self.selected and self.syntax.isEnabled():
             try:
                 self.info.setText(python_analysis(self.preview.toPlainText()))
             except ValueError as exc:
                 self.info.setText(str(exc))
 
     def prepare_generation(self):
+        if self.workspace_locked:return
         requirements,ok=QInputDialog.getMultiLineText(self,"Draft new code","Describe the code and constraints (up to 1,500 characters):")
         if not ok:return
         self.prepare_task("Generate new code",requirements)
 
     def prepare_review(self):
-        if not self.selected or not self.review.isEnabled():return
+        if self.workspace_locked or not self.selected or not self.review.isEnabled():return
         task=self.task.currentText()
         requirements,ok=QInputDialog.getMultiLineText(self,task,"Optional requirements or diagnostic details (up to 1,500 characters):")
         if not ok:return
         self.prepare_task(task,requirements,self.selected,self.preview.toPlainText())
 
     def prepare_task(self,task,requirements,relative_path=None,source=None):
+        if self.workspace_locked:return
         try:prompt=prepare_coding_task(task,requirements,relative_path,source)
         except ValueError as exc:
             self.info.setText(str(exc))

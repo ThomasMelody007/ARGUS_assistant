@@ -334,15 +334,19 @@ class MainWindow(QMainWindow):
                 body.addWidget(finance_tabs, 1)
             elif section == "Coding":
                 coding_tabs=AdaptiveTabs()
-                coding_tabs.addTab(CodingPage(runtime,self.use_voice_text),"Source review")
-                coding_tabs.addTab(GitStatusPage(runtime),"Local Git status")
+                self.coding_page=CodingPage(runtime,self.use_voice_text)
+                self.git_status_page=GitStatusPage(runtime)
+                coding_tabs.addTab(self.coding_page,"Source review")
+                coding_tabs.addTab(self.git_status_page,"Local Git status")
                 body.addWidget(coding_tabs,1)
             elif section == "Research":
                 research_tabs=AdaptiveTabs()
                 local_research = ResearchPage(runtime, self.use_voice_text)
+                self.research_page=local_research
                 research_tabs.addTab(local_research,"Local documents")
                 research_tabs.addTab(DocumentDiscoveryPage(runtime), "Discover documents")
-                research_tabs.addTab(WebResearchPage(runtime),"Optional web research")
+                self.web_research_page=WebResearchPage(runtime)
+                research_tabs.addTab(self.web_research_page,"Optional web research")
                 research_tabs.addTab(BriefingHistoryPage(runtime, local_research.results.toPlainText, kind="research"), "Local evidence history")
                 research_tabs.addTab(KnowledgePage(runtime), "Personal knowledge")
                 body.addWidget(research_tabs,1)
@@ -393,7 +397,8 @@ class MainWindow(QMainWindow):
                 system_tabs.addTab(FileManagementPage(runtime), "File actions")
                 body.addWidget(system_tabs, 1)
             elif section == "Memory":
-                body.addWidget(MemoryPage(runtime,context_callback=self.use_saved_context), 1)
+                self.memory_page=MemoryPage(runtime,context_callback=self.use_saved_context)
+                body.addWidget(self.memory_page,1)
             elif section == "Settings":
                 body.addWidget(label("Appearance"))
                 self.theme = QComboBox()
@@ -597,6 +602,7 @@ class MainWindow(QMainWindow):
         self.today_panel.clear()
         self.intelligence_page.clear_watch()
         self.agents_page.set_workspace_locked(True)
+        for research_page in (self.research_page,self.web_research_page,self.coding_page,self.git_status_page,self.memory_page):research_page.set_workspace_locked(True)
         for scheduled_page in (self.briefing_page,self.weekly_review_page,self.reminders_page,self.automation_page):scheduled_page.set_workspace_locked(True)
         for page in self.graph_pages:page.clear()
         if hasattr(self,"finance_insights_page"):self.finance_insights_page.pause_alerts()
@@ -613,6 +619,7 @@ class MainWindow(QMainWindow):
     def unlock_workspace(self):
         self._locked=False
         self.agents_page.set_workspace_locked(False)
+        for research_page in (self.research_page,self.web_research_page,self.coding_page,self.git_status_page,self.memory_page):research_page.set_workspace_locked(False)
         for scheduled_page in (self.briefing_page,self.weekly_review_page,self.reminders_page,self.automation_page):scheduled_page.set_workspace_locked(False)
         if self.voice_page is not None:
             self.voice_page.set_workspace_locked(False)

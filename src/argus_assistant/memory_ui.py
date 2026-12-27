@@ -54,7 +54,11 @@ class MemoryPage(QWidget):
             context.clicked.connect(self.prepare)
             layout.addWidget(context)
         if runtime is not None:
-            layout.addWidget(SemanticControl(runtime,lambda:[(r["title"],r["content"]) for r in self.records.values()],memory_store=self.get_store))
+            self.semantic=SemanticControl(runtime,lambda:[(r["title"],r["content"]) for r in self.records.values()],memory_store=self.get_store)
+            layout.addWidget(self.semantic)
+
+    def set_workspace_locked(self,locked):
+        if hasattr(self,"semantic"):self.semantic.set_workspace_locked(locked)
 
     def open_preferences(self):
         from .preferences_ui import PreferencesDialog
