@@ -140,7 +140,7 @@ Implement persistent personal intelligence.
 - [x] Stage 5 — Relevant memory retrieval.
 - [ ] Stage 6 — Personalised AI responses.
 - [x] Stage 7 — Important dates and personal goals.
-- [ ] Stage 8 — Project and routine memory.
+- [x] Stage 8 — Project and routine memory.
 - [x] Stage 9 — Memory management interface.
 - [x] Stage 10 — Memory search and editing.
 - [x] Stage 11 — Memory deletion and export.
@@ -150,7 +150,7 @@ Implement persistent personal intelligence.
 
 ### Verification notes
 
-Windows run [52117848593](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52117848593) passed 277 tests, including saved goal and calendar entry local-context handoff with explicit selection, consent, UTC dates and omission of notes/unsaved changes. The stored records are local encrypted data; automatic retrieval, broader personalization and memory permission review remain open.
+Windows run [52117848593](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52117848593) passed 277 tests, including saved goal and calendar entry local-context handoff with explicit selection, consent, UTC dates and omission of notes/unsaved changes. The stored records are local encrypted data; automatic retrieval, broader personalization and memory permission review remain open. Windows package run [52118107345](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52118107345) passed 282 tests, also verifying explicit local routine context and named encrypted minimal project snapshots (aggregate statistics only, not source files, paths, diagnostics or automatic project tracking).
 
 ### Completion requirements
 

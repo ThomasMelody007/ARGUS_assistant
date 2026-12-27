@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Verify scoped project/routine memory milestone after successful 282-test Windows package.
+
 - Record verified 280-test package and complete scoped recorded portfolio allocation chart milestone; routine context also passed desktop verification.
 
 - Plot actual recorded portfolio valuations as currency-filtered timestamped observations, skipping absent/unpriced-only rows. No interpolation, return calculation or inferred missing data.
