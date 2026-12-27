@@ -135,7 +135,7 @@ Implement persistent personal intelligence.
 
 - [x] Stage 1 — Short-term memory.
 - [x] Stage 2 — Long-term memory.
-- [ ] Stage 3 — Personal preference storage.
+- [x] Stage 3 — Personal preference storage.
 - [x] Stage 4 — Semantic knowledge store.
 - [x] Stage 5 — Relevant memory retrieval.
 - [ ] Stage 6 — Personalised AI responses.
@@ -309,7 +309,7 @@ Develop the integrated coding assistant.
 - [x] Stage 2 — Programming language detection.
 - [ ] Stage 3 — Code generation.
 - [ ] Stage 4 — Code explanation.
-- [ ] Stage 5 — Local project creation.
+- [x] Stage 5 — Local project creation.
 - [ ] Stage 6 — Codebase indexing and analysis.
 - [ ] Stage 7 — Debugging assistance.
 - [ ] Stage 8 — Code review.

@@ -1,4 +1,4 @@
-import os,sys,tempfile,unittest
+import importlib.util,os,sys,tempfile,unittest
 from pathlib import Path
 from unittest.mock import patch
 from argus_assistant.test_runner import run_tests,plan_tests,OUTPUT_LIMIT
@@ -33,6 +33,20 @@ class ProjectRunnerTests(unittest.TestCase):
             root=Path(d).resolve();(root/"tests").mkdir()
             result=run_tests(root,sys.executable,"unittest",True)
             self.assertEqual(result.status,"no_tests",result.output)
+    @unittest.skipUnless(importlib.util.find_spec("pytest"),"pytest is not installed in selected interpreter")
+    def test_real_pytest_execution_and_no_tests(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();tests=root/"tests";tests.mkdir()
+            source=tests/"test_example.py"
+            source.write_text("def test_pass(): assert 2+2==4\n")
+            result=run_tests(root,sys.executable,"pytest",True)
+            self.assertEqual(result.status,"completed",result.output)
+            self.assertIn("1 passed",result.output)
+            source.write_text("def test_fail(): assert 1==2\n")
+            result=run_tests(root,sys.executable,"pytest",True)
+            self.assertEqual(result.status,"failed",result.output)
+            source.unlink()
+            self.assertEqual(run_tests(root,sys.executable,"pytest",True).status,"no_tests")
     def test_env_and_command_scope(self):
         from argus_assistant.test_runner import reduced_environment
         with patch.dict(os.environ,{"EXAMPLE_API_KEY":"secret","OPENAI_API_KEY":"secret","SAFE_TEST_VALUE":"safe"}):

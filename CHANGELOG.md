@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record 230 verified Windows tests, including local project creation and encrypted preferences, and add a real pytest subprocess regression in addition to unittest.
+
 - Protect existing unsent local AI drafts across passive handoffs from other tools; refuse handoff while busy/locked and require explicit Send.
 
 - Expose a lazy static project report dialog with asynchronous local scan and plaintext diagnostics.
