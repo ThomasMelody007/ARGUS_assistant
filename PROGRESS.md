@@ -282,3 +282,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - All-day event model stores calendar dates without UTC midnight, supports multi-day exclusive end, briefing date inclusion and selected local AI context. Local actual encrypted record tests pass; import and calendar desktop controls pending.
 
 - Calendar desktop supports manual single-day all-day events and date ranges from non-recurring imported all-day ICS. End date exclusive, no UTC midnight, duplicate UID/date detection. Recurring all-day still unsupported; Windows parser and Qt tests pending.
+
+- Added Claude Messages API transport (2026-10-21) using direct fixed HTTPS endpoint and workspace-scoped developer-key bearer authentication; only manually approved text prompt, bounded response, no tools. Local protocol fixtures pass; UI and real credential-dependent verification pending. Official docs: https://platform.claude.com/docs/en/api/overview and https://platform.claude.com/docs/en/build-with-claude/streaming.

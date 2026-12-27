@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add optional Claude Messages text-stream transport using documented API version 2026-10-21, explicit request approval, bounded single prompt, no tools/automatic context, refusal and incomplete-stream handling. Fixture-tested only; actual account API call not verified.
+
 - Import non-recurring all-day iCalendar date ranges, preserve exclusive end dates, deduplicate by UID/date, and support manual single-day events and date-range display. Recurring all-day and floating times remain unsupported.
 
 - Add timezone-independent all-day calendar record model, including exclusive end date and correct date inclusion in briefing and selected-record local AI context. No invented midnight timestamp or alarm.
