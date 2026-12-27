@@ -174,3 +174,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added bounded coding-task prompt construction for five local-model workflows; explicitly treats selected source as data, refuses missing context/overlong prompts, makes no execution or correctness claims. Two prompt tests passed; desktop selector pending.
 
 - Exposed five local-model coding draft workflows via task selector and separate generation action. Dedicated UI regression covers generation and selected source explanation, cancellation and editable handoff. Model output quality and end-to-end coding model acceptance remain open.
+
+- Added bounded Python/Node development-environment manifest/config snapshot. Counts declared entries and records supported version constraints from selected regular files, never prints private registry URLs or env home paths, never runs interpreters. Two local tests passed; UI integration pending.

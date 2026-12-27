@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add bounded read-only development environment snapshot: declared Python/Node constraints, dependency entry counts and local virtual-environment config evidence. No executable invocation, package installation or secret/config path display.
+
 - Add Coding local-model task selector and new-code draft action. Provide optional user requirements, explicit source excerpts and editable chat handoff; nothing is automatically sent, written or executed.
 
 - Add bounded reviewable coding task drafts for code generation, explanation, debugging, review and documentation, without executing source or sending prompts automatically.
