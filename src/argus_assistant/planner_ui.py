@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone, timedelta
 from PySide6.QtCore import QDateTime, Qt, QTimer
 from PySide6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel, QListWidget, QListWidgetItem,
@@ -26,7 +26,7 @@ class PlannerPage(QWidget):
         refresh.clicked.connect(self.refresh)
         layout.addWidget(refresh)
         if kind=="event":
-            self.import_button=QPushButton("Import timed iCalendar events (.ics)")
+            self.import_button=QPushButton("Import iCalendar events (.ics)")
             self.import_button.clicked.connect(self.import_calendar)
             layout.addWidget(self.import_button)
             self.import_timer=QTimer(self)
@@ -59,6 +59,10 @@ class PlannerPage(QWidget):
         self.when = QDateTimeEdit(QDateTime.currentDateTime())
         self.when.setCalendarPopup(True)
         self.when.setDisplayFormat("ddd d MMM yyyy HH:mm")
+        if kind=="event":
+            self.all_day=QCheckBox("All-day event (one calendar date)")
+            self.all_day.toggled.connect(lambda enabled:self.when.setDisplayFormat("ddd d MMM yyyy" if enabled else "ddd d MMM yyyy HH:mm"))
+            layout.addWidget(self.all_day)
         if kind in ("event", "assignment"):
             self.has_date.setChecked(True)
             self.has_date.setVisible(False)
@@ -102,7 +106,12 @@ class PlannerPage(QWidget):
         self.records = {row["id"]:row for row in rows}
         self.items.clear()
         for row in rows:
-            when = datetime.fromisoformat(row["when"]).astimezone().strftime("%d %b %Y · %H:%M") if row["when"] else ("" if self.kind == "note" else "No deadline")
+            if row.get("all_day_start"):
+                start=date.fromisoformat(row["all_day_start"])
+                last=date.fromisoformat(row["all_day_end"])-timedelta(days=1)
+                when=f"All day · {start.isoformat()}" + (f" – {last.isoformat()}" if last!=start else "")
+            else:
+                when = datetime.fromisoformat(row["when"]).astimezone().strftime("%d %b %Y · %H:%M") if row["when"] else ("" if self.kind == "note" else "No deadline")
             prefix = "Completed · " if row["done"] else ""
             module = row.get("module", "")
             item = QListWidgetItem(prefix + (module + " · " if module else "") + row["title"] + (" · " + when if when else ""))
@@ -122,8 +131,12 @@ class PlannerPage(QWidget):
 
     def add(self):
         try:
-            when = datetime.fromtimestamp(self.when.dateTime().toSecsSinceEpoch(), timezone.utc) if self.has_date.isChecked() else None
-            self.service().add(self.kind, self.title.text(), when, self.notes.toPlainText(), self.module.text())
+            if self.kind=="event" and self.all_day.isChecked():
+                selected=date.fromisoformat(self.when.date().toString(Qt.DateFormat.ISODate))
+                self.service().add_all_day(self.title.text(),selected,notes=self.notes.toPlainText())
+            else:
+                when = datetime.fromtimestamp(self.when.dateTime().toSecsSinceEpoch(), timezone.utc) if self.has_date.isChecked() else None
+                self.service().add(self.kind, self.title.text(), when, self.notes.toPlainText(), self.module.text())
             self.title.clear()
             self.module.clear()
             self.notes.clear()
@@ -158,7 +171,7 @@ class PlannerPage(QWidget):
         path,_=QFileDialog.getOpenFileName(self,"Choose a local calendar export","","iCalendar (*.ics)")
         if not path:
             return
-        if QMessageBox.question(self,"Import calendar","Import timezone-aware timed events? Supported daily/weekly and date-based monthly/yearly recurrence is expanded for the next 90 days. Cancelled, all-day, floating-time and unsupported recurrence series are skipped.")!=QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self,"Import calendar","Import timezone-aware timed and non-recurring all-day events? Supported timed daily/weekly and date-based monthly/yearly recurrence is expanded for the next 90 days. Cancelled, recurring all-day, floating-time and unsupported series are skipped.")!=QMessageBox.StandardButton.Yes:
             return
         try:
             self.import_button.setEnabled(False)

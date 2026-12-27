@@ -1,8 +1,9 @@
-"""Import explicitly selected iCalendar timed events and bounded supported recurrence."""
-from datetime import datetime,timezone
+"""Import explicitly selected timed and non-recurring all-day calendar events."""
+from datetime import date,datetime,timezone,timedelta
 from pathlib import Path
 import hashlib,json
 from .calendar_recurrence import aware,expand
+from .planner import all_day_payload
 
 def import_ics(planner,path,now=None):
     from icalendar import Calendar
@@ -26,12 +27,33 @@ def import_ics(planner,path,now=None):
             if str(event.get("UID","")).strip() in unsupported_series or str(event.get("STATUS","")).upper()=="CANCELLED":
                 raise ValueError("Cancelled or unsupported recurrence series")
             when=event.decoded("DTSTART")
-            if not aware(when):
-                raise ValueError("Only timezone-aware timed events are imported")
             uid=str(event.get("UID","")).strip()
             title=str(event.get("SUMMARY","")).strip()
             if not uid or not title or len(title)>200:
                 raise ValueError("Missing event identity or title")
+            notes=str(event.get("DESCRIPTION",""))[:4000]
+            location=str(event.get("LOCATION",""))[:500]
+            if location:notes="Location: "+location+"\n"+notes
+            if type(when) is date:
+                if "RRULE" in event or "EXDATE" in event:
+                    raise ValueError("Recurring all-day events are unsupported.")
+                if "DTEND" in event and "DURATION" in event:
+                    raise ValueError("Conflicting all-day event end.")
+                end=event.decoded("DTEND") if "DTEND" in event else None
+                if "DTEND" in event and type(end) is not date:
+                    raise ValueError("All-day DTEND must be a date.")
+                if "DURATION" in event:
+                    duration=event.decoded("DURATION")
+                    if not isinstance(duration,timedelta) or duration.seconds or duration.microseconds or duration.days<1:
+                        raise ValueError("All-day duration must be positive whole days.")
+                    end=when+duration
+                payload=all_day_payload(when,end,notes)
+                payload["import_key"]=hashlib.sha256((uid+"\ndate:"+when.isoformat()).encode("utf-8")).hexdigest()
+                prepared.append((title,json.dumps(payload),"event"))
+                if len(prepared)>2000:raise OverflowError("Expanded calendar exceeds 2,000 events")
+                continue
+            if not aware(when):
+                raise ValueError("Timed events must include a timezone.")
             occurrences=[when]
             if "RRULE" in event:
                 ex=event.get("EXDATE",[])
@@ -42,10 +64,6 @@ def import_ics(planner,path,now=None):
                 raise ValueError("EXDATE without recurrence")
             if not occurrences:
                 raise ValueError("No supported upcoming occurrences")
-            notes=str(event.get("DESCRIPTION",""))[:4000]
-            location=str(event.get("LOCATION",""))[:500]
-            if location:
-                notes="Location: "+location+"\n"+notes
             duration=None
             if "DTEND" in event:
                 end=event.decoded("DTEND")
@@ -63,6 +81,8 @@ def import_ics(planner,path,now=None):
                     detail="Ends: "+(utc+duration).isoformat()+"\n"+detail
                 series.append((title,json.dumps({"when":stamp,"notes":detail,"done":False,"import_key":identity}),"event"))
             prepared.extend(series)
+        except OverflowError:
+            raise ValueError("Expanded calendar exceeds 2,000 events")
         except Exception:
             skipped+=1
         if len(prepared)>2000:

@@ -280,3 +280,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Date-based monthly and yearly calendar recurrence now supports explicit month days (including negative month-end offsets), true leap-day skipping, COUNT and EXDATE. Actual local recurrence tests pass; icalendar import/dedup Windows tests pending. Completed 284-test valuation graph package confirmed in 52118429266.
 
 - All-day event model stores calendar dates without UTC midnight, supports multi-day exclusive end, briefing date inclusion and selected local AI context. Local actual encrypted record tests pass; import and calendar desktop controls pending.
+
+- Calendar desktop supports manual single-day all-day events and date ranges from non-recurring imported all-day ICS. End date exclusive, no UTC midnight, duplicate UID/date detection. Recurring all-day still unsupported; Windows parser and Qt tests pending.

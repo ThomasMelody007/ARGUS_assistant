@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Import non-recurring all-day iCalendar date ranges, preserve exclusive end dates, deduplicate by UID/date, and support manual single-day events and date-range display. Recurring all-day and floating times remain unsupported.
+
 - Add timezone-independent all-day calendar record model, including exclusive end date and correct date inclusion in briefing and selected-record local AI context. No invented midnight timestamp or alarm.
 
 - Extend bounded timed calendar imports with monthly date and month-end rules plus yearly date recurrence. Skip nonexistent dates (including non-leap-year February 29), retain count and exclusions, and reject unsupported ordinal rules.

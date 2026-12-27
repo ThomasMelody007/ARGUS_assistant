@@ -20,8 +20,8 @@ SUMMARY:Timed meeting
 END:VEVENT
 BEGIN:VEVENT
 UID:two@example.com
-DTSTART;VALUE=DATE:20261226
-SUMMARY:All day
+DTSTART:20261226T090000
+SUMMARY:Floating time
 END:VEVENT
 BEGIN:VEVENT
 UID:three@example.com
@@ -89,3 +89,32 @@ END:VCALENDAR
             self.assertEqual(import_ics(planner,path,now),(0,3,0))
             self.assertEqual([r["when"] for r in planner.list("event")],
                              ["2027-01-31T09:00:00+00:00","2027-02-28T09:00:00+00:00","2027-03-31T09:00:00+00:00"])
+
+    def test_all_day_date_range_and_reimport(self):
+        fixture="""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ARGUS fixture//EN
+BEGIN:VEVENT
+UID:allday@example.com
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270103
+SUMMARY:All day fixture
+END:VEVENT
+BEGIN:VEVENT
+UID:recurring-day@example.com
+DTSTART;VALUE=DATE:20270101
+RRULE:FREQ=DAILY
+SUMMARY:Unsupported recurring all day
+END:VEVENT
+END:VCALENDAR
+"""
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d)
+            planner=Planner(root/"planner.db",Vault())
+            path=root/"calendar.ics";path.write_text(fixture)
+            self.assertEqual(import_ics(planner,path),(1,0,1))
+            self.assertEqual(import_ics(planner,path),(0,1,1))
+            row=planner.list("event")[0]
+            self.assertIsNone(row["when"])
+            self.assertEqual(row["all_day_start"],"2027-01-01")
+            self.assertEqual(row["all_day_end"],"2027-01-03")

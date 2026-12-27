@@ -63,3 +63,20 @@ def test_selected_calendar_context_requires_consent(tmp_path,monkeypatch):
         assert "PRIVATE NOTES" not in prompts[0]
     finally:
         page.close()
+
+def test_manual_all_day_calendar_entry(tmp_path):
+    from PySide6.QtCore import QDate
+    planner=Planner(tmp_path/"planner.db",Vault())
+    page=PlannerPage(None,"event",planner)
+    try:
+        page.title.setText("All-day event")
+        page.all_day.setChecked(True)
+        page.when.setDate(QDate(2027,1,4))
+        page.add()
+        row=planner.list("event")[0]
+        assert row["when"] is None
+        assert row["all_day_start"]=="2027-01-04"
+        assert row["all_day_end"]=="2027-01-05"
+        assert "All day" in page.items.item(0).text()
+    finally:
+        page.close()
