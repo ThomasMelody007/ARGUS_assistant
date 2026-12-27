@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Fix native test process identity: Windows venv Python is a redirector whose spawned interpreter owns the window. Launch the underlying base interpreter for this stdlib-only fixture. Keep the production exact-child process safety restriction.
+
 - Integrate lazy alarm/routine manager and opt-in background in-app scheduling into Reminders; only aggregate notification counts leave the encrypted schedule display. No Windows scheduled task or closed-app alarm is installed. Windows UI regression pending.
 
 - Add encrypted one-time alarms and selected-weekday local routines with durable atomic due claims, 15-minute recurring catch-up window and backup coverage. Desktop scheduling controls pending.

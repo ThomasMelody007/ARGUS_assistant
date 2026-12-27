@@ -91,7 +91,11 @@ while user.IsWindow(hwnd) and time.monotonic()<deadline:
     time.sleep(.02)
 sys.exit(1 if user.IsWindow(hwnd) else 0)
 """
-            child=subprocess.Popen([sys.executable,"-c",script,str(ready)],
+            # On Windows venv python.exe is a redirector: its PID is not
+            # the interpreter that owns the native window. Use the actual
+            # base Python executable (fixture needs only the stdlib).
+            executable=getattr(sys,"_base_executable",sys.executable)
+            child=subprocess.Popen([executable,"-c",script,str(ready)],
                                    env=os.environ.copy(),
                                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             try:
