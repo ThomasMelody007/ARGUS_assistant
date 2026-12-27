@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record 255 verified Windows tests and scoped UK severe-weather milestone; add dedicated encrypted research specialist route and consent regression.
+
 - Add fixed local specialists for official stored CISA defensive catalog, explicitly saved research evidence and encrypted historical benchmark summaries. Sensitive reads require per-run consent; global intelligence specialist now includes all stored feed sources.
 
 - Document official Met Office and NOAA sources, attribution, direct-link restrictions, actual live smoke verification and coverage boundaries.

@@ -28,3 +28,35 @@ def test_explicit_sensitive_agent_approval(tmp_path,monkeypatch):
     finally:
         page.close()
         runtime.close()
+
+def test_default_research_specialist_approval_and_routing(tmp_path,monkeypatch):
+    from argus_assistant.briefing_history import BriefingHistory
+    from test_preferences import FakeVault
+    app=QApplication.instance() or QApplication([])
+    runtime=Runtime.start(Config(tmp_path))
+    vault=FakeVault()
+    BriefingHistory(tmp_path/"research.db",vault,"research").save("Synthetic saved evidence")
+    accesses=[]
+    def credentials():
+        accesses.append(True)
+        return vault
+    monkeypatch.setattr("argus_assistant.agents.Credentials",credentials)
+    page=AgentsPage(runtime)
+    try:
+        page.intent.setText("Show saved research")
+        page.suggest()
+        assert page.choice.currentText()=="Saved research evidence"
+        assert not accesses
+        monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.No)
+        page.start()
+        assert page.future is None and not accesses
+        monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.Yes)
+        page.start()
+        page.future.result(timeout=5)
+        page.poll()
+        assert accesses and "Synthetic saved evidence" in page.output.toPlainText()
+        assert "not independently verified" in page.output.toPlainText()
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()
