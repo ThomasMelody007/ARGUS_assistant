@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add finance and investment conversational local draft entry points with individual vault-read approval, aggregate-only preview, separate currency totals and explicit prompt-copy consent. No account names, transactions, symbols, credentials or automatic tools; future-dated finance rows excluded.
+
 - Add lazy Windows power plan dialog with explicit plan change confirmation, active plan readback and clear unverified state. Group implementation work and defer broad repeated testing per user request.
 
 - Add fixed Windows powercfg existing-plan discovery and individually approved active-plan selection, with stale-current guard, no-op for current selection and readback verification. No plan creation, deletion or automatic settings change.

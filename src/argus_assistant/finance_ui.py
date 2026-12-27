@@ -6,9 +6,10 @@ from .finance import Ledger
 from .security import Credentials
 
 class FinancePage(QWidget):
-    def __init__(self, runtime, ledger=None):
+    def __init__(self, runtime, ledger=None, context_callback=None):
         super().__init__()
         self.runtime = runtime
+        self.context_callback=context_callback
         self.ledger = ledger
         self.future = None
         self.currency_by_id = {}
@@ -19,6 +20,10 @@ class FinancePage(QWidget):
         refresh = QPushButton("Load encrypted accounts")
         refresh.clicked.connect(self.refresh)
         layout.addWidget(refresh)
+        if context_callback is not None:
+            assistant=QPushButton("Ask local AI about recorded aggregates")
+            assistant.clicked.connect(self.open_context)
+            layout.addWidget(assistant)
         account_form = QHBoxLayout()
         self.account_name = QLineEdit()
         self.account_name.setPlaceholderText("Account name")
@@ -70,6 +75,12 @@ class FinancePage(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(200)
+
+    def open_context(self):
+        from .financial_context_ui import FinancialContextDialog
+        dialog=FinancialContextDialog(self.runtime,self.service,"finance",self.context_callback,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def service(self):
         if self.ledger is None:

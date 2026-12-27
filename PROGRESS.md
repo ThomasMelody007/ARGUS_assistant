@@ -292,3 +292,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added bounded Windows power-plan discovery and explicit selection backend using fixed documented powercfg operations, GUID validation, stale current-state guard and verification. Local protocol fixtures passed; actual Windows read-only and same-plan no-op queued, physical switching not performed. Official docs: https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options.
 
 - Power plan desktop dialog exposes read-only plan discovery and explicit selection. Implementation-first continuation: user requested fewer repeated test cycles, retain automatic CI and perform consolidated end checks. Local syntax checked; physical change remains unverified.
+
+- Finance and investment pages now prepare user-reviewed local AI aggregate prompts after explicit permission. One-snapshot finance amounts exclude future-dated rows; investment summaries separate currency and unpriced holdings. Implementation checked locally; live model response quality remains unverified.

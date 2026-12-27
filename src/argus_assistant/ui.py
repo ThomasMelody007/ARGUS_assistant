@@ -260,14 +260,14 @@ class MainWindow(QMainWindow):
                 body.addWidget(IntelligencePage(runtime), 1)
             elif section == "Investments":
                 invest_tabs = AdaptiveTabs()
-                invest_page = InvestmentsPage(runtime)
+                invest_page = InvestmentsPage(runtime,context_callback=self.use_saved_context)
                 invest_tabs.addTab(invest_page, "Portfolio and projections")
                 invest_tabs.addTab(PortfolioTrackingPage(invest_page.service), "Watchlist and history")
                 invest_tabs.addTab(PortfolioRiskPage(invest_page.service), "Concentration and scenarios")
                 body.addWidget(invest_tabs, 1)
             elif section == "Finance":
                 finance_tabs = AdaptiveTabs()
-                finance_page = FinancePage(runtime)
+                finance_page = FinancePage(runtime,context_callback=self.use_saved_context)
                 finance_tabs.addTab(finance_page, "Accounts and transactions")
                 finance_tabs.addTab(BudgetPage(finance_page.service), "Budgets and goals")
                 finance_tabs.addTab(RecurringPage(finance_page.service), "Recurring payments")

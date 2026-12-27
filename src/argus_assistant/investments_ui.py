@@ -6,9 +6,10 @@ from .security import Credentials
 from .market_quote_ui import MarketQuoteDialog
 
 class InvestmentsPage(QWidget):
-    def __init__(self,runtime):
+    def __init__(self,runtime, context_callback=None):
         super().__init__()
         self.runtime=runtime
+        self.context_callback=context_callback
         self.portfolio=None
         self.ids=[]
         layout=QVBoxLayout(self)
@@ -18,6 +19,10 @@ class InvestmentsPage(QWidget):
         refresh=QPushButton("Load encrypted portfolio")
         refresh.clicked.connect(self.refresh)
         layout.addWidget(refresh)
+        if context_callback is not None:
+            assistant=QPushButton("Ask local AI about recorded aggregates")
+            assistant.clicked.connect(self.open_context)
+            layout.addWidget(assistant)
         row=QHBoxLayout()
         self.symbol=QLineEdit()
         self.symbol.setPlaceholderText("Symbol")
@@ -82,6 +87,12 @@ class InvestmentsPage(QWidget):
         self.result=QLabel("Assumptions only; fees, tax and inflation excluded.")
         self.result.setWordWrap(True)
         layout.addWidget(self.result)
+
+    def open_context(self):
+        from .financial_context_ui import FinancialContextDialog
+        dialog=FinancialContextDialog(self.runtime,self.service,"investment",self.context_callback,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def service(self):
         if self.portfolio is None:
