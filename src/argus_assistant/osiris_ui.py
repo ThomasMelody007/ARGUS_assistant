@@ -1,7 +1,7 @@
 import time
 from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView, QDialog
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView, QDialog
 from .osiris import Osiris, ObservationStore
 from .forecast_ui import ForecastPage
 from .earthquakes import EarthquakeClient
@@ -49,12 +49,23 @@ class IntelligencePage(QWidget):
         layout.addWidget(link)
         history=QPushButton("Open stored observation history")
         history.clicked.connect(self.open_history)
-        layout.addWidget(history)
+        tools=QHBoxLayout()
+        tools.addWidget(history)
+        economics=QPushButton("UK economic releases")
+        economics.clicked.connect(self.open_economics)
+        tools.addWidget(economics)
+        layout.addLayout(tools)
         layout.addWidget(QLabel("Historical financial research"))
         layout.addWidget(ForecastPage(runtime), 1)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
+
+    def open_economics(self):
+        from .economic_ui import EconomicDialog
+        dialog=EconomicDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_history(self):
         from .intelligence_history_ui import IntelligenceHistoryPage

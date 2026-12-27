@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose UK economic releases in a lazy Intelligence dialog, showing exact published periods, percentages, release/retrieval provenance and attribution. External requests are explicit and default-off; failures retain visibly labelled cached data.
+
 - Add fixed official ONS CPI annual inflation (D7G7/MM23) and real GDP quarterly growth (IHYQ/UKEA) adapters, bounded published-release snapshots, release/retrieval provenance, and public-vintage history. Current revised historical values are not point-in-time backtest data. Public live smoke and UI pending.
 
 - Expose disabled-by-default encrypted memory-vector retention and independent clear control in semantic search. Every search remains individually approved; retained derived vectors are included in encrypted memory DB backups and invalidated on source edits/deletion. Research vectors remain session-only.
