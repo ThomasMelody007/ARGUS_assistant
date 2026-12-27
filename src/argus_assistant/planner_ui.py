@@ -171,7 +171,7 @@ class PlannerPage(QWidget):
         path,_=QFileDialog.getOpenFileName(self,"Choose a local calendar export","","iCalendar (*.ics)")
         if not path:
             return
-        if QMessageBox.question(self,"Import calendar","Import timezone-aware timed and non-recurring all-day events? Supported timed daily/weekly and date-based monthly/yearly recurrence is expanded for the next 90 days. Cancelled, recurring all-day, floating-time and unsupported series are skipped.")!=QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self,"Import calendar","Import timezone-aware timed and all-day events? Supported timed/date-only daily, weekly and date-based monthly/yearly recurrence is expanded for the next 90 days. Cancelled, floating-time and unsupported series are skipped.")!=QMessageBox.StandardButton.Yes:
             return
         try:
             self.import_button.setEnabled(False)

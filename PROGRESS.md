@@ -22,6 +22,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- All-day ICS recurrence expansion now supports the existing bounded daily/weekly and date-based monthly/yearly rule subset, date-only UNTIL/EXDATE and multi-day spans. Seven local recurrence tests passed, parser/import fixture awaits Windows dependency. No calendar sync or override support.
+
 - Local statement closing-balance comparison implemented in Finance: user-entered signed closing amount, selected account/date, opening-balance caveat, exact difference and later-date exclusion. Actual encrypted snapshot backend regression passed; Qt fixture pending. Neither ledger mutation nor live bank reconciliation is performed.
 
 - Added international news topic preview from official GDELT DOC API, fixed broad topics, HTTPS publisher URL validation, capped metadata only, explicit lookup/open consent and optional cache-only daily briefing. Two backend and nine briefing tests passed; Windows and actual GDELT availability pending. Official docs https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/ and terms https://www.gdeltproject.org/about.html . No article-body/image retrieval or content verification.

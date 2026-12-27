@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expand supported all-day ICS recurrence as dated events, preserving exclusive end dates, date-only UNTIL and EXDATE, COUNT, the 90-day window and duplicate protection. Unsupported series remain rejected.
+
 - Add a local statement closing-balance comparison for one explicitly selected recorded account, exact Decimal arithmetic, date cut-off and currency isolation. No automatic reconciliation, adjustment or data transfer.
 
 - Add topic-selected GDELT international headline metadata, publisher/link validation, retrieval and index timestamps, separately approved browser links, and optional cached daily briefing summaries. No publisher pages, images, private queries, or automatic retrieval; provider smoke added.

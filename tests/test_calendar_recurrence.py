@@ -41,3 +41,13 @@ class RecurrenceTests(unittest.TestCase):
         rows=expand(start,{"FREQ":["YEARLY"],"COUNT":[2]},[],now)
         self.assertEqual(rows,[datetime(2028,2,29,9,tzinfo=timezone.utc)])
         self.assertEqual(expand(start,{"FREQ":["YEARLY"],"COUNT":[1]},[],now),[])
+
+    def test_date_only_until_exdate_and_no_time_zone(self):
+        from datetime import date
+        from argus_assistant.calendar_recurrence import expand_dates
+        start=date(2027,1,1)
+        rows=expand_dates(start,{"FREQ":["DAILY"],"UNTIL":[date(2027,1,4)]},[date(2027,1,2)],start)
+        self.assertEqual(rows,[start,date(2027,1,3),date(2027,1,4)])
+        self.assertTrue(all(type(row) is date for row in rows))
+        with self.assertRaises(ValueError):expand_dates(start,{"FREQ":["DAILY"],"UNTIL":[datetime(2027,1,4,tzinfo=timezone.utc)]},[],start)
+        with self.assertRaises(ValueError):expand_dates(start,{"FREQ":["DAILY"]},[datetime(2027,1,4,tzinfo=timezone.utc)],start)

@@ -103,7 +103,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:recurring-day@example.com
 DTSTART;VALUE=DATE:20270101
-RRULE:FREQ=DAILY
+RRULE:FREQ=MONTHLY;BYDAY=1MO
 SUMMARY:Unsupported recurring all day
 END:VEVENT
 END:VCALENDAR
@@ -118,3 +118,27 @@ END:VCALENDAR
             self.assertIsNone(row["when"])
             self.assertEqual(row["all_day_start"],"2027-01-01")
             self.assertEqual(row["all_day_end"],"2027-01-03")
+
+    def test_recurring_date_only_ranges_keep_exclusive_end_and_deduplicate(self):
+        fixture="""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ARGUS fixture//EN
+BEGIN:VEVENT
+UID:recurring-day@example.com
+DTSTART;VALUE=DATE:20270101
+DTEND;VALUE=DATE:20270103
+RRULE:FREQ=WEEKLY;COUNT=3
+EXDATE;VALUE=DATE:20270108
+SUMMARY:Recurring all day
+END:VEVENT
+END:VCALENDAR
+"""
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);planner=Planner(root/"planner.db",Vault())
+            path=root/"calendar.ics";path.write_text(fixture)
+            now=datetime(2026,12,27,tzinfo=timezone.utc)
+            self.assertEqual(import_ics(planner,path,now),(2,0,0))
+            self.assertEqual(import_ics(planner,path,now),(0,2,0))
+            rows=sorted(planner.list("event"),key=lambda row:row["all_day_start"])
+            self.assertEqual([(r["when"],r["all_day_start"],r["all_day_end"]) for r in rows],
+                             [(None,"2027-01-01","2027-01-03"),(None,"2027-01-15","2027-01-17")])

@@ -1,5 +1,5 @@
 """Bounded daily/weekly/monthly/yearly timed iCalendar recurrence expansion."""
-from datetime import datetime,timedelta,timezone
+from datetime import date,datetime,time,timedelta,timezone
 from calendar import monthrange
 
 DAYS=("MO","TU","WE","TH","FR","SA","SU")
@@ -99,3 +99,20 @@ def expand(start,rule,excluded,now,days=90):
         if begin<=utc<end and utc not in exceptions:
             result.append(occurrence)
     return result
+
+
+def expand_dates(start,rule,excluded,as_of,days=90):
+    """Expand date-only recurrence without assigning a timezone to any saved event.
+
+    Synthetic UTC midnight is used solely as a DST-free internal date ordinal.
+    Results and UNTIL/EXDATE retain calendar-date semantics.
+    """
+    if type(start) is not date or type(as_of) is not date or any(type(v) is not date for v in excluded):
+        raise ValueError("All-day recurrence requires calendar dates")
+    def ordinal(day):return datetime.combine(day,time.min,timezone.utc)
+    converted=dict(rule)
+    until=_one(rule,"UNTIL")
+    if until is not None:
+        if type(until) is not date:raise ValueError("All-day UNTIL must be a date")
+        converted["UNTIL"]=[ordinal(until)]
+    return [instant.date() for instant in expand(ordinal(start),converted,[ordinal(v) for v in excluded],ordinal(as_of),days)]
