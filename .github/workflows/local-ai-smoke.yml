@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'src/argus_assistant/ai.py'
+      - 'src/argus_assistant/semantic.py'
       - 'scripts/smoke_local_model.py'
       - '.github/workflows/local-ai-smoke.yml'
 permissions:
@@ -17,7 +18,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Provision official runtime and two small public models
+      - name: Provision official runtime and two small public chat models and one embedding model
         run: |
           docker pull ollama/ollama
           image=$(docker image inspect ollama/ollama --format '{{.Id}}')
@@ -29,6 +30,7 @@ jobs:
           done
           docker exec argus-ollama ollama pull smollm2:135m-instruct-q3_K_S
           docker exec argus-ollama ollama pull smollm2:135m-instruct-q2_K
+          docker exec argus-ollama ollama pull all-minilm:22m
           docker rm -f argus-ollama
           docker run -d --network none --name argus-offline -e OLLAMA_NO_CLOUD=1 -e OLLAMA_HOST=127.0.0.1:11434 -v argus-models:/root/.ollama "$image"
       - name: Verify isolated offline inference with actual application adapter
