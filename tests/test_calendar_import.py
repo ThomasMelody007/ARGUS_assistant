@@ -142,3 +142,25 @@ END:VCALENDAR
             rows=sorted(planner.list("event"),key=lambda row:row["all_day_start"])
             self.assertEqual([(r["when"],r["all_day_start"],r["all_day_end"]) for r in rows],
                              [(None,"2027-01-01","2027-01-03"),(None,"2027-01-15","2027-01-17")])
+
+    def test_monthly_ordinal_with_timed_duration(self):
+        fixture="""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ARGUS fixture//EN
+BEGIN:VEVENT
+UID:firstmon@example.com
+DTSTART:20270104T090000Z
+DURATION:PT45M
+RRULE:FREQ=MONTHLY;BYDAY=1MO;COUNT=2
+SUMMARY:First Monday
+END:VEVENT
+END:VCALENDAR
+"""
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);planner=Planner(root/"planner.db",Vault())
+            path=root/"calendar.ics";path.write_text(fixture)
+            now=datetime(2027,1,1,tzinfo=timezone.utc)
+            self.assertEqual(import_ics(planner,path,now),(2,0,0))
+            rows=planner.list("event")
+            self.assertEqual([r['when'] for r in rows],['2027-01-04T09:00:00+00:00','2027-02-01T09:00:00+00:00'])
+            self.assertTrue(all('09:45:00+00:00' in r['notes'] for r in rows))

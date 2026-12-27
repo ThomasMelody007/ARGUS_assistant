@@ -51,3 +51,10 @@ class RecurrenceTests(unittest.TestCase):
         self.assertTrue(all(type(row) is date for row in rows))
         with self.assertRaises(ValueError):expand_dates(start,{"FREQ":["DAILY"],"UNTIL":[datetime(2027,1,4,tzinfo=timezone.utc)]},[],start)
         with self.assertRaises(ValueError):expand_dates(start,{"FREQ":["DAILY"]},[datetime(2027,1,4,tzinfo=timezone.utc)],start)
+
+    def test_monthly_first_and_last_weekdays_with_count_and_exclusion(self):
+        start=datetime(2027,1,4,9,tzinfo=timezone.utc)
+        rows=expand(start,{"FREQ":["MONTHLY"],"BYDAY":["1MO","-1FR"],"COUNT":[4]},
+                    [datetime(2027,1,29,9,tzinfo=timezone.utc)],start)
+        self.assertEqual([(r.month,r.day) for r in rows],[(1,4),(2,1),(2,26)])
+        with self.assertRaises(ValueError):expand(start,{"FREQ":["MONTHLY"],"BYDAY":["1MO"],"BYMONTHDAY":[4]},[],start)

@@ -77,12 +77,20 @@ def import_ics(planner,path,now=None):
             if not occurrences:
                 raise ValueError("No supported upcoming occurrences")
             duration=None
+            if "DTEND" in event and "DURATION" in event:
+                raise ValueError("Conflicting timed event end")
             if "DTEND" in event:
                 end=event.decoded("DTEND")
-                if aware(end):
-                    duration=end.astimezone(timezone.utc)-when.astimezone(timezone.utc)
-                    if duration.total_seconds()<0:
-                        raise ValueError("Event end precedes start")
+                if not aware(end):raise ValueError("Timed DTEND must include timezone")
+                duration=end.astimezone(timezone.utc)-when.astimezone(timezone.utc)
+            elif "DURATION" in event:
+                duration=event.decoded("DURATION")
+                if not isinstance(duration,timedelta):raise ValueError("Invalid timed duration")
+                # RFC 5545 nominal day/week durations depend on DST. Only
+                # fixed sub-day durations are accepted rather than guessed.
+                if duration.days:raise ValueError("Nominal day/week timed duration unsupported")
+            if duration is not None and duration.total_seconds()<=0:
+                raise ValueError("Event end must follow start")
             series=[]
             for occurrence in occurrences:
                 utc=occurrence.astimezone(timezone.utc)

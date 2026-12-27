@@ -1,6 +1,7 @@
 """Bounded daily/weekly/monthly/yearly timed iCalendar recurrence expansion."""
 from datetime import date,datetime,time,timedelta,timezone
 from calendar import monthrange
+import re
 
 DAYS=("MO","TU","WE","TH","FR","SA","SU")
 
@@ -19,10 +20,28 @@ def _matches_monthday(day,monthdays):
     return day.day in monthdays or (day.day-last-1) in monthdays
 
 
+def _monthly_weekdays(values):
+    if not isinstance(values,(tuple,list)) or not values or len(values)>35:
+        raise ValueError("Invalid monthly BYDAY")
+    rules=set()
+    for value in values:
+        match=re.fullmatch(r"([+-]?[1-5])?(MO|TU|WE|TH|FR|SA|SU)",str(value).upper())
+        if not match:raise ValueError("Unsupported monthly weekday ordinal")
+        rules.add((int(match[1]) if match[1] else None,DAYS.index(match[2])))
+    return rules
+
+
+def _matches_month_weekday(day,rules):
+    last=monthrange(day.year,day.month)[1]
+    positive=(day.day-1)//7+1
+    negative=-((last-day.day)//7+1)
+    return any(day.weekday()==weekday and ordinal in (None,positive,negative) for ordinal,weekday in rules)
+
+
 def expand(start,rule,excluded,now,days=90):
     """Return upcoming instances, respecting COUNT, UTC UNTIL and EXDATE.
 
-    Limited to daily/weekly and date-based monthly/yearly rules over a bounded calendar-date range.
+    Limited to daily/weekly, date-based monthly/yearly and monthly weekday rules over a bounded calendar-date range.
     Other rule shapes are rejected, not approximated.
     """
     if not aware(start) or not aware(now) or type(days) is not int or not 1<=days<=180:
@@ -41,15 +60,21 @@ def expand(start,rule,excluded,now,days=90):
     if until is not None and not aware(until):
         raise ValueError("Timed recurrence UNTIL must include a timezone")
     byday=rule.get("BYDAY")
+    monthly_weekdays=None
+    weekdays={start.weekday()}
     if byday is not None:
-        if freq!="WEEKLY" or not byday or any(str(x).upper() not in DAYS for x in byday):
-            raise ValueError("Unsupported BYDAY rule")
-        weekdays={DAYS.index(str(x).upper()) for x in byday}
-        if start.weekday() not in weekdays:
-            raise ValueError("Start is outside recurring weekdays")
-    else:
-        weekdays={start.weekday()}
+        if freq=="MONTHLY":
+            monthly_weekdays=_monthly_weekdays(byday)
+            if not _matches_month_weekday(start.date(),monthly_weekdays):
+                raise ValueError("Start is outside recurring monthly weekdays")
+        elif freq=="WEEKLY" and isinstance(byday,(list,tuple)) and byday and all(str(x).upper() in DAYS for x in byday):
+            weekdays={DAYS.index(str(x).upper()) for x in byday}
+            if start.weekday() not in weekdays:
+                raise ValueError("Start is outside recurring weekdays")
+        else:raise ValueError("Unsupported BYDAY rule")
     monthdays=rule.get("BYMONTHDAY")
+    if monthdays is not None and monthly_weekdays is not None:
+        raise ValueError("Combined monthly BYDAY/BYMONTHDAY not supported")
     if monthdays is not None:
         if freq!="MONTHLY" or not isinstance(monthdays,(list,tuple)) or not monthdays:
             raise ValueError("Unsupported BYMONTHDAY rule")
@@ -85,7 +110,10 @@ def expand(start,rule,excluded,now,days=90):
             if ((day-first_week).days//7)%interval or day.weekday() not in weekdays:continue
         elif freq=="MONTHLY":
             months=(day.year-start.year)*12+day.month-start.month
-            if months%interval or not _matches_monthday(day,monthdays):continue
+            if months%interval:continue
+            if monthly_weekdays is not None:
+                if not _matches_month_weekday(day,monthly_weekdays):continue
+            elif not _matches_monthday(day,monthdays):continue
         else:
             if (day.year-start.year)%interval or (day.month,day.day)!=(start.month,start.day):continue
         occurrence=datetime.combine(day,start.timetz())

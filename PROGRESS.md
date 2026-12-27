@@ -24,6 +24,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - World Bank monthly energy/commodity workbook preview implemented from the published December 2026 link, using bounded XLSX parsing, recognised column/unit validation, last 24 completed months, exact monthly/yearly comparisons and clear missing coverage. Two local backend checks passed. Actual workbook schema/response and Windows UI pending. Source https://www.worldbank.org/en/research/commodity-markets ; terms https://data.worldbank.org/summary-terms-of-use . The year-specific published source link may require updating when the provider changes it; no live or point-in-time-vintage claim.
 
+- Supported monthly weekday and ordinal-weekday recurrence (including first Monday and last Friday) and explicit fixed sub-day timed DURATION. Eight local recurrence tests passed; ICS fixture pending Windows. Combined BYMONTHDAY/BYDAY, unsupported overrides and nominal day/week timed durations remain rejected.
+
 - All-day ICS recurrence expansion now supports the existing bounded daily/weekly and date-based monthly/yearly rule subset, date-only UNTIL/EXDATE and multi-day spans. Seven local recurrence tests passed, parser/import fixture awaits Windows dependency. No calendar sync or override support.
 
 - Local statement closing-balance comparison implemented in Finance: user-entered signed closing amount, selected account/date, opening-balance caveat, exact difference and later-date exclusion. Actual encrypted snapshot backend regression passed; Qt fixture pending. Neither ledger mutation nor live bank reconciliation is performed.
