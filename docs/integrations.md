@@ -46,3 +46,33 @@ The Assistant's side of the file protocol is implemented. Actual partner-side ex
 
 These are actual source-schema adapters checked with synthetic records, not
 live feeds or verified user's personal exports.
+
+## Authenticated local snapshot protocol (reference SDK)
+
+Choose a dedicated 256-bit shared secret per partner (64 hexadecimal
+characters, generated with Python's `secrets.token_hex(32)`). The Assistant
+accepts an explicit port on fixed IPv4 loopback only; no remote addresses,
+proxy, auto-discovery, stored key or automatic polling.
+
+- Request: GET /v1/snapshot, X-Argus-Nonce (48 lowercase hex characters),
+  X-Argus-Request (HMAC-SHA256 hex).
+- Request HMAC payload is ASCII `request-v1\n<nonce>\n`.
+- Response: the JSON `argus.snapshot.v1` snapshot, 64 KiB maximum, with
+  X-Argus-Response equal to HMAC-SHA256 of the actual returned bytes
+  prefixed by ASCII `response-v1\n<nonce>\n`.
+- The client verifies the signature and exact expected application before
+  admitting the allowlisted metrics. Check source and retrieval times.
+  Authentication proves knowledge of the key, not the provenance or
+  freshness of the producer's underlying measurements.
+- Keep the key private. HMAC does not encrypt HTTP; loopback is required and
+  local privileged software remains outside the security boundary.
+
+A developer can use `argus_assistant.partner_protocol.reference_server`
+from the Assistant package. It accepts a port, application, shared key,
+and a trusted callback returning (timezone-aware ISO source timestamp,
+aggregate metric dictionary). Explicitly call `serve_forever()` on the
+returned server; stop and close it when finished. No service is installed
+or started by ARGUS. Never expose the reference server through a proxy or
+public network. Local loopback exchange, wrong key and mismatched identity
+were tested with generated fixture metrics. Existing partner applications
+still need producer-side integration before their live feeds are available.

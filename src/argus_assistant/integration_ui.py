@@ -1,4 +1,4 @@
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QComboBox,QPushButton,QFileDialog,QPlainTextEdit,QHBoxLayout,QMessageBox
+from PySide6.QtWidgets import QDialog,QWidget,QVBoxLayout,QLabel,QComboBox,QPushButton,QFileDialog,QPlainTextEdit,QHBoxLayout,QMessageBox
 from .integrations import PRODUCTS,load_snapshot,SnapshotArchive,describe,prepare_snapshot_context
 from .security import Credentials
 
@@ -19,6 +19,10 @@ class IntegrationsPage(QWidget):
         button=QPushButton("Import local snapshot")
         button.clicked.connect(self.select)
         layout.addWidget(button)
+        if runtime is not None:
+            connect=QPushButton("Connect to signed local partner adapter")
+            connect.clicked.connect(self.connect_partner)
+            layout.addWidget(connect)
         self.output=QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output,1)
@@ -33,6 +37,16 @@ class IntegrationsPage(QWidget):
         self.dashboard.setReadOnly(True)
         self.dashboard.setPlaceholderText("Saved overview is encrypted. Select View saved dashboard to open it.")
         layout.addWidget(self.dashboard,2)
+
+    def connect_partner(self):
+        from .partner_protocol_ui import PartnerConnectionDialog
+        dialog=PartnerConnectionDialog(self.runtime,self.apps.currentText(),self)
+        try:
+            if dialog.exec()==QDialog.DialogCode.Accepted and dialog.snapshot is not None:
+                self.pending=dialog.snapshot
+                self.output.setPlainText(describe(self.pending))
+                self.status.setText("Authenticated local preview only · nothing retained.")
+        finally:dialog.deleteLater()
 
     def archive(self):
         return SnapshotArchive(self.runtime.config.root/"integrations.db",Credentials())

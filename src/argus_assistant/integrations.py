@@ -18,7 +18,8 @@ COUNTS={"observed_devices","alerts","connected_cameras","active_cameras","sessio
 LIMIT=5*1024*1024
 IDENTITY_MODE="Imported Windows inventory snapshot (field count only)"
 PERFORMANCE_MODE="Imported device-local fitness backup (import-week totals; account data excluded)"
-MODES={"Imported telemetry export","Imported protocol snapshot; source unverified",IDENTITY_MODE,PERFORMANCE_MODE}
+AUTHENTICATED_MODE="Authenticated loopback snapshot (shared key; producer identity not independently verified)"
+MODES={AUTHENTICATED_MODE,"Imported telemetry export","Imported protocol snapshot; source unverified",IDENTITY_MODE,PERFORMANCE_MODE}
 
 @dataclass(frozen=True)
 class Snapshot:
