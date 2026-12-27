@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add browsable bundled and saved local declarative skill catalogue, strict manifest preview, explicit save/replace and export, bounded 50 entries, separate activation, and approved removal. No downloads or untrusted code execution.
+
 - Record verified 333-test Windows build, startup launcher regression and all 11 public provider jobs, including actual ONS energy and unemployment releases. Mark eight newly verified scoped roadmap stages; full physical, provider and partner verification remains open.
 
 - Add a native GDACS multi-hazard map with six independent event layers, provider alert-coloured markers, reported/omitted counts, and no fabricated polygon centroids. Actual public point-geometry smoke queued. USGS and GDACS remain separate sources.

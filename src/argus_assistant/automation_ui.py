@@ -19,7 +19,16 @@ class SkillPage(QWidget):
             button=QPushButton(label)
             button.clicked.connect(callback)
             layout.addWidget(button)
+        catalog=QPushButton("Browse local and bundled skill catalogue")
+        catalog.clicked.connect(self.open_catalogue)
+        layout.addWidget(catalog)
         self.refresh()
+
+    def open_catalogue(self):
+        from .skill_catalogue_ui import SkillCatalogueDialog
+        dialog=SkillCatalogueDialog(self.path,self.install,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def refresh(self):
         try:

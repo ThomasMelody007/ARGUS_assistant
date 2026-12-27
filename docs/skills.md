@@ -30,3 +30,15 @@ Each step's local read-only permission is checked at runtime before any step
 runs. External or sensitive actions, code, dependencies and duplicate steps
 are rejected. Cancellation discards pending results; it does not forcibly
 interrupt an already executing trusted local action.
+
+## Local catalogue and sharing
+
+Browse the bundled manifests and up to 50 locally saved JSON manifest copies
+in the skill catalogue. Review the action list before saving or replacing
+a same-named copy. Saving a catalogue copy does not activate it or change
+its schedule. Activate a selected entry through the existing approval
+dialog, which disables the prior schedule. Export a selected manifest to a
+new JSON file for sharing; no application state or credentials are included.
+Removing a catalogue copy does not uninstall the active workflow. The
+catalogue stores only validated manifests in local settings. This is not an
+online marketplace and does not execute third-party Python or dependencies.
