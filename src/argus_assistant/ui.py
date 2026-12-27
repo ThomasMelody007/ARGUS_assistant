@@ -255,7 +255,7 @@ class MainWindow(QMainWindow):
                 self.agents_page = AgentsPage(runtime)
                 body.addWidget(self.agents_page, 1)
             elif section == "Integrations":
-                body.addWidget(IntegrationsPage(), 1)
+                body.addWidget(IntegrationsPage(runtime, self.use_saved_context), 1)
             elif section == "Global Intelligence":
                 body.addWidget(IntelligencePage(runtime), 1)
             elif section == "Investments":

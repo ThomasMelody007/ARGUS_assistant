@@ -3,11 +3,11 @@ from .recurring import potential_recurring
 from .system_monitor import Sampler
 from .planner import event_on_date,event_time_label
 
-BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics", "benchmark"))
+BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics", "benchmark", "partners"))
 
 EXTERNAL_SECTIONS = ("Weather", "Email", "News", "Travel", "Banking", "Investments", "Fitness", "Global intelligence")
 
-def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None, economics=None, benchmark=None):
+def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None, economics=None, benchmark=None, partners=None):
     sections = BRIEFING_SECTIONS if sections is None else frozenset(sections)
     if not sections.issubset(BRIEFING_SECTIONS):
         raise ValueError("Unknown briefing section")
@@ -116,6 +116,13 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
                 lines.append("Source availability is user-supplied. Historical accuracy does not establish future performance.")
         except Exception:
             lines.append("Encrypted benchmark history unavailable.")
+    if "partners" in sections and partners is not None:
+        from .integrations import describe
+        lines += ["", "ARGUS partner intelligence · approved aggregate imports"]
+        try:
+            lines += capped([describe(snapshot,now) for snapshot in partners.list()]) or ["No saved partner snapshots."]
+        except Exception:
+            lines.append("Encrypted partner dashboard unavailable.")
     if "unavailable" in sections:
         lines += ["", "Not connected or implemented in this build:"]
         lines += [f"• {section}" for section in EXTERNAL_SECTIONS if (section != "Weather" or ("weather" in sections and weather is None)) and (section != "Banking" or ledger is None) and (section != "Investments" or portfolio is None) and (section != "Global intelligence" or intelligence is None or "intelligence" not in sections)]

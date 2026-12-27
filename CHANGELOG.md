@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add a permissioned encrypted ARGUS partner dashboard, bounded schema-validated imports, source age/import timestamps, latest-record replacement and removal, aggregate-only local AI drafts and optional per-run briefing. Partner-side live APIs remain unverified.
+
 - Record verified 301-test Windows build and all ten public feed smoke jobs; mark scoped memory permissions, weather and calendar/timetable briefing stages.
 
 - Add finance and investment conversational local draft entry points with individual vault-read approval, aggregate-only preview, separate currency totals and explicit prompt-copy consent. No account names, transactions, symbols, credentials or automatic tools; future-dated finance rows excluded.
