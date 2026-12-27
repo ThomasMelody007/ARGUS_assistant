@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Extend actual isolated Ollama smoke to application-built coding generation and document summary prompts using synthetic text only; do not execute, auto-save or grade model output.
+
 - Expose source metadata age review with user-adjustable threshold and add real PDF/Word/Excel combined desktop extraction and evidence regression.
 
 - Add local source metadata freshness review with configurable age threshold, future/inconsistent/missing timestamp warnings and explicit distinction between file modification and publication/reliability.

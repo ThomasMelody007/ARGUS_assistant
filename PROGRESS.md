@@ -188,3 +188,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added local document source metadata freshness review, with explicit configurable age thresholds and conflicting/future/missing timestamp detection. Two deterministic tests passed. Metadata is not publication date or reliability certification; independent authorship/content verification remains open. Desktop action pending.
 
 - Added source-date review action to local Research and dedicated Windows desktop regression using actual generated PDF, Word and Excel documents, asserting per-format evidence locations and metadata caveats. Format extraction roadmap stages await this combined desktop run.
+
+- Extended actual network-none local model workflow to send synthetic app-built code-generation and document-summary prompts and require nonempty streamed output. No generated code execution, no private data, no assertions of semantic accuracy. Actual smoke queued.

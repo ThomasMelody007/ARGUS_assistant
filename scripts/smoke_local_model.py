@@ -2,6 +2,8 @@
 import time
 from argus_assistant.ai import Ollama
 from argus_assistant.semantic import LocalEmbeddings,rank_texts
+from argus_assistant.coding_prompts import prepare_coding_task
+from argus_assistant.research import Passage,summarisation_prompt
 
 MODELS = ("smollm2:135m-instruct-q3_K_S", "smollm2:135m-instruct-q2_K")
 
@@ -27,6 +29,16 @@ def main():
         assert "".join(chunks).strip(), "Local generation empty"
         print(f"{model}: {len(chunks)} chunks; first response {first:.2f}s; total {time.monotonic()-started:.2f}s")
     print("Actual local model selection and streaming passed in isolated network namespace.")
+    # Exercise real application-built task prompts without user data, executing
+    # model output or treating a small model's response as correctness evidence.
+    tasks=(
+        ("coding draft",prepare_coding_task("Generate new code","Draft a Python function that adds two integers. Keep the answer short.")),
+        ("document summary",summarisation_prompt([Passage("synthetic.txt","line 1","The test library opens on Tuesday.")],"library")),
+    )
+    for label,prompt in tasks:
+        response="".join(client.stream(MODELS[0],[{"role":"user","content":prompt}]))
+        assert response.strip(),f"Actual offline {label} response empty"
+        print(f"Actual offline {label} inference returned {len(response)} characters; output not executed or graded for accuracy.")
     embed=LocalEmbeddings(timeout=90)
     model="all-minilm:22m"
     assert model in embed.models(), "Provisioned embedding model missing"
