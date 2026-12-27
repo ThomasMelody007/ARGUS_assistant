@@ -3,7 +3,7 @@ from pathlib import Path
 import tempfile
 import unittest
 from argus_assistant.investments import Portfolio
-from argus_assistant.portfolio_history import capture_valuation,valuation_history,delete_valuation
+from argus_assistant.portfolio_history import capture_valuation,valuation_history,delete_valuation,series_for_currency
 from test_goals import Vault
 
 
@@ -25,6 +25,8 @@ class PortfolioHistoryTests(unittest.TestCase):
             capture_valuation(portfolio,True,stamp+timedelta(days=1))
             history=valuation_history(portfolio)
             self.assertEqual(len(history),2)
+            self.assertEqual([str(value) for _,value in series_for_currency(history,"GBP")],["30","36"])
+            self.assertEqual(series_for_currency(history,"EUR"),[])
             self.assertEqual(history[0]["rows"][0]["known_value"],"36")
             self.assertEqual(history[1]["rows"][0]["known_value"],"30")
             self.assertEqual(history[1]["rows"][0]["unrealised_pnl"],"10")

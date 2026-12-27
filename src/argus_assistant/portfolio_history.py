@@ -54,3 +54,20 @@ def delete_valuation(portfolio, ident, approved=False):
         db.execute("DELETE FROM memories WHERE id=?",(ident,))
         portfolio.store._invalidate_semantics(db)
         return True
+
+
+def series_for_currency(history,currency):
+    """Recorded points only. No invented values for absent/unpriced-only currencies."""
+    result=[]
+    for record in history:
+        at=datetime.fromisoformat(record["captured_at"])
+        if at.tzinfo is None or at.utcoffset() is None:
+            raise ValueError("Invalid snapshot timestamp.")
+        for row in record["rows"]:
+            if row["currency"]!=currency or row["priced"]<=0:
+                continue
+            value=Decimal(row["known_value"])
+            if not value.is_finite() or value<0:
+                raise ValueError("Invalid snapshot value.")
+            result.append((at.astimezone(timezone.utc),value))
+    return sorted(result,key=lambda pair:pair[0])

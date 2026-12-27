@@ -264,3 +264,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Portfolio-only encrypted valuation history backend captures one approved holdings snapshot, separate currencies and partial valuation counts. Actual encrypted record tests pass, desktop controls pending; snapshots are not investment returns.
 
 - Added portfolio valuation history dialog with default-decline capture/deletion, selection and partial valuation labels; backend deletion refuses holding IDs, local tests pass. Windows UI regression pending.
+
+- Portfolio history chart uses recent 100 stored snapshots, selected currency, actual timestamp and recorded priced values; missing/unpriced-only currency rows omitted, no interpolation or returns. Backend tests pass; Qt chart/render regression pending.

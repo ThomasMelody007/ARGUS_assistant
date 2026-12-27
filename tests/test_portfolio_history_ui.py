@@ -17,11 +17,16 @@ def test_portfolio_snapshot_capture_and_delete(tmp_path,monkeypatch):
         monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.Yes)
         dialog.save.click()
         assert dialog.rows.count()==1
+        assert dialog.currency.currentText()=="GBP"
+        assert len(dialog.chart.points)==1
+        assert dialog.chart.points[0][1]==30
+        assert not dialog.chart.grab().isNull()
         dialog.rows.setCurrentRow(0)
         assert "GBP 30 recorded priced value" in dialog.detail.toPlainText()
         assert "1 unpriced excluded" in dialog.detail.toPlainText()
         dialog.remove.click()
         assert not valuation_history(portfolio)
+        assert not dialog.chart.points
         assert len(portfolio.holdings())==2
     finally:
         dialog.close()
