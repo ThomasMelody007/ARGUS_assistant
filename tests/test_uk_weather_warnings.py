@@ -14,3 +14,21 @@ class UKWarningsTests(unittest.TestCase):
             with self.assertRaises(ValueError):official_link(link)
         for raw in (b'<!DOCTYPE rss [<!ENTITY x "unsafe">]><rss/>',b'<html/>',b'x'*(LIMIT+1)):
             with self.assertRaises(ValueError):parse_warning_feed(raw,"United Kingdom")
+    def test_bounded_official_redirect_and_rejected_external_redirect(self):
+        from unittest.mock import MagicMock,patch
+        first=MagicMock(status=301)
+        first.getheader.return_value="https://www.metoffice.gov.uk/public/data/PWSCache/WarningsRSS/Region/UK"
+        second=MagicMock(status=200)
+        second.read.return_value=b"<rss><channel><title>Met Office warnings</title></channel></rss>"
+        connections=[MagicMock(),MagicMock()]
+        for connection,response in zip(connections,(first,second)):
+            connection.getresponse.return_value=response
+        with patch("argus_assistant.uk_weather_warnings.http.client.HTTPSConnection",side_effect=connections) as connect:
+            self.assertEqual(UKWarningClient().fetch("United Kingdom",True).entries,())
+            self.assertEqual(connect.call_count,2)
+            self.assertEqual(connect.call_args_list[1].args[0],"www.metoffice.gov.uk")
+        first.getheader.return_value="https://untrusted.example/rss"
+        with patch("argus_assistant.uk_weather_warnings.http.client.HTTPSConnection",return_value=connections[0]) as connect:
+            from argus_assistant.osiris import IntelligenceUnavailable
+            with self.assertRaises(IntelligenceUnavailable):UKWarningClient().fetch("United Kingdom",True)
+            self.assertEqual(connect.call_count,1)

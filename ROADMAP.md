@@ -280,9 +280,9 @@ Develop advanced research capabilities.
 - [x] Stage 1 — Internet research provider framework.
 - [x] Stage 2 — Source collection and citation system.
 - [x] Stage 3 — Local document discovery.
-- [ ] Stage 4 — PDF document analysis.
-- [ ] Stage 5 — Word document analysis.
-- [ ] Stage 6 — Excel spreadsheet analysis.
+- [x] Stage 4 — PDF document analysis.
+- [x] Stage 5 — Word document analysis.
+- [x] Stage 6 — Excel spreadsheet analysis.
 - [x] Stage 7 — Text document analysis.
 - [ ] Stage 8 — Document summarisation.
 - [x] Stage 9 — Multiple-document comparison.
@@ -443,7 +443,7 @@ Develop the advanced financial prediction and global economic analysis engine.
 - [ ] Stage 2 — Historical alternative data collection.
 - [x] Stage 3 — Timestamp alignment and data validation.
 - [ ] Stage 4 — Economic event classification.
-- [ ] Stage 5 — Market correlation analysis.
+- [x] Stage 5 — Market correlation analysis.
 - [x] Stage 6 — Statistical benchmark models.
 - [x] Stage 7 — Anomaly detection.
 - [ ] Stage 8 — Feature engineering.
