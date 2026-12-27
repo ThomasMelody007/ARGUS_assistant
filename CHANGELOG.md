@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicit trusted-project unittest/pytest execution backend with fixed argv, selected local Python, scoped tests directory, reduced credential environment, bounded output and timeout. Executes real project test code; not a sandbox. Test process cleanup is limited to the tracked process and known descendants. Local real passing/failing/timeout/output-limit tests passed.
+
 - Add local trailing-window robust anomaly research for imported feature observations and realized returns. Each score uses only twenty earlier observations, reports undefined zero-dispersion windows, and makes no price predictions or trading decisions.
 
 - Add optional stored ONS CPI and GDP release summaries to local morning briefings, with official release/retrieval timestamps, source attribution and no automatic network calls. Live public-feed run 52112016373 verified both ONS series and all six prior feeds; UI/build tests pending.
