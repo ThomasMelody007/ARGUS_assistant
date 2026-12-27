@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicit file-picker launch for trusted local Windows executables with no arguments or shell and same-session normal-close tracking. Registry inventory remains read-only, and delegated/reused application processes require manual closure.
+
 - Expand selected timed ICS daily/weekly recurrence for the next 90 days, respecting supported interval/count/until/weekday and timezone-aware EXDATE, with DST-aware local wall time, bounded expansion and atomic deduplication. Skip unsupported rule shapes, override/RDATE series, all-day and cancelled entries; this remains snapshot import, not live sync.
 
 - Fix native test process identity: Windows venv Python is a redirector whose spawned interpreter owns the window. Launch the underlying base interpreter for this stdlib-only fixture. Keep the production exact-child process safety restriction.

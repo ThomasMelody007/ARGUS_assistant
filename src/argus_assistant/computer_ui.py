@@ -2,6 +2,8 @@ from PySide6.QtCore import QTimer,QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QComboBox,QLineEdit,QPushButton,QPlainTextEdit,QMessageBox
 from .volume_ui import VolumeDialog
+from .selected_app import SelectedApp
+from .selected_app_ui import SelectedAppDialog
 from .computer import APPS,TrackedUtilities,website_url,processes,SETTINGS_PAGES,open_settings
 
 class ComputerPage(QWidget):
@@ -10,6 +12,7 @@ class ComputerPage(QWidget):
         self.runtime=runtime
         self.future=None
         self.utilities=TrackedUtilities()
+        self.selected_app=SelectedApp()
         layout=QVBoxLayout(self)
         self.status=QLabel("Explicit Windows utilities and read-only process information. No shell commands.")
         self.status.setWordWrap(True)
@@ -25,6 +28,9 @@ class ComputerPage(QWidget):
         close.clicked.connect(self.close_utility)
         utility_row.addWidget(close)
         layout.addLayout(utility_row)
+        custom=QPushButton("Open a selected local application")
+        custom.clicked.connect(self.open_selected)
+        layout.addWidget(custom)
         settings_row=QHBoxLayout()
         self.settings_pages=QComboBox()
         self.settings_pages.addItems(list(SETTINGS_PAGES))
@@ -62,6 +68,11 @@ class ComputerPage(QWidget):
             self.status.setText("Launch requested.")
         except Exception:
             self.status.setText("Windows utility unavailable or a tracked instance is already running.")
+
+    def open_selected(self):
+        dialog=SelectedAppDialog(self.selected_app,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def close_utility(self):
         name=self.apps.currentText()
