@@ -216,6 +216,7 @@ class MainWindow(QMainWindow):
         self.dashboard_cards = {}
         self.travel_previews={}
         self.news_previews={}
+        self.world_news_previews={}
         self.graph_previews={}
         self.graph_pages=[]
         self.chat_page = None
@@ -311,7 +312,7 @@ class MainWindow(QMainWindow):
             elif section == "Integrations":
                 body.addWidget(IntegrationsPage(runtime, self.use_saved_context), 1)
             elif section == "Global Intelligence":
-                self.intelligence_page=IntelligencePage(runtime,self.notify)
+                self.intelligence_page=IntelligencePage(runtime,self.notify,self.world_news_previews)
                 body.addWidget(self.intelligence_page, 1)
             elif section == "Investments":
                 invest_tabs = AdaptiveTabs()
@@ -352,7 +353,7 @@ class MainWindow(QMainWindow):
                 body.addWidget(research_tabs,1)
             elif section == "Daily Briefing":
                 briefing_tabs = AdaptiveTabs()
-                briefing_page = BriefingPage(runtime, self.open_voice_text, graph_previews=self.graph_previews,news_previews=self.news_previews,travel_previews=self.travel_previews,read_callback=self.read_briefing_aloud)
+                briefing_page = BriefingPage(runtime, self.open_voice_text, graph_previews=self.graph_previews,news_previews=self.news_previews,travel_previews=self.travel_previews,read_callback=self.read_briefing_aloud,world_news_previews=self.world_news_previews)
                 self.briefing_page=briefing_page
                 briefing_tabs.addTab(briefing_page, "Daily briefing")
                 briefing_tabs.addTab(BriefingHistoryPage(runtime, briefing_page.output.toPlainText), "Local history")

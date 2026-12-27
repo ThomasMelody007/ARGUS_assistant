@@ -22,6 +22,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Added international news topic preview from official GDELT DOC API, fixed broad topics, HTTPS publisher URL validation, capped metadata only, explicit lookup/open consent and optional cache-only daily briefing. Two backend and nine briefing tests passed; Windows and actual GDELT availability pending. Official docs https://blog.gdeltproject.org/gdelt-doc-2-0-api-debuts/ and terms https://www.gdeltproject.org/about.html . No article-body/image retrieval or content verification.
+
 - Expanded subscription/recurring-outflow candidate analysis to weekly/monthly/yearly patterns, excluded future, stale or ambiguous evidence, and added explicit human confirmation into local commitment register with duplicate warning, editable cadence and due date. Weekly commitment advancement, manual-finance briefing integration, targeted checks passed; Windows UI fixture pending.
 
 - Reviewed actual Windows 1280×800 previews from 52187432311: dashboard and finance usable, native globe rendered, but intelligence controls were too tall and timestamp header clipped. Grouped source/tools rows, prioritised unified map, resized count/time/coverage columns, made historical research lazy and preserved its results within the session except privacy lock. CI capture now renders unified globe with checkbox synchronised. Windows re-render pending.

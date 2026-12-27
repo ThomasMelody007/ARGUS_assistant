@@ -3,11 +3,11 @@ from .recurring import subscription_candidates
 from .system_monitor import Sampler
 from .planner import event_on_date,event_time_label
 
-BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics", "benchmark", "partners", "graph", "news", "travel"))
+BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics", "benchmark", "partners", "graph", "news", "travel", "world_news"))
 
 EXTERNAL_SECTIONS = ("Weather", "Email", "News", "Travel", "Banking", "Investments", "Fitness", "Global intelligence")
 
-def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None, economics=None, benchmark=None, partners=None, graph=None, news=None, travel=None):
+def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None, economics=None, benchmark=None, partners=None, graph=None, news=None, travel=None, world_news=None):
     sections = BRIEFING_SECTIONS if sections is None else frozenset(sections)
     if not sections.issubset(BRIEFING_SECTIONS):
         raise ValueError("Unknown briefing section")
@@ -137,6 +137,10 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
         for preview in graph or ():
             lines.append(preview.summary(now))
         if not graph:lines.append("No session previews available. Fetch an approved Outlook preview first.")
+    if "world_news" in sections:
+        lines += ["", "International news · cached public topic preview"]
+        if world_news is None:lines.append("No previously fetched topic. Collect a preview in Global Intelligence first.")
+        else:lines.append(world_news.summary(now,compact))
     if "news" in sections:
         lines += ["", "Official news · cached public topic preview"]
         if news is None:lines.append("No previously fetched topic. Collect a preview in Official news first.")
@@ -147,7 +151,7 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
         if not travel:lines.append("No previously collected London transport status.")
     if "unavailable" in sections:
         lines += ["", "Not connected or implemented in this build:"]
-        lines += [f"• {section}" for section in EXTERNAL_SECTIONS if (section != "Weather" or ("weather" in sections and weather is None)) and (section != "Banking" or ledger is None) and (section != "Investments" or portfolio is None) and (section != "Travel" or "travel" not in sections or not travel) and (section != "News" or "news" not in sections or news is None) and (section != "Global intelligence" or intelligence is None or "intelligence" not in sections)]
+        lines += [f"• {section}" for section in EXTERNAL_SECTIONS if (section != "Weather" or ("weather" in sections and weather is None)) and (section != "Banking" or ledger is None) and (section != "Investments" or portfolio is None) and (section != "Travel" or "travel" not in sections or not travel) and (section != "News" or not (("news" in sections and news is not None) or ("world_news" in sections and world_news is not None))) and (section != "Global intelligence" or intelligence is None or "intelligence" not in sections)]
     return "\n".join(lines)
 
 def should_run(now, scheduled_hour, scheduled_minute, last_date):

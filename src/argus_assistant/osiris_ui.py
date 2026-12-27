@@ -8,10 +8,11 @@ from .cyber_catalog import CyberCatalogClient
 from .disasters import DisasterClient
 
 class IntelligencePage(QWidget):
-    def __init__(self,runtime,notify=None):
+    def __init__(self,runtime,notify=None,world_news_previews=None):
         super().__init__()
         self.runtime = runtime
         self.notify=notify
+        self.world_news_previews=world_news_previews if world_news_previews is not None else {}
         self.watch=None
         self.workspace_locked=False
         self.future = None
@@ -84,17 +85,33 @@ class IntelligencePage(QWidget):
                 button.clicked.connect(callback)
                 row.addWidget(button,1)
             layout.addLayout(row)
+        news=QPushButton("International news coverage")
+        news.clicked.connect(self.open_world_news)
+        layout.addWidget(news)
         self.forecast_dialog=None
+        self.world_news_dialog=None
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
 
     def set_workspace_locked(self,locked):
         self.workspace_locked=locked
-        if locked:self.clear_watch()
+        if locked:
+            self.clear_watch()
+            if self.world_news_dialog is not None:self.world_news_dialog.reject()
         if self.forecast_dialog is not None:
             self.forecast_page.set_workspace_locked(locked)
             if locked:self.forecast_dialog.reject()
+
+    def open_world_news(self):
+        if self.workspace_locked:return
+        from .international_news_ui import InternationalNewsDialog
+        dialog=InternationalNewsDialog(self.runtime,self.world_news_previews,self)
+        self.world_news_dialog=dialog
+        try:dialog.exec()
+        finally:
+            self.world_news_dialog=None
+            dialog.deleteLater()
 
     def open_forecast(self):
         if self.workspace_locked:return

@@ -16,6 +16,7 @@ on:
       - 'src/argus_assistant/public_news.py'
       - 'src/argus_assistant/satellite.py'
       - 'src/argus_assistant/exchange_rates.py'
+      - 'src/argus_assistant/international_news.py'
       - '.github/workflows/public-feed-smoke.yml'
 permissions:
   contents: read
@@ -306,4 +307,25 @@ jobs:
           assert 0<latest.cross_rate("GBP","USD")
           assert 0 <= (datetime.now(timezone.utc).date()-date.fromisoformat(latest.day)).days <= 7
           print(f"ECB verified {len(history.days)} published rate days; latest {latest.day}")
+          PY
+
+
+  gdelt-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify actual international headline metadata
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.international_news import InternationalNewsClient
+          preview=InternationalNewsClient().fetch("Economy and markets",approved=True)
+          assert preview.headlines, "No supported recent international article links returned"
+          assert len(preview.headlines)+preview.omitted <= 20
+          print(f"GDELT returned {len(preview.headlines)} validated article links; {preview.omitted} omitted")
           PY
