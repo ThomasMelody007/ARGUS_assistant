@@ -13,6 +13,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Original reference-inspired dashboard visual pass implemented; real local telemetry only, no invented figures. Windows render and regression checks pending.
+
 | Area | Implemented preview | Remaining work |
 | --- | --- | --- |
 | Foundation | Transactional SQLite, native Windows credentials, worker pool, local metadata logs, tests, source and portable Windows builds, user-level install/removal | Physical deployment, active workspace upgrade/rollback and key recovery |

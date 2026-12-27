@@ -8,6 +8,7 @@ from PySide6.QtWidgets import (
 )
 from . import __version__
 from .fonts import apply_application_font
+from .dashboard_ui import TelemetryStrip, Horizon
 from .notifications import NotificationCenter
 from .chat_ui import ChatPage
 from .archive_ui import ArchivePage
@@ -83,12 +84,19 @@ SECTIONS = {
 def stylesheet(theme, font_family="Open Sans"):
     dark = theme == "dark"
     bg, surface, fg, muted, border = (
-        ("#10141c", "#18212c", "#edf4f8", "#9baebd", "#2a3845") if dark
+        ("#0c111c", "#151d2d", "#edf4f8", "#a5b3c9", "#28364c") if dark
         else ("#f2f5f7", "#ffffff", "#15232d", "#516675", "#cbd7dd")
     )
     return f"""
     QWidget {{ background: {bg}; color: {fg}; font-family: '{font_family}'; font-size: 13px; }}
     QFrame#panel, QListWidget, QComboBox {{ background: {surface}; border: 1px solid {border}; border-radius: 10px; }}
+    QFrame#hero {{ background: {surface}; border: 1px solid {border}; border-radius: 14px; }}
+    QFrame#hero QWidget {{ background: transparent; }}
+    QLabel#heroTitle {{ font-size: 25px; font-weight: 700; }}
+    QFrame#sidebar {{ background: {surface}; border: 1px solid {border}; border-radius: 12px; }}
+    QFrame#sidebar QListWidget {{ border: none; background: transparent; }}
+    QPushButton#shortcut {{ background: {surface}; color: {fg}; border: 1px solid {border}; text-align: left; padding: 12px; }}
+    QPushButton#shortcut:hover {{ border-color: #18a98c; }}
     QLabel {{ background: transparent; }}
     QLabel#title {{ font-size: 28px; font-weight: 700; }}
     QLabel#brand {{ font-size: 20px; font-weight: 800; color: #18a98c; }}
@@ -179,12 +187,21 @@ class MainWindow(QMainWindow):
         outer = QHBoxLayout(root)
         outer.setContentsMargins(18, 18, 18, 18)
         outer.setSpacing(22)
-        sidebar = QWidget()
+        sidebar = QFrame()
+        sidebar.setObjectName("sidebar")
         sidebar.setFixedWidth(214)
         nav_layout = QVBoxLayout(sidebar)
-        nav_layout.setContentsMargins(0, 0, 0, 0)
-        nav_layout.addWidget(label("ARGUS", "brand"))
-        nav_layout.addWidget(label("ASSISTANT", "muted"))
+        nav_layout.setContentsMargins(10, 12, 10, 12)
+        brand_row=QHBoxLayout()
+        brand_icon=QLabel()
+        brand_icon.setPixmap(self.icon.pixmap(35,35))
+        brand_row.addWidget(brand_icon)
+        brand_labels=QVBoxLayout()
+        brand_labels.setSpacing(0)
+        brand_labels.addWidget(label("ARGUS", "brand"))
+        brand_labels.addWidget(label("ASSISTANT", "muted"))
+        brand_row.addLayout(brand_labels,1)
+        nav_layout.addLayout(brand_row)
         self.nav = QListWidget()
         self.nav.setAccessibleName("Main navigation")
         self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -213,8 +230,19 @@ class MainWindow(QMainWindow):
             body.addWidget(label(section, "title"))
             body.addWidget(label(description, "muted"))
             if section == "Dashboard":
-                self.clock = label("", "value")
-                body.addWidget(self.clock)
+                hero=QFrame()
+                hero.setObjectName("hero")
+                hero_row=QHBoxLayout(hero)
+                hero_row.setContentsMargins(20,14,20,14)
+                greeting=QVBoxLayout()
+                self.greeting=label("Your workspace","heroTitle")
+                self.clock=label("","muted")
+                greeting.addWidget(self.greeting)
+                greeting.addWidget(self.clock)
+                greeting.addWidget(label("Local intelligence · your data stays in your control","muted"))
+                hero_row.addLayout(greeting,1)
+                hero_row.addWidget(Horizon())
+                body.addWidget(hero)
                 cards = QGridLayout()
                 cards.setSpacing(14)
                 for index,(key,title,value,detail) in enumerate([
@@ -225,6 +253,10 @@ class MainWindow(QMainWindow):
                 ]):
                     card=panel(title,value,detail)
                     self.dashboard_cards[key]=card
+                    if key=="system":
+                        self.telemetry=TelemetryStrip()
+                        card.layout().addWidget(self.telemetry)
+                        card.layout().addWidget(label("CPU / teal · RAM / violet · recent samples","muted"))
                     cards.addWidget(card,index//2,index%2)
                     card.setVisible(runtime.config.dashboard_card(key))
                 cards.setColumnStretch(0,1)
@@ -235,6 +267,7 @@ class MainWindow(QMainWindow):
                 shortcuts.setSpacing(10)
                 for i,name in enumerate(("AI Chat","Daily Briefing","Tasks","Finance","Global Intelligence","System")):
                     button=QPushButton(name)
+                    button.setObjectName("shortcut")
                     button.clicked.connect(lambda checked=False,name=name:self.open_section(name))
                     shortcuts.addWidget(button,i//3,i%3)
                 body.addLayout(shortcuts)
@@ -723,7 +756,10 @@ class MainWindow(QMainWindow):
         super().closeEvent(event)
 
     def update_clock(self):
-        self.clock.setText(QDateTime.currentDateTime().toString("dddd, d MMMM yyyy  ·  HH:mm:ss"))
+        now=QDateTime.currentDateTime()
+        self.clock.setText(now.toString("dddd, d MMMM yyyy  ·  HH:mm:ss"))
+        hour=now.time().hour()
+        self.greeting.setText("Good morning" if hour<12 else "Good afternoon" if hour<18 else "Good evening")
         if self.nav.currentRow()!=0:
             return
         if self.chat_page is not None:
@@ -733,10 +769,13 @@ class MainWindow(QMainWindow):
         self.dashboard_cards["connections"].detail_label.setText("External requests remain individually controlled." if self.runtime.config.external_allowed() else "Optional provider requests are blocked by default.")
         try:
             sample=self.dashboard_sampler.sample()
+            self.telemetry.add_sample(sample.cpu_percent,sample.memory_percent)
             self.dashboard_cards["system"].value_label.setText(f"CPU {sample.cpu_percent:.0f}% · RAM {sample.memory_percent:.0f}%")
             self.dashboard_cards["system"].detail_label.setText(f"Storage {sample.disk_percent:.0f}% used · live local sample")
         except Exception:
             self.dashboard_cards["system"].value_label.setText("Unavailable")
+            self.dashboard_cards["system"].detail_label.setText("No current local sample.")
+            self.telemetry.clear_samples()
 
     def change_theme(self, theme):
         self.runtime.config.set_theme(theme)

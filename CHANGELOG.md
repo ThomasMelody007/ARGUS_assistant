@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Refresh the original ARGUS dashboard with a navy command-centre palette, branded sidebar, local-time greeting, restrained horizon illustration, and actual rolling CPU/RAM telemetry. Existing card preferences and both themes remain supported.
+
 - Add browsable bundled and saved local declarative skill catalogue, strict manifest preview, explicit save/replace and export, bounded 50 entries, separate activation, and approved removal. No downloads or untrusted code execution.
 
 - Record verified 333-test Windows build, startup launcher regression and all 11 public provider jobs, including actual ONS energy and unemployment releases. Mark eight newly verified scoped roadmap stages; full physical, provider and partner verification remains open.

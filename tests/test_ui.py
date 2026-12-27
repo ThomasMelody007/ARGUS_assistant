@@ -106,3 +106,16 @@ def test_saved_record_draft_permission_is_independent(tmp_path):
     finally:
         window.close()
         runtime.close()
+
+def test_dashboard_telemetry_uses_only_samples(tmp_path):
+    from argus_assistant.dashboard_ui import TelemetryStrip
+    chart=TelemetryStrip()
+    assert not chart.samples
+    chart.add_sample(25,61)
+    assert list(chart.samples)==[(25,61)]
+    assert "CPU 25%" in chart.accessibleDescription()
+    for i in range(65):chart.add_sample(i,80)
+    assert len(chart.samples)==60
+    chart.add_sample(float("nan"),25)
+    assert not chart.samples
+    chart.close()
