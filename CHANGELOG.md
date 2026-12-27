@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add a currency-separated finance overview with recorded balance, monthly income, outflows and net flow, using the existing explicitly loaded encrypted ledger. Unknown data remains blank, future-dated entries and transfer limitations are disclosed, and no bank connection is implied.
+
 - Add an original animated ARGUS voice core to the voice workspace and bounded conversation dialog, driven by actual recognition, processing, speech and lock states. No simulated audio waveform; animation stops when idle or hidden.
 
 - Refresh the original ARGUS dashboard with a navy command-centre palette, branded sidebar, local-time greeting, restrained horizon illustration, and actual rolling CPU/RAM telemetry. Existing card preferences and both themes remain supported.

@@ -3,6 +3,7 @@ from PySide6.QtCore import QDate, QTimer
 from PySide6.QtWidgets import (QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QComboBox,
     QPushButton, QDateEdit, QTableWidget, QTableWidgetItem, QFileDialog, QAbstractItemView, QCheckBox)
 from .finance import Ledger
+from .finance_overview_ui import FinanceOverview
 from .security import Credentials
 
 class FinancePage(QWidget):
@@ -20,6 +21,8 @@ class FinancePage(QWidget):
         refresh = QPushButton("Load encrypted accounts")
         refresh.clicked.connect(self.refresh)
         layout.addWidget(refresh)
+        self.overview=FinanceOverview()
+        layout.addWidget(self.overview)
         if context_callback is not None:
             assistant=QPushButton("Ask local AI about recorded aggregates")
             assistant.clicked.connect(self.open_context)
@@ -104,11 +107,13 @@ class FinancePage(QWidget):
                 self.accounts.setCurrentIndex(index)
             self.accounts.blockSignals(False)
             summary = self.service().month(date.today().strftime("%Y-%m"))
+            self.overview.set_totals(rows,summary)
             self.summary.setText("This month: " + (" | ".join(f"{c}: income {t['income']:,.2f}, spending {t['spending']:,.2f}" for c,t in summary.items()) or "no recorded transactions"))
             self.show_transactions()
             self.status.setText("Manual accounts · balances calculated from entered data")
         except Exception:
             self.accounts.blockSignals(False)
+            self.overview.clear()
             self.status.setText("Encrypted finance data is unavailable.")
 
     def show_transactions(self, *_):

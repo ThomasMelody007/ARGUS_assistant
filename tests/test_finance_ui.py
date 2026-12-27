@@ -186,3 +186,19 @@ def test_public_hourly_prices_export_without_changing_holding(tmp_path,monkeypat
         page.timer.stop()
         page.close()
         runtime.close()
+
+def test_overview_separates_currencies_and_clears_missing_data(tmp_path):
+    from datetime import date
+    ledger=Ledger(tmp_path/"finance.db",Vault())
+    gbp=ledger.add_account("UK","GBP","100")
+    ledger.add_account("US","USD","200")
+    ledger.add_transaction(gbp,date.today().isoformat(),"Food","-8")
+    page=FinancePage(None,ledger)
+    try:
+        page.refresh()
+        assert [v.text() for v in page.overview.values]==["GBP 92.00","GBP 0.00","GBP 8.00","GBP -8.00"]
+        page.overview.currency.setCurrentText("USD")
+        assert page.overview.values[0].text()=="USD 200.00"
+        page.overview.clear()
+        assert all(v.text()=="—" for v in page.overview.values)
+    finally:page.close()
