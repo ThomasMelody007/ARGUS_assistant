@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record verified 311-test Windows checkpoint, packaged smoke and public feed results, distinguishing later implementation from pending verification.
+
 - Correct the GOV.UK search filter after the first live smoke returned zero results: use indexed press_release/news_story document types, not the news_article content schema. Keep the nonempty real-feed assertion and record GDACS transient connection timeout separately.
 
 - Add actual historical model-fit explanation, baseline comparison and optional user-labelled comparison of disjoint equal-cadence benchmark windows. Flag descriptive relative-error/coverage deterioration thresholds; no causal, statistical-significance or future-performance claim. Include comparison in retained benchmark briefings.
