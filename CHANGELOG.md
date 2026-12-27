@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add optional stored ONS CPI and GDP release summaries to local morning briefings, with official release/retrieval timestamps, source attribution and no automatic network calls. Live public-feed run 52112016373 verified both ONS series and all six prior feeds; UI/build tests pending.
+
 - Expose UK economic releases in a lazy Intelligence dialog, showing exact published periods, percentages, release/retrieval provenance and attribution. External requests are explicit and default-off; failures retain visibly labelled cached data.
 
 - Add fixed official ONS CPI annual inflation (D7G7/MM23) and real GDP quarterly growth (IHYQ/UKEA) adapters, bounded published-release snapshots, release/retrieval provenance, and public-vintage history. Current revised historical values are not point-in-time backtest data. Public live smoke and UI pending.

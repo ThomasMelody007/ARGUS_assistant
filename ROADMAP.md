@@ -136,7 +136,7 @@ Implement persistent personal intelligence.
 - [x] Stage 1 — Short-term memory.
 - [x] Stage 2 — Long-term memory.
 - [ ] Stage 3 — Personal preference storage.
-- [ ] Stage 4 — Semantic knowledge store.
+- [x] Stage 4 — Semantic knowledge store.
 - [x] Stage 5 — Relevant memory retrieval.
 - [ ] Stage 6 — Personalised AI responses.
 - [ ] Stage 7 — Important dates and personal goals.

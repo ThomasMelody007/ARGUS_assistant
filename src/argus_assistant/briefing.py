@@ -2,11 +2,11 @@ from datetime import datetime, timezone, timedelta
 from .recurring import potential_recurring
 from .system_monitor import Sampler
 
-BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence"))
+BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics"))
 
 EXTERNAL_SECTIONS = ("Weather", "Email", "News", "Travel", "Banking", "Investments", "Fitness", "Global intelligence")
 
-def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None):
+def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None, economics=None):
     sections = BRIEFING_SECTIONS if sections is None else frozenset(sections)
     if not sections.issubset(BRIEFING_SECTIONS):
         raise ValueError("Unknown briefing section")
@@ -87,6 +87,20 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             lines += capped(entries) or ["No stored aggregate observations. Collect data in Global Intelligence first."]
         except Exception:
             lines += ["Stored intelligence history unavailable."]
+    if "economics" in sections and economics is not None:
+        from .economic_data import SERIES,ATTRIBUTION
+        lines += ["", "UK economic intelligence · stored official releases (not live or forecasts)"]
+        for key in SERIES:
+            try:
+                rows=economics.latest_release(key)
+                if rows:
+                    row=rows[0]
+                    lines.append(f"• {row.label}: {row.value}% ({row.period}) · published {row.release_at} · collected {row.retrieved_at} · {row.source}")
+                else:
+                    lines.append(f"• {key}: no stored ONS release.")
+            except Exception:
+                lines.append(f"• {key}: stored release unavailable.")
+        lines.append(ATTRIBUTION+" Historical values may be revised.")
     if "unavailable" in sections:
         lines += ["", "Not connected or implemented in this build:"]
         lines += [f"• {section}" for section in EXTERNAL_SECTIONS if (section != "Weather" or ("weather" in sections and weather is None)) and (section != "Banking" or ledger is None) and (section != "Investments" or portfolio is None) and (section != "Global intelligence" or intelligence is None or "intelligence" not in sections)]

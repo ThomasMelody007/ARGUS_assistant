@@ -86,3 +86,20 @@ class IntelligenceBriefingTests(unittest.TestCase):
             self.assertIn("Recently collected snapshot",text)
             self.assertIn("not live",text)
             self.assertNotIn("Reported aircraft",build_briefing(now=now,sections=set(),intelligence=store))
+
+
+class EconomicBriefingTests(unittest.TestCase):
+    def test_only_opted_in_stored_release_with_provenance(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from argus_assistant.economic_data import EconomicStore,EconomicPoint
+        with TemporaryDirectory() as tmp:
+            store=EconomicStore(Path(tmp)/"economics.db")
+            store.append([EconomicPoint("CPI","UK CPI annual inflation","2026 NOV","3.0","2026-12-16T00:00:00+00:00","2026-12-27T00:00:00+00:00","https://www.ons.gov.uk/fixture")])
+            text=build_briefing(sections={"economics"},economics=store)
+            self.assertIn("3.0% (2026 NOV)",text)
+            self.assertIn("published 2026-12-16",text)
+            self.assertIn("not live or forecasts",text)
+            self.assertIn("GDP: no stored ONS release",text)
+            self.assertIn("Historical values may be revised",text)
+            self.assertNotIn("UK economic intelligence",build_briefing(sections=set(),economics=store))

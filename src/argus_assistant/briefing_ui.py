@@ -10,6 +10,7 @@ from .finance import Ledger
 from .investments import Portfolio
 from .timetable import Timetable
 from .osiris import ObservationStore
+from .economic_data import EconomicStore
 
 class BriefingPage(QWidget):
     def __init__(self, runtime, speak_callback):
@@ -55,6 +56,11 @@ class BriefingPage(QWidget):
         intel.toggled.connect(lambda checked:set_setting(self.path,"briefing_section_intelligence","true" if checked else "false"))
         self.sections["intelligence"]=intel
         layout.addWidget(intel)
+        economics=QCheckBox("Include stored official UK economic releases (no live requests)")
+        economics.setChecked(get_setting(self.path,"briefing_section_economics","false")=="true")
+        economics.toggled.connect(lambda checked:set_setting(self.path,"briefing_section_economics","true" if checked else "false"))
+        self.sections["economics"]=economics
+        layout.addWidget(economics)
         self.compact=QCheckBox("Compact briefing (up to three entries per list)")
         self.compact.setChecked(get_setting(self.path,"briefing_compact","false")=="true")
         self.compact.toggled.connect(lambda checked:set_setting(self.path,"briefing_compact","true" if checked else "false"))
@@ -134,7 +140,8 @@ class BriefingPage(QWidget):
                 except Exception:
                     pass
             intelligence=ObservationStore(self.runtime.config.root/"osiris.db") if "intelligence" in sections else None
-            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable,sections=sections,compact=compact,intelligence=intelligence)
+            economics=EconomicStore(self.runtime.config.root/"economics.db") if "economics" in sections else None
+            return build_briefing(planner,weather=weather,ledger=ledger,portfolio=portfolio,timetable=timetable,sections=sections,compact=compact,intelligence=intelligence,economics=economics)
         self.future = self.runtime.tasks.submit(work)
 
     def poll(self):
