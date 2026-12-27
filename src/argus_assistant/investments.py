@@ -56,14 +56,26 @@ class Portfolio:
             raise ValueError("A newer quotation is already recorded")
         self._save_price(holding,quote.price,quote.market_at.isoformat(),SOURCE,quote.fetched_at.isoformat())
 
-    def _save_price(self,holding,price,price_at,source,retrieved_at=None):
+    def apply_equity_quote(self,ident,quote,approved=False):
+        from .equity_quotes import EquityQuote,SOURCE
+        if approved is not True:raise PermissionError("Approve the selected price update")
+        holding=next((h for h in self.holdings() if h["id"]==ident),None)
+        if not isinstance(quote,EquityQuote) or holding is None or holding["kind"] not in ("Stock","ETF") or (holding["symbol"],holding["currency"])!=(quote.symbol,quote.currency) or not quote.fresh():
+            raise ValueError("Quote unavailable or does not match holding")
+        if (holding["kind"]=="ETF")!=(quote.instrument=="ETF"):raise ValueError("Instrument type mismatch")
+        if holding.get("price_date") and holding["price_date"]>quote.trading_day.isoformat():raise ValueError("Newer trading day already recorded")
+        if holding.get("price_at") and datetime.fromisoformat(holding["price_at"]).date()>quote.trading_day:raise ValueError("Newer dated price already recorded")
+        self._save_price(holding,quote.price,None,SOURCE,quote.fetched_at.isoformat(),quote.trading_day.isoformat())
+
+    def _save_price(self,holding,price,price_at,source,retrieved_at=None,price_date=None):
         if holding is None:
             raise ValueError("Holding does not exist")
         data={key:holding[key] for key in ("kind","currency","quantity","cost")}
         history=list(holding.get("price_history",[]))
         if holding["price"] is not None:
-            history.append({"price":holding["price"],"at":holding["price_at"],"source":holding["source"]})
+            history.append({"price":holding["price"],"at":holding.get("price_date") or holding["price_at"],"source":holding["source"]})
         data.update(price=str(number(price)),price_at=price_at,source=source,price_history=history[-100:])
+        if price_date is not None:data["price_date"]=price_date
         if retrieved_at is not None:
             data["retrieved_at"]=retrieved_at
         self.store.save(holding["symbol"],json.dumps(data),"holding",holding["id"])

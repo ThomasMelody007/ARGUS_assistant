@@ -1,4 +1,4 @@
-from datetime import datetime,timezone
+from datetime import date,datetime,timezone
 from PySide6.QtWidgets import (QWidget,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,QComboBox,
     QPushButton,QTableWidget,QTableWidgetItem,QAbstractItemView,QMessageBox,QSpinBox)
 from .investments import Portfolio, projection
@@ -55,7 +55,7 @@ class InvestmentsPage(QWidget):
         button=QPushButton("Update selected price")
         button.clicked.connect(self.update_price)
         update.addWidget(button)
-        quote=QPushButton("Public crypto price")
+        quote=QPushButton("Provider price")
         quote.clicked.connect(self.public_quote)
         update.addWidget(quote)
         remove=QPushButton("Remove selected")
@@ -105,7 +105,11 @@ class InvestmentsPage(QWidget):
             self.table.setRowCount(len(rows))
             for index,h in enumerate(rows):
                 price_label="Missing"
-                if h["price_at"] is not None:
+                if h.get("price_date"):
+                    price_label=f"{h['source']} · trading day {h['price_date']} · recorded, not live"
+                    age=(datetime.now(timezone.utc).date()-date.fromisoformat(h["price_date"])).days
+                    if not 0<=age<=7:price_label+=" · stale / clock mismatch"
+                elif h["price_at"] is not None:
                     price_label=f"{h['source']} · {h['price_at'][:19]} UTC"
                     if h["source"]=="Coinbase Exchange":
                         age=(datetime.now(timezone.utc)-datetime.fromisoformat(h["price_at"])).total_seconds()
@@ -141,7 +145,7 @@ class InvestmentsPage(QWidget):
     def public_quote(self):
         ident=self.selected()
         if not ident:
-            self.status.setText("Select a cryptocurrency holding first.")
+            self.status.setText("Select a holding first.")
             return
         if not self.runtime.config.external_allowed():
             self.status.setText("External requests are disabled in Settings.")
@@ -149,10 +153,14 @@ class InvestmentsPage(QWidget):
         try:
             portfolio=self.service()
             holding=next(h for h in portfolio.holdings() if h["id"]==ident)
-            if holding["kind"]!="Crypto":
-                self.status.setText("Public price provider supports selected cryptocurrency holdings only.")
+            if holding["kind"]=="Crypto":
+                dialog=MarketQuoteDialog(self.runtime,portfolio,holding,self)
+            elif holding["kind"] in ("Stock","ETF") and holding["currency"]=="USD":
+                from .equity_quote_ui import EquityQuoteDialog
+                dialog=EquityQuoteDialog(self.runtime,portfolio,holding,self)
+            else:
+                self.status.setText("Provider prices support cryptocurrencies and USD US stocks/ETFs. Other holdings require a manual price.")
                 return
-            dialog=MarketQuoteDialog(self.runtime,portfolio,holding,self)
             dialog.exec()
             dialog.timer.stop()
             dialog.deleteLater()
