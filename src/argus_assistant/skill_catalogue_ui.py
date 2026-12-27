@@ -1,6 +1,6 @@
 from pathlib import Path
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QDialog,QFileDialog,QLabel,QListWidget,QMessageBox,
+from PySide6.QtWidgets import (QDialog,QFileDialog,QLabel,QListWidget,QMessageBox,QInputDialog,
                                QPlainTextEdit,QPushButton,QVBoxLayout,QHBoxLayout)
 from .automation import read_skill,encode_skill,steps
 from .skill_catalogue import SkillCatalogue,BUILTINS
@@ -31,6 +31,9 @@ class SkillCatalogueDialog(QDialog):
             button.clicked.connect(callback)
             bar.addWidget(button)
         layout.addLayout(bar)
+        signed=QPushButton("Verify and review signed local manifest")
+        signed.clicked.connect(self.add_signed)
+        layout.addWidget(signed)
         self.reload()
 
     def reload(self):
@@ -61,6 +64,25 @@ class SkillCatalogueDialog(QDialog):
             self.reload()
             self.status.setText("Manifest saved locally. Activate it separately when ready.")
         except Exception:self.status.setText("Manifest rejected or catalogue unavailable.")
+
+    def add_signed(self):
+        from .skill_signature import verify_manifest
+        manifest,_=QFileDialog.getOpenFileName(self,"Choose signed declarative manifest","","JSON (*.json)")
+        if not manifest:return
+        signature,_=QFileDialog.getOpenFileName(self,"Choose detached raw Ed25519 signature","","Signature (*.sig);;All files (*)")
+        if not signature:return
+        key,_=QFileDialog.getOpenFileName(self,"Choose raw Ed25519 public key","","Public key (*.pub);;All files (*)")
+        if not key:return
+        fingerprint,ok=QInputDialog.getText(self,"Verify publisher key","Enter SHA-256 fingerprint of the raw public key obtained from a separately trusted source (64 hex characters). Do not trust a fingerprint shipped with an unknown download.")
+        if not ok:return
+        try:
+            verified=verify_manifest(manifest,signature,key,fingerprint.strip())
+            skill=verified.skill
+            if QMessageBox.question(self,"Review verified manifest",f"Signature valid against supplied key.\nPublic key SHA-256: {verified.signer_sha256}\nManifest SHA-256: {verified.manifest_sha256}\n\nSave {skill.name} with read-only actions: {', '.join(steps(skill))}? This does not establish publisher identity, persist signature provenance, activate or schedule the workflow.",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+            self.catalogue.save(skill,replace=False)
+            self.reload()
+            self.status.setText("Verified manifest copy saved. Activation is separate; signature and publisher provenance are not retained.")
+        except Exception:self.status.setText("Signed manifest verification or save failed. No new manifest was activated.")
 
     def install(self):
         skill,_=self.selected()

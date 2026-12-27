@@ -54,3 +54,13 @@ The repository contains `sdk/skill-manifest.schema.json` for editor validation. 
 ```
 
 The CLI only creates and validates manifest data; it never installs, schedules or runs an extension. Import and approve within the desktop application. Runtime validation is authoritative, rejects duplicate JSON keys, unknown properties, incompatible versions and disallowed actions. No executable Python plugin SDK is provided.
+
+## Optional detached signature verification
+
+The SDK and local catalogue can verify an Ed25519 signature over the exact JSON manifest bytes. Obtain the **SHA-256 of the raw 32-byte public key** from a separately trusted publisher channel, not from a file shipped alongside an unknown download. The signature is a raw 64-byte Ed25519 signature. Verification checks the exact bytes, expected key fingerprint, strict manifest parser and existing read-only allowlist. It does not establish publisher identity, endorse the extension, or grant activation permission.
+
+```powershell
+.venv\Scripts\python.exe -m argus_assistant.skill_sdk verify review.json --signature review.sig --public-key review.pub --fingerprint <trusted-64-hex-fingerprint>
+```
+
+Authors can use an independently managed Ed25519 private key to sign the exact UTF-8 file bytes with their signing tool (raw detached signature). Never send or commit the private key. The desktop verifier saves only the reviewed declarative manifest copy after separate confirmation; its signature and provenance are **not** retained, so it is not an automatic update trust chain. Existing unsigned import remains available and is visibly a separate action. No public catalogue distribution, dependencies, code execution or sandbox is implied.

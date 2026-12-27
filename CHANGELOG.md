@@ -4,6 +4,8 @@
 
 - Add reviewed encrypted user classification of direct stock holdings by sector, currency-separated company/sector exposure and explicit partial user-defined sector shock calculations; unknown fund exposure is never inferred. Preserve classifications across price updates.
 
+- Add exact-byte detached Ed25519 verification for declarative local skill manifests, with separately supplied public-key fingerprint, strict parser, SDK verify command and independently approved local catalogue copy. No executable code, trust-chain or automatic activation.
+
 - Use observed NVIDIA free VRAM when available in installed-model recommendations and task routing, share the conservative memory budget, reject remote-labelled models in local recommendations, show free VRAM separately from dedicated total.
 
 - Add individually approved World Bank annual container port throughput and merchandise trade/GDP previews for selected economies, with exact source-year comparisons and explicit missing years. No live congestion, shipment or risk-score claims. Close commodity and trade dialogs on workspace lock.
