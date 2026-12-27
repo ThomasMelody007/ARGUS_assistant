@@ -8,7 +8,7 @@ from PySide6.QtWidgets import (
 )
 from . import __version__
 from .fonts import apply_application_font
-from .dashboard_ui import TelemetryStrip, Horizon
+from .dashboard_ui import TelemetryStrip, Horizon, TodayPanel
 from .notifications import NotificationCenter
 from .chat_ui import ChatPage
 from .archive_ui import ArchivePage
@@ -262,6 +262,8 @@ class MainWindow(QMainWindow):
                 cards.setColumnStretch(0,1)
                 cards.setColumnStretch(1,1)
                 body.addLayout(cards)
+                self.today_panel=TodayPanel(runtime,self.load_today_snapshot)
+                body.addWidget(self.today_panel)
                 body.addWidget(label("Quick access","muted"))
                 shortcuts=QGridLayout()
                 shortcuts.setSpacing(10)
@@ -549,6 +551,14 @@ class MainWindow(QMainWindow):
         self._tray.activated.connect(lambda reason: self.restore_window() if reason == QSystemTrayIcon.ActivationReason.DoubleClick else None)
         self._tray.show()
 
+    def load_today_snapshot(self):
+        from .today import today_snapshot
+        from .timetable import Timetable
+        from .habits import Habits
+        root=self.runtime.config.root
+        vault=Credentials()
+        return today_snapshot(Planner(root/"planner.db",vault),Timetable(root/"timetable.db",vault),Habits(root/"habits.db",vault))
+
     def lock_workspace(self):
         if self._locked:
             if self._lock_dialog:
@@ -559,6 +569,7 @@ class MainWindow(QMainWindow):
             self.centralWidget().show()
             return
         self._locked=True
+        self.today_panel.clear()
         for page in self.graph_pages:page.clear()
         if hasattr(self,"finance_insights_page"):self.finance_insights_page.pause_alerts()
         self.statusBar().clearMessage()
@@ -780,6 +791,9 @@ class MainWindow(QMainWindow):
         self.clock.setText(now.toString("dddd, d MMMM yyyy  ·  HH:mm:ss"))
         hour=now.time().hour()
         self.greeting.setText("Good morning" if hour<12 else "Good afternoon" if hour<18 else "Good evening")
+        current_day=now.date().toString("yyyy-MM-dd")
+        if getattr(self,"_dashboard_day",current_day)!=current_day:self.today_panel.clear()
+        self._dashboard_day=current_day
         if self.nav.currentRow()!=0:
             return
         if self.chat_page is not None:

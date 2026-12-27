@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add manually loaded Today dashboard cards summarising the encrypted planner, weekly timetable, open/due tasks and daily habit records. Bounded preview, no invented entries, background load and clearing on privacy lock/date change.
+
 - Add optional rotatable orthographic globe views to both native public hazard maps, using bundled Natural Earth outlines, front-hemisphere marker filtering, bounded zoom, existing data layers and keyboard-accessible event lists. No external tiles, simulated data or claims of full globe monitoring.
 
 - Add an independent persistent camera permission, disabled by default, checked before and after individual capture approval. Revoking it closes pending capture and discards the image preview; ordinary local image files remain independent.

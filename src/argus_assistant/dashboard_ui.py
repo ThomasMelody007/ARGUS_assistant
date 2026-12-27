@@ -83,3 +83,71 @@ class Horizon(QWidget):
         p.drawArc(QRectF(center.x()-radius-11,center.y()-radius-11,
                          (radius+11)*2,(radius+11)*2),200*16,85*16)
         p.end()
+
+
+class TodayPanel(QWidget):
+    """Manual refresh, no automatic loading or external requests."""
+    def __init__(self,runtime,get_snapshot,parent=None):
+        super().__init__(parent)
+        from PySide6.QtCore import QTimer
+        from PySide6.QtWidgets import QLabel,QVBoxLayout,QPushButton,QFrame,QHBoxLayout
+        self.runtime,self.get_snapshot=runtime,get_snapshot
+        self.future=None
+        self.discard=False
+        layout=QVBoxLayout(self)
+        layout.setContentsMargins(0,0,0,0)
+        self.refresh=QPushButton("Load today's recorded agenda")
+        self.refresh.setObjectName("shortcut")
+        self.refresh.clicked.connect(self.load)
+        layout.addWidget(self.refresh)
+        row=QHBoxLayout()
+        self.outputs=[]
+        for title in ("Today's calendar & timetable","Focus & habits"):
+            frame=QFrame()
+            frame.setObjectName("panel")
+            inner=QVBoxLayout(frame)
+            heading=QLabel(title)
+            heading.setObjectName("muted")
+            inner.addWidget(heading)
+            body=QLabel("Not loaded")
+            body.setTextFormat(Qt.TextFormat.PlainText)
+            body.setWordWrap(True)
+            self.outputs.append(body)
+            inner.addWidget(body)
+            row.addWidget(frame,1)
+        layout.addLayout(row)
+        self.timer=QTimer(self)
+        self.timer.setInterval(200)
+        self.timer.timeout.connect(self.poll)
+
+    def load(self):
+        if self.future is not None:return
+        self.discard=False
+        self.refresh.setEnabled(False)
+        for output in self.outputs:output.setText("Loading recorded local data…")
+        self.future=self.runtime.tasks.submit(self.get_snapshot)
+        self.timer.start()
+
+    def clear(self):
+        self.discard=True
+        for output in self.outputs:output.setText("Not loaded")
+        if self.future is not None:self.future.cancel()
+
+    def poll(self):
+        if self.future is None or not self.future.done():return
+        future,self.future=self.future,None
+        self.timer.stop()
+        self.refresh.setEnabled(True)
+        if self.discard:return
+        try:
+            data=future.result()
+            from datetime import date
+            if data["day"]!=date.today().isoformat():
+                self.clear()
+                return
+            lines=[f"{when}  {title[:100]}" for when,title in data["events"]]
+            if data["event_count"]>len(lines):lines.append(f"+ {data['event_count']-len(lines)} more recorded entries")
+            self.outputs[0].setText(data["day"]+"\n"+("\n".join(lines) or "No recorded entries today"))
+            self.outputs[1].setText(f"{data['open']} open tasks / assignments\n{data['due']} due or overdue\n{data['habits_done']}/{data['habits_total']} recorded habits completed today")
+        except Exception:
+            for output in self.outputs:output.setText("Local records unavailable")

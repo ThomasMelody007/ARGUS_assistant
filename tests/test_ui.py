@@ -119,3 +119,25 @@ def test_dashboard_telemetry_uses_only_samples(tmp_path):
     chart.add_sample(float("nan"),25)
     assert not chart.samples
     chart.close()
+
+def test_today_panel_only_loads_on_request_and_clears(tmp_path):
+    from datetime import date
+    from argus_assistant.dashboard_ui import TodayPanel
+    runtime=Runtime.start(Config(tmp_path))
+    calls=[]
+    def fetch():
+        calls.append(True)
+        return {"day":date.today().isoformat(),"events":[("10:00","Fixture event")],"event_count":1,"due":1,"open":2,"habits_done":1,"habits_total":3}
+    page=TodayPanel(runtime,fetch)
+    try:
+        assert calls==[]
+        page.load()
+        page.future.result(timeout=5)
+        page.poll()
+        assert "Fixture event" in page.outputs[0].text()
+        page.clear()
+        assert page.outputs[0].text()=="Not loaded"
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()
