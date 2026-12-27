@@ -1,4 +1,5 @@
 import tempfile,unittest
+from datetime import datetime,timezone
 from pathlib import Path
 from argus_assistant.planner import Planner
 from argus_assistant.calendar_import import import_ics
@@ -25,7 +26,7 @@ END:VEVENT
 BEGIN:VEVENT
 UID:three@example.com
 DTSTART:20261226T090000Z
-RRULE:FREQ=WEEKLY
+RRULE:FREQ=MONTHLY
 SUMMARY:Recurring
 END:VEVENT
 END:VCALENDAR
@@ -43,3 +44,26 @@ class CalendarImportTests(unittest.TestCase):
             rows=planner.list("event")
             self.assertEqual(rows[0]["title"],"Timed meeting")
             self.assertEqual(rows[0]["when"],"2026-12-26T09:00:00+00:00")
+
+
+    def test_weekly_expansion_exdate_and_deduplication(self):
+        fixture="""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//ARGUS fixture//EN
+BEGIN:VEVENT
+UID:weekly@example.com
+DTSTART:20261228T090000Z
+DTEND:20261228T100000Z
+RRULE:FREQ=WEEKLY;COUNT=3
+EXDATE:20270104T090000Z
+SUMMARY:Weekly meeting
+END:VEVENT
+END:VCALENDAR
+"""
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d);planner=Planner(root/"planner.db",Vault())
+            path=root/"calendar.ics";path.write_text(fixture)
+            now=datetime(2026,12,27,tzinfo=timezone.utc)
+            self.assertEqual(import_ics(planner,path,now),(2,0,0))
+            self.assertEqual(import_ics(planner,path,now),(0,2,0))
+            self.assertEqual([r["when"] for r in planner.list("event")],["2026-12-28T09:00:00+00:00","2027-01-11T09:00:00+00:00"])
