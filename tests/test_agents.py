@@ -55,3 +55,20 @@ class AgentsTests(unittest.TestCase):
                 self.assertIn("No saved benchmark summaries",registry.execute("Historical benchmark summary",True).output)
             self.assertEqual(suggest_agent("Show CISA KEV"),"Defensive cyber catalog")
             self.assertIsNone(suggest_agent("Show CISA and saved research"))
+
+    def test_group_scoped_permissions_and_cancellation(self):
+        calls=[]
+        registry=AgentRegistry({
+            "local":Action(Risk.READ_LOCAL,lambda:calls.append("local") or "one"),
+            "private":Action(Risk.SENSITIVE,lambda:calls.append("private") or "two"),
+            "external":Action(Risk.EXTERNAL,lambda:calls.append("external")),
+        })
+        results=registry.execute_batch(["local","private"])
+        self.assertEqual([r.status for r in results],["completed","denied"])
+        self.assertEqual(calls,["local"])
+        self.assertEqual(registry.execute_batch(["private"],["private"])[0].output,"two")
+        with self.assertRaises(PermissionError):registry.execute_batch(["external"],["external"])
+        with self.assertRaises(ValueError):registry.execute_batch(["local","local"])
+        stop=Event()
+        stop.set()
+        self.assertEqual(registry.execute_batch(["local"],cancel=stop),[])

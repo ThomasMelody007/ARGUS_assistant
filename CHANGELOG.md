@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add personal overview, stored fitness and automation-status specialists, plus a bounded group report with separate sensitive-source approvals, cancellation and attributed local outputs. No external calls or model-generated tool execution.
+
 - Add a permissioned encrypted ARGUS partner dashboard, bounded schema-validated imports, source age/import timestamps, latest-record replacement and removal, aggregate-only local AI drafts and optional per-run briefing. Partner-side live APIs remain unverified.
 
 - Record verified 301-test Windows build and all ten public feed smoke jobs; mark scoped memory permissions, weather and calendar/timetable briefing stages.

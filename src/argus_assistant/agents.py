@@ -15,6 +15,8 @@ from .osiris import ObservationStore
 from .briefing_history import BriefingHistory
 from .forecast_history import ForecastHistory
 from .cyber_catalog import SOURCE as CISA_SOURCE
+from .integrations import SnapshotArchive, describe
+from .storage import get_setting
 
 @dataclass(frozen=True)
 class AgentResult:
@@ -49,6 +51,20 @@ class AgentRegistry:
         except Exception:
             logger.info("Agent action failed")
             return AgentResult(name,"failed","Data could not be securely retrieved.",now)
+
+    def execute_batch(self,names,approved_names=(),cancel=None):
+        """Sequential, separately approved local specialists; no model-directed execution."""
+        if not isinstance(names,(list,tuple)) or not 1<=len(names)<=6 or len(set(names))!=len(names):
+            raise ValueError("Select one to six distinct specialists.")
+        if any(name not in self._actions or self._actions[name].risk is Risk.EXTERNAL for name in names):
+            raise PermissionError("Only registered local specialists may participate.")
+        granted=set(approved_names)
+        cancel=cancel or Event()
+        results=[]
+        for name in names:
+            if cancel.is_set():break
+            results.append(self.execute(name,approved=name in granted,cancel=cancel))
+        return results
 
 def default_registry(runtime):
     root=runtime.config.root
@@ -87,6 +103,16 @@ def default_registry(runtime):
     def benchmark():
         history=ForecastHistory(root/"forecast.db",Credentials())
         return build_briefing(sections={"benchmark"},benchmark=history)
+    def personal():
+        return productivity()+"\n"+habits()
+    def fitness():
+        snapshots=SnapshotArchive(root/"integrations.db",Credentials()).list()
+        rows=[describe(s) for s in snapshots if s.application=="ARGUS Performance"]
+        return "\n".join(rows) or "No approved ARGUS Performance import. No fitness data was fetched."
+    def automation():
+        enabled=get_setting(runtime.config.database,"automation_enabled","false")=="true"
+        configured=bool(get_setting(runtime.config.database,"installed_skill",""))
+        return f"Local daily skill: {'configured' if configured else 'not configured'} · scheduling {'enabled' if enabled else 'disabled'}. No automation executed."
     return AgentRegistry({
         "System monitoring":Action(Risk.READ_LOCAL,system),
         "Morning briefing":Action(Risk.SENSITIVE,briefing),
@@ -98,6 +124,9 @@ def default_registry(runtime):
         "Defensive cyber catalog":Action(Risk.READ_LOCAL,defensive_cyber),
         "Saved research evidence":Action(Risk.SENSITIVE,research),
         "Historical benchmark summary":Action(Risk.SENSITIVE,benchmark),
+        "Personal assistant overview":Action(Risk.SENSITIVE,personal),
+        "Imported fitness summary":Action(Risk.SENSITIVE,fitness),
+        "Automation status":Action(Risk.READ_LOCAL,automation),
     })
 
 
@@ -112,6 +141,9 @@ ROUTES={
     "Defensive cyber catalog":{"cisa","kev","defensive cyber","vulnerability catalog"},
     "Saved research evidence":{"saved research","research evidence","evidence history"},
     "Historical benchmark summary":{"historical benchmark","holdout accuracy","benchmark history"},
+    "Personal assistant overview":{"personal overview","personal assistant summary"},
+    "Imported fitness summary":{"fitness summary","running distance","rowing distance","performance snapshot"},
+    "Automation status":{"automation status","skill schedule"},
 }
 
 def suggest_agent(text):
