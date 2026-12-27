@@ -16,10 +16,10 @@ def test_explicit_weather_feed_consent_and_attribution(tmp_path,monkeypatch):
             return WarningsFeed(region,"2026-01-01T10:00:00+00:00",(WarningEntry("Example warning","https://weather.metoffice.gov.uk/warnings-and-advice/uk-warnings"),))
     dialog=UKWarningsDialog(runtime,client=Client())
     try:
-        monkeypatch.setattr(runtime.config,"external_allowed",lambda:False)
+        runtime.config.set_external_allowed(False)
         dialog.collect()
         assert not calls
-        monkeypatch.setattr(runtime.config,"external_allowed",lambda:True)
+        runtime.config.set_external_allowed(True)
         monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.No)
         dialog.collect()
         assert not calls

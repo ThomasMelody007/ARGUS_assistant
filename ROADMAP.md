@@ -290,7 +290,7 @@ Develop advanced research capabilities.
 - [x] Stage 11 — Personal knowledge base search.
 - [ ] Stage 12 — Image analysis.
 - [x] Stage 13 — Research report generation.
-- [ ] Stage 14 — Research history.
+- [x] Stage 14 — Research history.
 - [ ] Stage 15 — Source reliability and freshness assessment.
 - [x] Stage 16 — Malicious document instruction protection.
 - [ ] Stage 17 — Research accuracy testing.

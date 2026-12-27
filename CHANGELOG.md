@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Correct weather-dialog test setup to exercise actual persisted external consent instead of mutating frozen Config. Actual nine-job public feed run passed including NOAA Kp and Met Office RSS; empty RSS does not establish all-clear or nonempty live link behavior.
+
 - Expose NOAA SWPC planetary Kp readings with exact fractional estimates, station counts, source/retrieval timestamps, explicit external consent and stale/unavailable status.
 
 - Add official NOAA SWPC three-hour observed planetary Kp snapshots, fractional values, station evidence, timestamp validation, bounded history and stale labeling. Actual provider smoke and desktop display pending.

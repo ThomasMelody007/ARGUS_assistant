@@ -16,10 +16,10 @@ def test_space_weather_approval_and_exact_status(tmp_path,monkeypatch):
             return SpaceWeather("2026-01-01T12:00:00+00:00",(KpReading("2026-01-01T09:00:00+00:00",4.67,8),),"Latest published estimate")
     dialog=SpaceWeatherDialog(runtime,client=Client())
     try:
-        monkeypatch.setattr(runtime.config,"external_allowed",lambda:False)
+        runtime.config.set_external_allowed(False)
         dialog.collect()
         assert not calls
-        monkeypatch.setattr(runtime.config,"external_allowed",lambda:True)
+        runtime.config.set_external_allowed(True)
         monkeypatch.setattr(QMessageBox,"question",lambda *args:QMessageBox.StandardButton.No)
         dialog.collect()
         assert not calls
