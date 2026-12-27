@@ -427,7 +427,7 @@ Integrate global situational awareness into ARGUS Assistant.
 - [ ] Stage 17 — Global supply chain intelligence.
 - [ ] Stage 18 — Energy and commodity intelligence.
 - [x] Stage 19 — Historical intelligence storage.
-- [ ] Stage 20 — Intelligence notifications. (Session source-count threshold watch implemented; latest verification pending.)
+- [x] Stage 20 — Intelligence notifications. (Session opt-in source-count watch, manual collection only; Windows 52186637873 passed. Broader background intelligence alerts remain open.)
 - [x] Stage 21 — Global intelligence briefing integration.
 - [ ] Stage 22 — Data licensing, freshness and reliability testing.
 

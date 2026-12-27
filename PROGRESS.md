@@ -1,7 +1,8 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Latest verified Windows checkpoint:** [52185573861](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52185573861), commit `c8b2fdf` — 355 tests passed plus separate packaged smoke; includes backup key compatibility audit and scoped privacy record deletion. Banking preview and session source-count watch are newer and pending consolidated verification.
+**Latest verified Windows checkpoint:** [52186637873](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52186637873), commit `1b89032` — **360 tests passed**, separate native read-only test, desktop/packaged startup, packaged audio smoke, user-level install/uninstall and build passed. Watch startup regression resolved; unified hazard map, NASA imagery and speech serialization are newer and pending CI.
+**Earlier verified Windows checkpoint:** [52185573861](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52185573861), commit `c8b2fdf` — 355 tests passed plus separate packaged smoke; includes backup key compatibility audit and scoped privacy record deletion. Banking preview and session source-count watch verified in the later checkpoint.
 **Earlier verified Windows checkpoint:** [52185225841](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52185225841), commit `4daf8c4` — 353 tests passed and separate packaged smoke passed; specialist synthesis and defensive catalogue verified. Public smoke [52185225833](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52185225833) passed all 11 jobs, including live CISA remediation fields and GDACS point geometries. Later recovery audit, privacy inventory and banking preview pending Windows CI.
 **Earlier verified Windows checkpoint:** [52155486423](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52155486423), commit `27138de` — 351 tests passed plus separate packaged smoke; dashboard layout refinement, encrypted backup, skill SDK, camera permission/capture fixtures, finance overview, globe and agenda all included. New specialist synthesis and defensive catalogue details pending Windows CI.
 **Earlier verified Windows checkpoint:** [52154192084](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52154192084), commit `dab2364` — 339 tests passed and separate packaged smoke passed, including native GDACS map, local skill catalogue and dashboard visual pass. Later voice, finance and camera changes pending.
@@ -23,11 +24,11 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Unified natural hazard map combines independently approved USGS/GDACS source snapshots, mapped-point counts, distinct coverage/omissions, source-specific filtering and click details; shared globe/flat map supports selection of overlapping reports. Syntax verified; Windows Qt fixture pending.
 
-- Banking preview Windows build 52185858613 succeeded. Count watch builds 52185997642 and 52186228183 failed MainWindow startup with missing Qt import; corrected the import and queued regression. Do not use those failed builds.
+- Banking preview Windows build 52185858613 succeeded. Count watch builds 52185997642 and 52186228183 failed MainWindow startup with missing Qt import; corrected the import; 52186637873 passed 360 tests plus complete build and smoke. Do not use those failed builds.
 
 - Direct individually approved local SAPI briefing playback and privacy-lock handling for daily/weekly report scheduling, local reminder/routines and declarative automation implemented. Added QT fixture for approval and pending-result discard; actual voice hardware still pending.
 
-- Session intelligence source-count watch implemented; local test verifies source/timestamp isolation, threshold and duplicate rejection. No live background requests or trading alerts. Windows UI pending.
+- Session intelligence source-count watch implemented; local test verifies source/timestamp isolation, threshold and duplicate rejection. No live background requests or trading alerts. Windows regression checkpoint 52186637873 passed.
 
 - TrueLayer Data v3 single-balance preview implemented using official current endpoint docs; 2 backend tests passed for consent, fixed read-only request, sign/currency conversion and error handling. Existing authorised connection and token required; no live account, transaction sync or OAuth verification claim.
 

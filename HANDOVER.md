@@ -14,10 +14,10 @@ Owner preferences: keep working through successive milestones; routine commits a
 
 ## Verified checkpoint (2026-12-27)
 
-- Windows [52185573861](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52185573861), commit **c8b2fdf**: **355 automated tests passed**, separate native read-only check, source and packaged startup/audio smoke, user-level install/removal and build all succeeded.
+- Windows [52186637873](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52186637873), commit **1b89032**: **360 automated tests passed**, separate native read-only check, source and packaged startup/audio smoke, user-level install/removal and build all succeeded. This includes the startup fix, session intelligence watch, balance preview and privacy-aware briefing changes.
 - Public [52185225833](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52185225833), commit **4daf8c4**: all 11 actual public data jobs passed, including CISA remediation and GDACS point geometry, ONS, OSIRIS aggregate, USGS, UK warnings, space weather, news, weather, market data and public GitHub.
-- Later commits **de3ea84** (TrueLayer balance preview) and **02f6085** (session intelligence count watch) implemented and focused backend checks passed; look for their completed Windows workflow runs rather than treating queued CI as success.
-- Latest stage count at this checkpoint is 196/368 scoped stages checked, 172 unchecked. This is NOT a percentage of implementation effort or production readiness; read the qualification for each checked stage.
+- Newer unified hazard maps, NASA EPIC imagery and speech serialization are implemented; NASA backend 3 tests passed locally. Check subsequent Windows and public-feed runs, including new NASA smoke, rather than treating queued CI as success.
+- Latest stage count at this checkpoint is 197/368 scoped stages checked, 171 unchecked. This is NOT a percentage of implementation effort or production readiness; read the qualification for each checked stage.
 
 ## Architecture / entry points
 
@@ -27,7 +27,7 @@ Owner preferences: keep working through successive milestones; routine commits a
 - Voice: `voice.py`, `voice_ui.py`, `voice_session_ui.py`, `voice_visual.py`, `camera_ui.py`, `local_vision_ui.py`. Vosk, optional SAPI, bounded wake sessions, per-operation sensor controls. Physical microphone/camera/voice/GPU not verified.
 - Productivity: planner, habits, timetable, reminders, routines, briefing, email drafts, Graph metadata. External account authorisation remains pending.
 - Finance: ledger, CSV/OFX import, bills, investments, net worth, historical risk, paper replay and projections. `banking_read.py` + dialog implement the first TrueLayer Data v3 read-only authorised balance preview. `docs/banking.md` has protocol and limit details. No real payments, trades or transfers.
-- Global intelligence: `osiris.py`, `osiris_ui.py`, USGS and GDACS native map/globe, CISA defensive lookup, NOAA, Met Office, ONS, observation history, forecast and research alignment. OSIRIS broader layers are opened in external browser; only approved aggregate read-only counts retained. No fabricated observations, sensitive tracking, attack telemetry claims or forecasts guaranteed.
+- Global intelligence: `osiris.py`, `osiris_ui.py`, USGS and GDACS native map/globe including unified source-separated workspace, archival NASA EPIC viewer, CISA defensive lookup, NOAA, Met Office, ONS, observation history, forecast and research alignment. OSIRIS broader layers are opened in external browser; only approved aggregate read-only counts retained. No fabricated observations, sensitive tracking, attack telemetry claims or forecasts guaranteed.
 - Partner integrations: `integrations.py`, `partner_exports.py`, `partner_protocol.py`, `integration_ui.py`; authenticated loopback signed snapshot protocol, fixture partner SDK and actual export schema adapters. Compatible live installations need verification per application.
 - Agents/automation: `agents.py`, `agents_ui.py`, `automation.py`, `automation_ui.py`, `skill_catalogue*.py`, `skill_sdk.py`, `sdk/skill-manifest.schema.json`. Fixed trusted read-only declarative extensions; separately approved local synthesis draft, no arbitrary executable third-party skills.
 - Security: backup.py, encrypted_backup.py, recovery_audit.py, privacy_inventory.py, privacy_lock.py. Authenticated outer backup encryption, original keys excluded, independent compatibility check, scoped logical deletion and data provenance. No forensic wipe or key migration claim.

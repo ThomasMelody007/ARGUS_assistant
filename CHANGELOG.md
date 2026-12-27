@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record successful Windows checkpoint 52186637873: 360 automated tests, native read-only check, all packaging/install/startup smokes passed; session intelligence watch startup regression resolved.
+
 - Unify explicitly requested local speech output for voice and briefings, block duplicate/paused speech and output during recognition, stop speech before microphone capture and retain existing drafts.
 
 - Add NASA EPIC archival natural-colour Earth imagery viewer with credited source and original UTC capture metadata; separate read-only catalogue and selected JPEG consent, fixed validated paths, response/pixel budgets and no automatic retrieval. Add actual public NASA smoke and Windows image-render fixture.
