@@ -28,11 +28,11 @@ The build also includes optional user-level PowerShell installation/removal scri
 
 | Section | What is implemented |
 | --- | --- |
-| AI Chat | Local Ollama discovery/streaming, encrypted local archives, optional single-prompt cloud and explicit local context |
+| AI Chat | Local Ollama discovery/streaming, opt-in task-based routing, encrypted local archives, optional single-prompt cloud and explicit local context |
 | Voice | Optional Vosk WAV transcription/recording, Windows SAPI speech and manual handoff |
-| Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA detection where available; approved Windows utilities, process listing and scoped file search |
+| Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA telemetry and native DXGI adapter inventory; approved Windows utilities, user-selected application launches, guarded close requests, native Settings shortcuts, optional physical endpoint volume controls, process listing and scoped file actions |
 | Email drafts | Encrypted local draft editor and optional local AI prompt handoff; no mailbox or sending |
-| Calendar/Tasks | Encrypted events, weekly timetable, tasks, university assignments, personal goals, notes, daily habits and opt-in task reminders |
+| Calendar/Tasks | Encrypted events, weekly timetable, tasks, university assignments, personal goals, notes, daily habits, bounded timed ICS recurrence import, opt-in task reminders and encrypted one-time/weekly in-app alarms (while running) |
 | Daily Briefing | Local calendar, timetable, due tasks/assignments and system summary; approved recent weather and manual finance summaries; optional last-stored intelligence counts; daily generation while app stays open; explicitly saved encrypted history; local weekly review with opt-in Sunday evening schedule |
 | Memory | Encrypted user-managed records, keyword search, optional local embeddings, edit, export and deletion |
 | Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets, saving goals, estimated recurring outflows, opt-in categorisation, unusual payment review, recorded cash flow and combined valuation snapshots |

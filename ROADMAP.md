@@ -231,7 +231,7 @@ Develop personal organisation capabilities.
 - [x] Stage 11 — University assignment management.
 - [x] Stage 12 — Daily and weekly schedules.
 - [x] Stage 13 — Personal notes.
-- [ ] Stage 14 — Recurring routines.
+- [x] Stage 14 — Recurring routines.
 - [x] Stage 15 — Automated weekly reviews.
 - [ ] Stage 16 — Unified notification management.
 - [ ] Stage 17 — Productivity integration testing.
