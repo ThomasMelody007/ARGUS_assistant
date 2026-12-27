@@ -97,6 +97,7 @@ class AutomationPage(QWidget):
     def __init__(self,runtime):
         super().__init__()
         self.runtime=runtime
+        self.workspace_locked=False
         self.path=runtime.config.database
         self.registry=default_registry(runtime)
         self.future=None
@@ -136,7 +137,7 @@ class AutomationPage(QWidget):
             self.skill=None
         self.enabled.setEnabled(self.skill is not None)
         self.enabled.setChecked(self.skill is not None and get_setting(self.path,"automation_enabled","false")=="true")
-        self.start_button.setEnabled(self.skill is not None and self.future is None)
+        self.start_button.setEnabled(not self.workspace_locked and self.skill is not None and self.future is None)
         self.info.setText(f"Installed skill: {self.skill.name}. Runs on this device only." if self.skill else "Install a skill in Skills Marketplace first.")
         if self.future is not None:
             self.cancel.set()
@@ -145,8 +146,16 @@ class AutomationPage(QWidget):
         set_setting(self.path,"automation_enabled","true" if self.enabled.isChecked() and self.skill else "false")
         set_setting(self.path,"automation_time",self.time.time().toString("HH:mm"))
 
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        if locked:
+            self.cancel.set()
+            self.output.clear()
+            self.info.setText("Automation paused for privacy lock.")
+        self.start_button.setEnabled(not locked and self.skill is not None and self.future is None)
+
     def start(self,checked=False,scheduled=False):
-        if self.future is not None or not self.skill:
+        if self.workspace_locked or self.future is not None or not self.skill:
             return
         self.cancel=Event()
         self.start_button.setEnabled(False)
@@ -165,9 +174,9 @@ class AutomationPage(QWidget):
             except Exception:
                 self.info.setText("Automation failed.")
             self.future=None
-            self.start_button.setEnabled(self.skill is not None)
+            self.start_button.setEnabled(not self.workspace_locked and self.skill is not None)
             self.stop_button.setEnabled(False)
-        if self.future is None and self.enabled.isChecked() and self.skill:
+        if not self.workspace_locked and self.future is None and self.enabled.isChecked() and self.skill:
             now=datetime.now()
             time=self.time.time()
             if due(now,time.hour(),time.minute(),get_setting(self.path,"automation_last_date","")):

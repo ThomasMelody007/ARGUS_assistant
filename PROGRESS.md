@@ -17,6 +17,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Direct individually approved local SAPI briefing playback and privacy-lock handling for daily/weekly report scheduling, local reminder/routines and declarative automation implemented. Added QT fixture for approval and pending-result discard; actual voice hardware still pending.
+
 - Session intelligence source-count watch implemented; local test verifies source/timestamp isolation, threshold and duplicate rejection. No live background requests or trading alerts. Windows UI pending.
 
 - TrueLayer Data v3 single-balance preview implemented using official current endpoint docs; 2 backend tests passed for consent, fixed read-only request, sign/currency conversion and error handling. Existing authorised connection and token required; no live account, transaction sync or OAuth verification claim.

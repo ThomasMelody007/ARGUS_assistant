@@ -15,13 +15,16 @@ from .forecast_history import ForecastHistory
 from .integrations import SnapshotArchive
 
 class BriefingPage(QWidget):
-    def __init__(self, runtime, speak_callback, graph_previews=None,news_previews=None,travel_previews=None):
+    def __init__(self, runtime, speak_callback, graph_previews=None,news_previews=None,travel_previews=None,read_callback=None):
         super().__init__()
         self.runtime = runtime
         self.travel_previews=travel_previews if travel_previews is not None else {}
         self.news_previews=news_previews if news_previews is not None else {}
         self.graph_previews=graph_previews if graph_previews is not None else {}
         self.speak_callback = speak_callback
+        self.read_callback=read_callback
+        self.workspace_locked=False
+        self.discard=False
         self.future = None
         self.weather_future = None
         self.weather = None
@@ -95,6 +98,11 @@ class BriefingPage(QWidget):
         self.speak.clicked.connect(lambda: self.speak_callback(self.output.toPlainText()))
         self.speak.setEnabled(False)
         layout.addWidget(self.speak)
+        if read_callback is not None:
+            self.read=QPushButton("Read this briefing aloud locally")
+            self.read.clicked.connect(self.read_current)
+            self.read.setEnabled(False)
+            layout.addWidget(self.read)
         self.schedule = QCheckBox("Generate daily while ARGUS is running")
         self.schedule.setChecked(get_setting(self.path, "briefing_enabled", "false") == "true")
         layout.addWidget(self.schedule)
@@ -109,8 +117,25 @@ class BriefingPage(QWidget):
         self.timer.timeout.connect(self.poll)
         self.timer.start(1000)
 
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+        if locked:
+            self.discard=True
+            self.output.clear()
+            self.speak.setEnabled(False)
+            if hasattr(self,"read"):self.read.setEnabled(False)
+            if self.future is not None:self.future.cancel()
+            self.info.setText("Briefing paused for privacy lock.")
+        self.generate.setEnabled(not locked and self.future is None)
+
+    def read_current(self):
+        if self.workspace_locked or not self.read_callback or not self.output.toPlainText().strip():return
+        if QMessageBox.question(self,"Approve audible briefing","Speak this briefing aloud using the local Windows voice? Personal information could be heard by people nearby. Nothing is sent to a model.",
+            QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        self.info.setText(self.read_callback(self.output.toPlainText()))
+
     def fetch_weather(self):
-        if self.weather_future is not None:
+        if self.workspace_locked or self.weather_future is not None:
             return
         if not self.runtime.config.external_allowed():
             self.weather_status.setText("External connections are disabled in Settings.")
@@ -131,8 +156,9 @@ class BriefingPage(QWidget):
         set_setting(self.path, "briefing_time", self.time.time().toString("HH:mm"))
 
     def start(self, checked=False, scheduled=False):
-        if self.future is not None:
+        if self.workspace_locked or self.future is not None:
             return
+        self.discard=False
         self.scheduled = scheduled
         include_finance = not scheduled and self.include_finance.isChecked()
         if include_finance:
@@ -152,6 +178,8 @@ class BriefingPage(QWidget):
             if QMessageBox.question(self,"Approve Outlook briefing","Include previously fetched mail subjects, sender names and calendar metadata in this local briefing only?",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
                 graph=tuple(self.graph_previews.values())
         self.generate.setEnabled(False)
+        self.speak.setEnabled(False)
+        if hasattr(self,"read"):self.read.setEnabled(False)
         self.info.setText("Collecting local information…")
         sections={key for key,box in self.sections.items() if box.isChecked()} | {"unavailable"}
         if include_benchmark:sections.add("benchmark")
@@ -196,18 +224,21 @@ class BriefingPage(QWidget):
             self.weather_button.setEnabled(True)
         if self.future is not None and self.future.done():
             try:
-                self.output.setPlainText(self.future.result())
-                self.speak.setEnabled(True)
-                if self.scheduled:
+                result=self.future.result()
+                if not self.discard and not self.workspace_locked:
+                    self.output.setPlainText(result)
+                    self.speak.setEnabled(True)
+                    if hasattr(self,"read"):self.read.setEnabled(True)
+                if self.scheduled and not self.discard and not self.workspace_locked:
                     set_setting(self.path, "briefing_last_date", datetime.now().date().isoformat())
-                self.info.setText("Briefing ready · local data and any approved recent weather")
+                self.info.setText("Briefing discarded for privacy lock." if self.discard else "Briefing ready · local data and any approved recent weather")
             except Exception:
                 self.info.setText("Briefing generation failed.")
-                if self.scheduled:
+                if self.scheduled and not self.discard:
                     self.schedule.setChecked(False)
             self.future = None
-            self.generate.setEnabled(True)
-        if self.future is None and self.schedule.isChecked():
+            self.generate.setEnabled(not self.workspace_locked)
+        if not self.workspace_locked and self.future is None and self.schedule.isChecked():
             now = datetime.now()
             time = self.time.time()
             if should_run(now, time.hour(), time.minute(), get_setting(self.path, "briefing_last_date", "")):

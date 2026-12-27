@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicitly approved local spoken briefing playback without overwriting a voice draft. Pause new daily/weekly review, routine/reminder and automation scheduling on privacy lock; discard pending sensitive report output and resume eligible schedules only after unlock. Pending claimed reminders can be reviewed after unlock.
+
 - Record verified 355-test Windows checkpoint, all 11 public feeds, ten newly checked scoped roadmap stages and a durable account-transfer HANDOVER.md with actual remaining work, architecture and verification boundaries.
 
 - Add session-only, opt-in aggregate intelligence count-change review alerts for one selected metric/source with an absolute threshold. Compare newly manually collected timestamps, suppress duplicates, stop on lock and never initiate extra requests or imply events/financial signals.

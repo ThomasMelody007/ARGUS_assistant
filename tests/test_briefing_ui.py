@@ -102,3 +102,33 @@ def test_benchmark_manual_consent_never_scheduled(tmp_path,monkeypatch):
         page.timer.stop()
         page.close()
         runtime.close()
+
+
+def test_briefing_read_approval_and_lock_discards_pending(tmp_path,monkeypatch):
+    from concurrent.futures import Future
+    runtime=Runtime.start(Config(tmp_path))
+    calls=[]
+    page=briefing_ui.BriefingPage(runtime,lambda _:None,read_callback=lambda text:calls.append(text) or "Submitted")
+    try:
+        page.output.setPlainText("Fixture briefing")
+        monkeypatch.setattr(QMessageBox,"question",lambda *_:QMessageBox.StandardButton.No)
+        page.read_current()
+        assert not calls
+        monkeypatch.setattr(QMessageBox,"question",lambda *_:QMessageBox.StandardButton.Yes)
+        page.read_current()
+        assert calls==["Fixture briefing"]
+        page.future=Future()
+        page.future.set_result("Late private result")
+        page.set_workspace_locked(True)
+        page.set_workspace_locked(False)
+        page.poll()
+        assert not page.output.toPlainText()
+        page.set_workspace_locked(True)
+        page.start(scheduled=True)
+        assert page.future is None
+        page.read_current()
+        assert len(calls)==1
+    finally:
+        page.timer.stop()
+        page.close()
+        runtime.close()

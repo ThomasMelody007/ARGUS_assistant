@@ -144,3 +144,25 @@ def test_today_panel_only_loads_on_request_and_clears(tmp_path):
         page.timer.stop()
         page.close()
         runtime.close()
+
+
+def test_local_briefing_speech_does_not_overwrite_voice_draft(tmp_path):
+    from unittest.mock import Mock
+    runtime=Runtime.start(Config(tmp_path))
+    window=MainWindow(runtime)
+    try:
+        page=window.voice_page
+        page.text.setPlainText("Existing voice draft")
+        page.speaker=Mock()
+        page.voice_list=[object()]
+        assert not window.open_voice_text("New briefing")
+        assert "submitted" in window.read_briefing_aloud("New briefing")
+        page.speaker.say.assert_called_once_with("New briefing")
+        assert page.text.toPlainText()=="Existing voice draft"
+        window._locked=True
+        assert "locked" in window.read_briefing_aloud("Private")
+        page.speaker.say.assert_called_once()
+    finally:
+        window._locked=False
+        window.close()
+        runtime.close()

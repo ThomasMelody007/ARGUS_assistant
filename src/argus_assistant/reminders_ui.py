@@ -10,6 +10,7 @@ class RemindersPage(QWidget):
     def __init__(self,runtime,service,notify,routine_service=None,context_callback=None):
         super().__init__()
         self.runtime=runtime
+        self.workspace_locked=False
         self.service=service
         self.notify=notify
         self.context_callback=context_callback
@@ -71,7 +72,11 @@ class RemindersPage(QWidget):
             self.routines_enabled.setEnabled(False)
             self.routine_future=self.runtime.tasks.submit(lambda:self.routine_service().claim_due())
 
+    def set_workspace_locked(self,locked):
+        self.workspace_locked=locked
+
     def check(self):
+        if self.workspace_locked:return
         self.check_routines()
         if self.future is not None and self.future.done():
             try:

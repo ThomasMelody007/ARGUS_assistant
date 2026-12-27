@@ -348,10 +348,12 @@ class MainWindow(QMainWindow):
                 body.addWidget(research_tabs,1)
             elif section == "Daily Briefing":
                 briefing_tabs = AdaptiveTabs()
-                briefing_page = BriefingPage(runtime, self.open_voice_text, graph_previews=self.graph_previews,news_previews=self.news_previews,travel_previews=self.travel_previews)
+                briefing_page = BriefingPage(runtime, self.open_voice_text, graph_previews=self.graph_previews,news_previews=self.news_previews,travel_previews=self.travel_previews,read_callback=self.read_briefing_aloud)
+                self.briefing_page=briefing_page
                 briefing_tabs.addTab(briefing_page, "Daily briefing")
                 briefing_tabs.addTab(BriefingHistoryPage(runtime, briefing_page.output.toPlainText), "Local history")
-                briefing_tabs.addTab(WeeklyReviewPage(runtime), "Weekly review")
+                self.weekly_review_page=WeeklyReviewPage(runtime)
+                briefing_tabs.addTab(self.weekly_review_page, "Weekly review")
                 briefing_tabs.addTab(NewsPage(runtime,self.news_previews),"Official news")
                 briefing_tabs.addTab(TravelPage(runtime,self.travel_previews),"Travel")
                 body.addWidget(briefing_tabs, 1)
@@ -377,7 +379,8 @@ class MainWindow(QMainWindow):
                 planner_tabs.addTab(PlannerPage(runtime, "note"), "Personal notes")
                 planner_tabs.addTab(HabitsPage(runtime), "Habits")
                 planner_tabs.addTab(GoalsPage(runtime,context_callback=self.use_saved_context), "Goals")
-                planner_tabs.addTab(RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify,context_callback=self.use_saved_context), "Reminders")
+                self.reminders_page=RemindersPage(runtime, lambda: Planner(runtime.config.root / "planner.db", Credentials()), self.notify,context_callback=self.use_saved_context)
+                planner_tabs.addTab(self.reminders_page, "Reminders")
                 body.addWidget(planner_tabs, 1)
             elif section == "System":
                 system_tabs = AdaptiveTabs()
@@ -594,6 +597,7 @@ class MainWindow(QMainWindow):
         self.today_panel.clear()
         self.intelligence_page.clear_watch()
         self.agents_page.set_workspace_locked(True)
+        for scheduled_page in (self.briefing_page,self.weekly_review_page,self.reminders_page,self.automation_page):scheduled_page.set_workspace_locked(True)
         for page in self.graph_pages:page.clear()
         if hasattr(self,"finance_insights_page"):self.finance_insights_page.pause_alerts()
         self.statusBar().clearMessage()
@@ -609,6 +613,7 @@ class MainWindow(QMainWindow):
     def unlock_workspace(self):
         self._locked=False
         self.agents_page.set_workspace_locked(False)
+        for scheduled_page in (self.briefing_page,self.weekly_review_page,self.reminders_page,self.automation_page):scheduled_page.set_workspace_locked(False)
         if self.voice_page is not None:
             self.voice_page.set_workspace_locked(False)
         self.centralWidget().show()
@@ -651,10 +656,32 @@ class MainWindow(QMainWindow):
         self.dashboard_cards[key].setVisible(checked)
         self.statusBar().showMessage("Dashboard preferences saved", 3000)
 
-    def open_voice_text(self, text):
-        if self.voice_page is not None:
-            self.voice_page.text.setPlainText(text)
-            self.open_section("Voice Assistant")
+    def open_voice_text(self,text):
+        page=self.voice_page
+        if self._locked or page is None or page.future is not None:return False
+        existing=page.text.toPlainText()
+        if existing.strip() and existing!=text:
+            self.statusBar().showMessage("Voice draft retained. Clear it before loading a briefing.",10000)
+            return False
+        page.text.setPlainText(text)
+        self.open_section("Voice Assistant")
+        return True
+
+    def read_briefing_aloud(self,text):
+        page=self.voice_page
+        if self._locked or page is None or page.future is not None or page.session_dialog is not None or getattr(page,"speaking",False):
+            return "Voice output busy or workspace locked."
+        if not isinstance(text,str) or not text.strip():return "No briefing available."
+        if len(text)>10000:return "Briefing exceeds local speech limit. Open in voice assistant to select a shorter excerpt."
+        if page.speaker is None:page.enable_speech()
+        if page.speaker is None or not getattr(page,"voice_list",[]):
+            return "Local Windows speech unavailable. Check installed SAPI voices."
+        try:
+            page.speaker.setRate(page.rate.value()/10)
+            page.speaker.setVolume(page.volume.value()/100)
+            page.speaker.say(text)
+            return "Briefing submitted to local Windows speech. Stop speech in Voice Assistant."
+        except Exception:return "Local speech output unavailable."
 
     def review_voice_utility(self,name):
         if self._locked:return "Workspace locked; no command executed."
