@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record verified 355-test Windows checkpoint, all 11 public feeds, ten newly checked scoped roadmap stages and a durable account-transfer HANDOVER.md with actual remaining work, architecture and verification boundaries.
+
 - Add session-only, opt-in aggregate intelligence count-change review alerts for one selected metric/source with an absolute threshold. Compare newly manually collected timestamps, suppress duplicates, stop on lock and never initiate extra requests or imply events/financial signals.
 
 - Add optional TrueLayer Data v3 authorised balance preview (sandbox default, separately selected production), requiring pre-existing provider consent, data-scoped short-lived token and connection/account IDs. Fixed GET-only transport, precise minor units, separate current/available/overdraft, bounded response, no credential retention or ledger changes. Live account verification and transaction sync remain open.

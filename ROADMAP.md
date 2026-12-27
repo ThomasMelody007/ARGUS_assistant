@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [52153177306](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52153177306) passed 333 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [52185573861](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52185573861) passed 355 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -175,7 +175,7 @@ Develop the JARVIS-inspired voice assistant.
 - [x] Stage 9 — Voice speed and volume controls.
 - [ ] Stage 10 — Voice selection.
 - [x] Stage 11 — Listening and speaking indicators.
-- [ ] Stage 12 — Animated voice visualisation.
+- [x] Stage 12 — Animated voice visualisation. (Actual state-driven recognition/speech/local-AI core; Windows fixture verified.)
 - [ ] Stage 13 — Optional microphone and camera integration.
 - [x] Stage 14 — Voice privacy controls.
 - [ ] Stage 15 — Voice latency and reliability testing.
@@ -344,7 +344,7 @@ Develop the personal finance dashboard.
 - [x] Stage 3 — Manual transaction entry.
 - [x] Stage 4 — Bank statement imports.
 - [x] Stage 5 — Duplicate transaction detection.
-- [ ] Stage 6 — Authorised banking provider integration.
+- [ ] Stage 6 — Authorised banking provider integration. (TrueLayer Data v3 manually authorised balance preview implemented; real connection, credentials, consent and sync remain open.)
 - [x] Stage 7 — Multiple bank account support.
 - [ ] Stage 8 — Account balances and transaction synchronisation.
 - [x] Stage 9 — Automatic spending categorisation.
@@ -413,8 +413,8 @@ Integrate global situational awareness into ARGUS Assistant.
 - [x] Stage 3 — Hosted OSIRIS support.
 - [ ] Stage 4 — Self-hosted OSIRIS support.
 - [x] Stage 5 — Intelligence collection and normalisation.
-- [ ] Stage 6 — Interactive global intelligence map.
-- [ ] Stage 7 — Intelligence layer controls.
+- [x] Stage 6 — Interactive global intelligence map. (Native USGS/GDACS maps and globe mode; broader OSIRIS map remains external.)
+- [x] Stage 7 — Intelligence layer controls. (Native magnitude and natural-hazard controls; broader OSIRIS layers remain external.)
 - [x] Stage 8 — Aggregate aviation intelligence.
 - [x] Stage 9 — Maritime and shipping intelligence.
 - [ ] Stage 10 — Port congestion monitoring.
@@ -423,11 +423,11 @@ Integrate global situational awareness into ARGUS Assistant.
 - [x] Stage 13 — Severe weather intelligence.
 - [ ] Stage 14 — Geopolitical event monitoring.
 - [ ] Stage 15 — International news intelligence.
-- [ ] Stage 16 — Cyber threat intelligence.
+- [ ] Stage 16 — Cyber threat intelligence. (Actual CISA KEV counts, searchable remediation catalogue verified; broader threat intelligence remains open.)
 - [ ] Stage 17 — Global supply chain intelligence.
 - [ ] Stage 18 — Energy and commodity intelligence.
 - [x] Stage 19 — Historical intelligence storage.
-- [ ] Stage 20 — Intelligence notifications.
+- [ ] Stage 20 — Intelligence notifications. (Session source-count threshold watch implemented; latest verification pending.)
 - [x] Stage 21 — Global intelligence briefing integration.
 - [ ] Stage 22 — Data licensing, freshness and reliability testing.
 
@@ -539,7 +539,7 @@ Develop the advanced agent orchestration system.
 - [ ] Stage 16 — Document Agent.
 - [ ] Stage 17 — Automation Agent.
 - [ ] Stage 18 — Automatic agent routing.
-- [ ] Stage 19 — Multi-agent collaboration.
+- [x] Stage 19 — Multi-agent collaboration. (Bounded separately approved local specialist reports and explicit local AI synthesis draft; autonomous multi-model collaboration remains open.)
 - [x] Stage 20 — Background task processing.
 - [ ] Stage 21 — Scheduled agent execution.
 - [x] Stage 22 — Agent activity dashboard.
@@ -560,10 +560,10 @@ Develop an expandable skills ecosystem.
 
 - [x] Stage 1 — Skills architecture.
 - [x] Stage 2 — Skill manifest format.
-- [ ] Stage 3 — Developer SDK.
+- [x] Stage 3 — Developer SDK. (Declarative JSON schema and validation CLI only.)
 - [ ] Stage 4 — Custom Python skill support.
 - [x] Stage 5 — Skill discovery and registration.
-- [ ] Stage 6 — Marketplace interface.
+- [x] Stage 6 — Marketplace interface. (Local/bundled catalogue and review, activation and export; no online marketplace.)
 - [ ] Stage 7 — Public skills catalogue.
 - [x] Stage 8 — Skill installation and removal.
 - [ ] Stage 9 — Dependency management.
@@ -572,7 +572,7 @@ Develop an expandable skills ecosystem.
 - [ ] Stage 12 — Isolated skill execution.
 - [ ] Stage 13 — Skill security verification.
 - [ ] Stage 14 — Community extension support.
-- [ ] Stage 15 — Custom automation builder.
+- [x] Stage 15 — Custom automation builder. (Bounded local read-only declarative steps.)
 - [x] Stage 16 — Example skills.
 - [x] Stage 17 — Developer and API documentation.
 - [ ] Stage 18 — Marketplace security testing.
@@ -595,19 +595,19 @@ Review and strengthen security across the entire application.
 - [ ] Stage 4 — Credential storage review.
 - [x] Stage 5 — Application lock.
 - [ ] Stage 6 — Optional Windows Hello authentication.
-- [ ] Stage 7 — Microphone and camera privacy dashboard.
+- [x] Stage 7 — Microphone and camera privacy dashboard. (Independent permissions and stop/review, one-shot camera fixture; physical verification pending.)
 - [ ] Stage 8 — Agent permission review.
 - [ ] Stage 9 — Cloud processing consent review.
 - [x] Stage 10 — Offline privacy mode.
 - [x] Stage 11 — Activity and audit log interface.
-- [ ] Stage 12 — Data export and deletion review.
+- [x] Stage 12 — Data export and deletion review. (Approved per-store record inventory and logical deletion, backup/export; no forensic wipe.)
 - [ ] Stage 13 — Prompt injection protection testing.
 - [ ] Stage 14 — Third-party extension isolation testing.
 - [ ] Stage 15 — Financial data protection review.
 - [ ] Stage 16 — External API security review.
 - [x] Stage 17 — Dependency vulnerability scanning.
 - [x] Stage 18 — Sensitive action confirmation testing.
-- [ ] Stage 19 — Backup and recovery verification.
+- [x] Stage 19 — Backup and recovery verification. (Archive authentication, separate-folder recovery and existing vault-key compatibility fixtures; physical migration open.)
 - [ ] Stage 20 — Security defect remediation.
 
 ### Completion requirements
