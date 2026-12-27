@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Diagnose failed native window-close test using a genuine isolated Win32 window instead of Qt platform-dependent visibility, verifying HWND ownership and visibility before closing. No failing test suppressed.
+
 - Add explicit read-only Core Audio diagnostic in Windows CI and packaged executable smoke mode. Verify dependency import separately from physical endpoint availability; no device setting is changed. Windows UI/build passed 194 tests, dependency audit passed separately.
 
 - Add real Windows native-window closure regression: create a separate temporary Qt test process, post a normal close request only to its visible window, and verify clean child exit. No personal applications are touched.

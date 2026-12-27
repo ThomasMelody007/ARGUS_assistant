@@ -61,28 +61,59 @@ class ComputerTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ready=Path(tmp)/"ready"
             script=r"""
-import sys
+import ctypes as c
+from ctypes import wintypes as w
+import sys,time
 from pathlib import Path
-from PySide6.QtWidgets import QApplication,QWidget
-from PySide6.QtCore import QTimer
-app=QApplication([])
-window=QWidget()
-window.setWindowTitle("ARGUS isolated test window")
-window.resize(200,100)
-window.show()
-QTimer.singleShot(0,lambda:Path(sys.argv[1]).write_text("ready"))
-sys.exit(app.exec())
+user=c.WinDLL("user32",use_last_error=True)
+user.CreateWindowExW.argtypes=[w.DWORD,w.LPCWSTR,w.LPCWSTR,w.DWORD,c.c_int,c.c_int,c.c_int,c.c_int,w.HWND,w.HMENU,w.HINSTANCE,c.c_void_p]
+user.CreateWindowExW.restype=w.HWND
+user.IsWindow.argtypes=[w.HWND]
+user.IsWindow.restype=w.BOOL
+user.IsWindowVisible.argtypes=[w.HWND]
+user.IsWindowVisible.restype=w.BOOL
+user.PeekMessageW.argtypes=[c.POINTER(w.MSG),w.HWND,w.UINT,w.UINT,w.UINT]
+user.PeekMessageW.restype=w.BOOL
+user.TranslateMessage.argtypes=[c.POINTER(w.MSG)]
+user.DispatchMessageW.argtypes=[c.POINTER(w.MSG)]
+user.DispatchMessageW.restype=c.c_ssize_t
+# Built-in native top-level class: no Qt platform-plugin visibility/owner ambiguity.
+hwnd=user.CreateWindowExW(0,"STATIC","ARGUS isolated test window",0x10CF0000,40,40,200,100,None,None,None,None)
+if not hwnd or not user.IsWindowVisible(hwnd):
+    raise c.WinError(c.get_last_error())
+Path(sys.argv[1]).write_text(str(hwnd))
+msg=w.MSG()
+deadline=time.monotonic()+30
+while user.IsWindow(hwnd) and time.monotonic()<deadline:
+    while user.PeekMessageW(c.byref(msg),None,0,0,1):
+        user.TranslateMessage(c.byref(msg))
+        user.DispatchMessageW(c.byref(msg))
+    time.sleep(.02)
+sys.exit(1 if user.IsWindow(hwnd) else 0)
 """
             child=subprocess.Popen([sys.executable,"-c",script,str(ready)],
-                                   env=dict(os.environ,QT_QPA_PLATFORM="windows"),
+                                   env=os.environ.copy(),
                                    stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
             try:
                 deadline=time.monotonic()+15
                 while not ready.exists() and child.poll() is None and time.monotonic()<deadline:
                     time.sleep(.05)
-                self.assertTrue(ready.exists(),"Isolated native Qt window did not start.")
+                self.assertTrue(ready.exists(),"Isolated native Win32 window did not start.")
                 self.assertIsNone(child.poll())
-                self.assertGreater(_close_visible_windows(child),0)
+                # Wait for a complete native window, not merely a Qt event-loop marker.
+                hwnd=int(ready.read_text())
+                import ctypes
+                from ctypes import wintypes as w
+                user=ctypes.WinDLL("user32",use_last_error=True)
+                user.IsWindowVisible.argtypes=[w.HWND]
+                user.IsWindowVisible.restype=w.BOOL
+                user.GetWindowThreadProcessId.argtypes=[w.HWND,ctypes.POINTER(w.DWORD)]
+                user.GetWindowThreadProcessId.restype=w.DWORD
+                pid=w.DWORD()
+                user.GetWindowThreadProcessId(hwnd,ctypes.byref(pid))
+                self.assertEqual(pid.value,child.pid,"Native fixture window owner mismatch.")
+                self.assertTrue(user.IsWindowVisible(hwnd),"Native test window is not visible to parent.")
+                self.assertGreater(_close_visible_windows(child),0,"Visible native window was not found or close message denied.")
                 self.assertEqual(child.wait(timeout=10),0)
             finally:
                 if child.poll() is None:
