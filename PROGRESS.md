@@ -232,3 +232,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added lazy local EML reader in Email with background bounded parsing, unverified headers and plaintext display, optional local summary/reply draft and explicit excerpt confirmation. Dedicated real EML UI regression queued. No archive or mailbox connection is created.
 
 - Windows 52115611839 (257), 52115808134 (258), 52115914958 (259), 52116105045 (261) and 52116166831 (262) passed full builds including benchmark briefing, new fixed specialists and public GitHub viewer. Actual unauthenticated GitHub metadata verified in ten-job live runs 52116105012/52116287866. Extended isolated AI smoke using synthetic EML summary prompt, no actual mail data or accuracy assertion.
+
+- Added docs/github-integration.md and README guidance for public and authorized GitHub metadata access, least-privilege selection, credential storage and verification limitations. No user token needed for public provider.

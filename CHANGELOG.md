@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Document read-only public/authorized GitHub workflows, metadata-only PAT permissions, local vault handling, individual consent, actual public verification and missing private live verification.
+
 - Extend actual network-isolated local AI smoke with synthetic email-summary prompt. Verify inference only, not semantic accuracy or mailbox connectivity.
 
 - Expose lazy local EML reader and individually reviewed editable summary/reply draft handoff; preserve existing unsent chat and never automatically store or send the selected email.

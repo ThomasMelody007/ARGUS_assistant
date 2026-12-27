@@ -31,17 +31,17 @@ The build also includes optional user-level PowerShell installation/removal scri
 | AI Chat | Local Ollama discovery/streaming, opt-in task-based routing, encrypted local archives, optional single-prompt cloud and explicit local context |
 | Voice | Optional Vosk WAV transcription/recording, Windows SAPI speech and manual handoff |
 | Dashboard/System | Themes, quick access, live system CPU/RAM/storage/network metrics and NVIDIA telemetry and native DXGI adapter inventory; approved Windows utilities, user-selected application launches, guarded close requests, native Settings shortcuts, optional physical endpoint volume controls, process listing and scoped file actions |
-| Email drafts | Encrypted local draft editor and optional local AI prompt handoff; no mailbox or sending |
+| Email | Encrypted local draft editor, selected local EML plaintext preview and reviewed local AI summary/reply prompt handoff; no mailbox, remote images, attachment extraction or sending |
 | Calendar/Tasks | Encrypted events, weekly timetable, tasks, university assignments, personal goals, notes, daily habits, bounded timed ICS recurrence import, opt-in task reminders and encrypted one-time/weekly in-app alarms (while running) |
 | Daily Briefing | Local calendar, timetable, due tasks/assignments and system summary; approved recent weather and manual finance summaries; optional last-stored intelligence counts and economic releases; daily generation while app stays open; explicitly saved encrypted history; local weekly review with opt-in Sunday evening schedule |
 | Memory | Encrypted user-managed records, keyword search, live-verified local embeddings with opt-in encrypted vector index, explicit typed response preferences and local draft handoff, edit, export and deletion |
 | Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets, saving goals, estimated recurring outflows, opt-in categorisation, unusual payment review, recorded cash flow and combined valuation snapshots |
 | Investments | Manual holdings, manual or explicitly saved public crypto quotes, valuations, P&L, watchlists, dividends, manual price history, allocations, mathematical projections, descriptive concentration and hypothetical asset-type price changes |
 | Research | Selected-file PDF/Word/Excel/text extraction, cited evidence reports and explicitly saved encrypted local evidence history, source-date metadata review, local embeddings, optional public web research and local summary drafts |
-| Coding | Read-only bounded source inventory, static Python analysis, local project/environment overview, confirmed new Python starter creation, local AI coding drafts, read-only Git status, approved trusted-project unittest/pytest execution |
+| Coding | Read-only bounded source inventory, static Python analysis, local project/environment overview, confirmed new Python starter creation, local AI coding drafts, read-only local Git status/public and authorized GitHub metadata, approved trusted-project unittest/pytest execution |
 | Global Intelligence | OSIRIS aggregate API adapter, USGS earthquake, GDACS multi-hazard and CISA KEV public aggregate feeds, attributed Met Office warning RSS and NOAA observed planetary Kp, source-filtered observation history dialog, external map link, official UK ONS economic release snapshots and historical CSV alignment/export and forecast benchmark with empirical calibration, anomaly and aligned market-return correlation research, and opt-in encrypted historical benchmark summaries |
 | Integrations | ARGUS System telemetry export import; proposed aggregate schemas for other ARGUS products |
-| Agents/Automations | Fixed local summaries, deterministic specialist suggestions, individual sensitive-action consent, allowlisted daily system summary |
+| Agents/Automations | Fixed local summaries including saved evidence, historical benchmark and defensive CISA catalog, deterministic specialist suggestions, individual sensitive-action consent, allowlisted daily system summary |
 | Skills Marketplace | Local declarative manifest installation/removal; no downloaded executable extensions |
 | Settings | Theme, card visibility, provider privacy gate, optional screen-privacy PIN, local activity and private backup export, verification and recovery extraction to a new folder |
 
@@ -58,6 +58,7 @@ If you need a Python-free launch, download the `ARGUS-Assistant-Windows` artifac
 - **Cloud OpenAI:** supply your own supported API credentials and model ID.
   Enable optional external providers in Settings first. Every prompt requires explicit approval. API usage may incur separate costs.
   See [Cloud AI](docs/cloud-ai.md).
+- **GitHub:** public repository metadata works without a token; optional read-only authorized metadata uses a user-supplied fine-grained token in Windows Credential Manager. See [GitHub integration](docs/github-integration.md). Private live access remains unverified.
 - **Voice:** optional dependencies and an offline Vosk model are required for
   recording/transcription. Real audio devices and speech recognition accuracy
   need physical-device verification.
