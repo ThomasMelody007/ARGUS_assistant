@@ -36,6 +36,19 @@ def test_navigation_and_theme(tmp_path):
         window.resize(950,650)
         app.processEvents()
         assert send.mapTo(viewport,QPoint(0,0)).y()+send.height() <= viewport.height()
+        window.chat_page.prompt.setPlainText("Existing unsent question")
+        assert window.use_voice_text("New draft") is False
+        assert window.chat_page.prompt.toPlainText()=="Existing unsent question"
+        window.chat_page.prompt.clear()
+        assert window.use_voice_text("New draft") is True
+        assert window.chat_page.prompt.toPlainText()=="New draft"
+        assert not window.chat_page.history
+        window.chat_page.busy=True
+        try:
+            assert window.use_voice_text("Another draft") is False
+            assert window.chat_page.prompt.toPlainText()=="New draft"
+        finally:
+            window.chat_page.busy=False
     finally:
         window.close()
         runtime.close()

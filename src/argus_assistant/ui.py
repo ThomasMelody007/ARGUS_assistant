@@ -536,10 +536,25 @@ class MainWindow(QMainWindow):
         return latest["content"] if latest["role"]=="assistant" else None
 
     def use_voice_text(self, text):
-        if self.chat_page is not None:
-            self.ai_tabs.setCurrentIndex(0)
-            self.chat_page.prompt.setPlainText(text)
-            self.open_section("AI Chat")
+        # Shared passive handoff from voice, coding, research, memory and email.
+        # Never overwrite a different unsent message or submit automatically.
+        chat=self.chat_page
+        if self._locked or chat is None:return False
+        self.ai_tabs.setCurrentIndex(0)
+        self.open_section("AI Chat")
+        if chat.busy:
+            chat.status.setText("Wait for the current local AI response; incoming draft was not copied.")
+            return False
+        if not isinstance(text,str) or len(text)>8000:
+            chat.status.setText("Incoming draft exceeds local AI prompt limits; nothing was changed.")
+            return False
+        existing=chat.prompt.toPlainText()
+        if existing.strip() and existing!=text:
+            chat.status.setText("Existing unsent draft retained. Clear or send it before preparing another.")
+            return False
+        chat.prompt.setPlainText(text)
+        chat.status.setText("Draft prepared for review. Nothing has been sent.")
+        return True
 
     def resizeEvent(self,event):
         super().resizeEvent(event)

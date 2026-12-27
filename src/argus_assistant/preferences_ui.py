@@ -53,5 +53,7 @@ class PreferencesDialog(QDialog):
             self.status.setText("Choose a preference first.")
             return
         if self.callback and QMessageBox.question(self,"Review in local chat","Copy the current selections into an editable local chat prompt? Nothing is sent automatically.")==QMessageBox.StandardButton.Yes:
-            self.callback(prompt)
-            self.accept()
+            if self.callback(prompt) is not False:
+                self.accept()
+            else:
+                self.status.setText("Local chat could not accept a new draft. Existing drafts are preserved.")

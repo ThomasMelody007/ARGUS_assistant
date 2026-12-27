@@ -166,3 +166,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added bounded static project analysis over selected inventory. Counts languages and reports Python syntax issues while showing file/byte omissions. Two real temporary-project backend tests passed, including proof that source is not executed. Desktop report pending.
 
 - Added lazy read-only project overview dialog with background scan and plaintext bounded report; dedicated Qt regression queued. Closing the dialog stops polling, not an already-running bounded read-only scan.
+
+- Full available local unittest collection ran 167 tests (162 passed, 5 expected Windows/dependency skips; 35 dependency-limited modules reserved for CI). Fixed shared passive chat handoff across voice, research, memory, coding and email to preserve an existing different draft, decline while busy or locked and respect prompt bounds. Windows navigation regression expanded.

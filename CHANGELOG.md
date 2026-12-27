@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Protect existing unsent local AI drafts across passive handoffs from other tools; refuse handoff while busy/locked and require explicit Send.
+
 - Expose a lazy static project report dialog with asynchronous local scan and plaintext diagnostics.
 
 - Add bounded read-only project overview with language counts, static Python syntax diagnostics, omitted/unavailable file counts and a 2 MiB / 100-file analysis limit. No source code execution.
