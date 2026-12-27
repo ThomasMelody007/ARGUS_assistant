@@ -1,5 +1,5 @@
 from PySide6.QtCore import QTimer, Qt
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFileDialog, QPlainTextEdit, QListWidget, QListWidgetItem
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QPushButton, QFileDialog, QPlainTextEdit, QListWidget, QListWidgetItem, QInputDialog, QMessageBox
 from .coding import inventory, read_source, python_analysis
 from pathlib import Path
 
@@ -18,7 +18,12 @@ class CodingPage(QWidget):
         layout.addWidget(self.info)
         self.open = QPushButton("Open project")
         self.open.clicked.connect(self.select_project)
-        layout.addWidget(self.open)
+        row=QHBoxLayout()
+        row.addWidget(self.open)
+        self.create=QPushButton("Create Python project")
+        self.create.clicked.connect(self.create_project)
+        row.addWidget(self.create)
+        layout.addLayout(row)
         self.files = QListWidget()
         self.files.setAccessibleName("Project source files")
         self.files.currentItemChanged.connect(self.select_file)
@@ -52,22 +57,48 @@ class CodingPage(QWidget):
         dialog.exec()
         dialog.deleteLater()
 
-    def select_project(self):
-        if self.future is not None:
+    def create_project(self):
+        if self.future is not None:return
+        from .project_scaffold import preview_project,create_project
+        parent=QFileDialog.getExistingDirectory(self,"Choose parent folder for new project")
+        if not parent:return
+        name,ok=QInputDialog.getText(self,"New Python project","Project folder name:")
+        if not ok:return
+        try:target,files=preview_project(parent,name)
+        except (ValueError,OSError) as exc:
+            self.info.setText(f"Cannot create project: {exc}")
             return
-        directory = QFileDialog.getExistingDirectory(self, "Select approved project folder")
-        if directory:
-            self.root = directory
-            self.files.clear()
-            self.preview.clear()
-            self.selected=None
-            self.review.setEnabled(False)
-            self.syntax.setEnabled(False)
-            self.open.setEnabled(False)
-            self.tests.setEnabled(False)
-            self.info.setText("Inspecting selected project…")
-            self.future = self.runtime.tasks.submit(inventory, directory)
-            self.timer.start()
+        box=QMessageBox(self)
+        box.setWindowTitle("Approve new project creation")
+        box.setTextFormat(Qt.TextFormat.PlainText)
+        box.setText(f"Create new folder {target} and these four starter files?\n\n"+"\n".join(files)+"\n\nNo existing files will be overwritten. Nothing will be executed, installed or pushed.")
+        box.setStandardButtons(QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No)
+        box.setDefaultButton(QMessageBox.StandardButton.No)
+        if box.exec()!=QMessageBox.StandardButton.Yes:return
+        try:created=create_project(parent,name,approved=True)
+        except (ValueError,OSError) as exc:
+            self.info.setText(f"Project creation did not complete. Inspect any newly created folder; nothing was deleted. {exc}")
+            return
+        self.inspect_project(str(created))
+
+    def select_project(self):
+        if self.future is not None:return
+        directory=QFileDialog.getExistingDirectory(self,"Select approved project folder")
+        if directory:self.inspect_project(directory)
+
+    def inspect_project(self,directory):
+        self.root=directory
+        self.files.clear()
+        self.preview.clear()
+        self.selected=None
+        self.review.setEnabled(False)
+        self.syntax.setEnabled(False)
+        self.open.setEnabled(False)
+        self.create.setEnabled(False)
+        self.tests.setEnabled(False)
+        self.info.setText("Inspecting selected project…")
+        self.future=self.runtime.tasks.submit(inventory,directory)
+        self.timer.start()
 
     def poll(self):
         if self.future is not None and self.future.done():
@@ -88,6 +119,7 @@ class CodingPage(QWidget):
             self.future = None
             self.timer.stop()
             self.open.setEnabled(True)
+            self.create.setEnabled(True)
 
     def select_file(self, item, previous=None):
         if item is None:
