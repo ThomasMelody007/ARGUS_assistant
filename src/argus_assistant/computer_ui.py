@@ -43,6 +43,9 @@ class ComputerPage(QWidget):
         volume=QPushButton('Control default output volume')
         volume.clicked.connect(self.volume)
         layout.addWidget(volume)
+        power=QPushButton("Review or change Windows power plan")
+        power.clicked.connect(self.power_plan)
+        layout.addWidget(power)
         self.url=QLineEdit()
         self.url.setPlaceholderText("https://example.com")
         layout.addWidget(self.url)
@@ -86,6 +89,12 @@ class ComputerPage(QWidget):
 
     def volume(self):
         dialog=VolumeDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def power_plan(self):
+        from .power_plans_ui import PowerPlanDialog
+        dialog=PowerPlanDialog(self.runtime,self)
         dialog.exec()
         dialog.deleteLater()
 

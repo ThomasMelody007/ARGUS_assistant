@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add lazy Windows power plan dialog with explicit plan change confirmation, active plan readback and clear unverified state. Group implementation work and defer broad repeated testing per user request.
+
 - Add fixed Windows powercfg existing-plan discovery and individually approved active-plan selection, with stale-current guard, no-op for current selection and readback verification. No plan creation, deletion or automatic settings change.
 
 - Harden briefing weather date/freshness handling centrally: UTC model and forecast-day labels, source attribution, reject mismatched days and invalid extrema, omit stale/future retrieval times. Add real encrypted calendar/timetable briefing fixture.

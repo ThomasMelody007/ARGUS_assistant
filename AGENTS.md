@@ -33,3 +33,7 @@ Read SPECIFICATION.md, ROADMAP.md and PROGRESS.md before changing code. Implemen
 - For settings-dependent UI regressions, use the real isolated Config database
   setters instead of monkeypatching a frozen Config instance. Keep approval
   and denied-state assertions intact.
+
+## Implementation-first continuation
+
+The user requested fewer repeated tests to conserve usage. Batch related feature work, run short targeted checks and syntax verification at commits, preserve all regression tests and automatic CI, and defer broad verification/release audit until the core is implemented. Never count pending or fixture-only checks as live or physical verification.
