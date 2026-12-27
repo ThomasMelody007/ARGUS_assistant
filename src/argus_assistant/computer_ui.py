@@ -55,6 +55,9 @@ class ComputerPage(QWidget):
         self.refresh=QPushButton("List running processes")
         self.refresh.clicked.connect(self.start)
         layout.addWidget(self.refresh)
+        review=QPushButton("Review running applications / normal close")
+        review.clicked.connect(self.review_processes)
+        layout.addWidget(review)
         self.output=QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output,1)
@@ -86,6 +89,12 @@ class ComputerPage(QWidget):
             self.status.setText(f"Close requested for {count} window(s). The application may ask to save work." if count else "No closable window belonging to an ARGUS-launched instance. Close it manually.")
         except Exception:
             self.status.setText("Normal close unavailable. No process was forcibly terminated.")
+
+    def review_processes(self):
+        from .process_review_ui import ProcessReviewDialog
+        dialog=ProcessReviewDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def volume(self):
         dialog=VolumeDialog(self.runtime,self)

@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add current-user/current-session running application review and explicitly approved normal window-close requests, rechecking process creation time and ownership before use. No forced termination; unavailable or changed processes are rejected.
+
 - Add explicit encrypted model-bound document embedding reuse, cache invalidation on changed excerpts/model, and a clear action. Original documents and query text are not retained in the vector cache. Protect cache-only databases against missing-key replacement. Preserve archival of irregular or long-cadence research windows without claiming benchmark comparability.
 
 - Add an original native seismic intelligence map with bundled public-domain Natural Earth land polygons, opt-in USGS events, selectable magnitude layers, visible counts, zoom/pan and event details. No remote tiles or invented points; broader OSIRIS layers remain external.
