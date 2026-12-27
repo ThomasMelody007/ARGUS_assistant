@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicitly approved backup key-compatibility checks for both archive formats, authenticating recognised archived records with existing vault keys without displaying plaintext, creating keys or modifying active data. Report missing keys, damage/mismatch and bounded partial checks.
+
 - Add opt-in defensive CISA KEV catalogue lookup with local CVE/vendor/product filtering, official remediation guidance and source dates, bounded result display and no device scanning or external search-term submission. Expand actual public smoke to verify remediation metadata.
 
 - Add separately approved local AI synthesis drafts from completed specialist reports, with bounded evidence, explicit untrusted-data instructions and no automatic model submission. Cancel and clear specialist reports on privacy lock.

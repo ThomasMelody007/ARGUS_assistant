@@ -1,5 +1,5 @@
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QFileDialog,QMessageBox,QInputDialog,QLineEdit
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QFileDialog,QMessageBox,QInputDialog,QLineEdit,QDialog,QPlainTextEdit
 from .backup import create_backup, verify_backup, restore_to_new_folder
 from .encrypted_backup import create_encrypted_backup,verify_encrypted_backup,restore_encrypted_backup
 
@@ -22,6 +22,9 @@ class BackupPage(QWidget):
         self.verify_button=QPushButton("Verify existing backup")
         self.verify_button.clicked.connect(self.verify)
         layout.addWidget(self.verify_button)
+        self.audit_button=QPushButton("Check backup against original vault keys")
+        self.audit_button.clicked.connect(self.audit)
+        layout.addWidget(self.audit_button)
         self.restore_button=QPushButton("Extract verified recovery to new folder")
         self.restore_button.clicked.connect(self.restore)
         layout.addWidget(self.restore_button)
@@ -39,6 +42,7 @@ class BackupPage(QWidget):
             return
         self.button.setEnabled(False)
         self.encrypted_button.setEnabled(False)
+        self.audit_button.setEnabled(False)
         self.verify_button.setEnabled(False)
         self.operation="backup"
         self.restore_button.setEnabled(False)
@@ -66,7 +70,7 @@ class BackupPage(QWidget):
         password=self.passphrase(confirm=True)
         if password is None:return
         self.operation="encrypted"
-        for button in (self.button,self.encrypted_button,self.verify_button,self.restore_button):button.setEnabled(False)
+        for button in (self.button,self.encrypted_button,self.verify_button,self.restore_button,self.audit_button):button.setEnabled(False)
         self.info.setText("Creating password-encrypted backup… Original vault keys remain required.")
         self.future=self.runtime.tasks.submit(create_encrypted_backup,self.runtime.config.root,path,password)
         self.timer.start()
@@ -78,11 +82,49 @@ class BackupPage(QWidget):
         encrypted=path.lower().endswith(".argusbackup")
         password=self.passphrase() if encrypted else None
         if encrypted and password is None:return
-        for button in (self.button,self.encrypted_button,self.verify_button,self.restore_button):button.setEnabled(False)
+        for button in (self.button,self.encrypted_button,self.verify_button,self.restore_button,self.audit_button):button.setEnabled(False)
         self.operation="verify"
         self.info.setText("Checking authentication where applicable, archive structure and database consistency…")
         self.future=self.runtime.tasks.submit(verify_encrypted_backup,path,password) if encrypted else self.runtime.tasks.submit(verify_backup,path)
         self.timer.start()
+
+    def audit(self):
+        if self.future is not None:return
+        path,_=QFileDialog.getOpenFileName(self,"Select your ARGUS backup","","Backups (*.zip *.argusbackup)")
+        if not path:return
+        encrypted=path.lower().endswith(".argusbackup")
+        password=self.passphrase() if encrypted else None
+        if encrypted and password is None:return
+        if QMessageBox.question(self,"Approve vault compatibility check",
+            "Read the selected backup and existing local ARGUS vault keys to authenticate protected records? No plaintext, key or record content is displayed or exported. No active data is replaced.",
+            QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        self.operation="audit"
+        for button in (self.button,self.encrypted_button,self.verify_button,self.restore_button,self.audit_button):button.setEnabled(False)
+        self.info.setText("Checking archive authentication against existing local keys…")
+        def work():
+            from .security import Credentials
+            from .recovery_audit import audit_recovery
+            return audit_recovery(path,Credentials(),approved=True,password=password)
+        self.future=self.runtime.tasks.submit(work)
+        self.timer.start()
+
+    def show_audit(self,results):
+        dialog=QDialog(self)
+        dialog.setWindowTitle("ARGUS · Backup key compatibility")
+        dialog.resize(640,440)
+        layout=QVBoxLayout(dialog)
+        note=QLabel("Authentication checks existing archived ciphertext only. This is not an active restore, a schema migration, a complete recovery guarantee or an export of keys.")
+        note.setWordWrap(True)
+        layout.addWidget(note)
+        output=QPlainTextEdit()
+        output.setReadOnly(True)
+        output.setPlainText("\n".join(f"{row.database}: {row.status} · {row.authenticated} authenticated" for row in results))
+        layout.addWidget(output,1)
+        close=QPushButton("Close")
+        close.clicked.connect(dialog.accept)
+        layout.addWidget(close)
+        dialog.exec()
+        dialog.deleteLater()
 
     def restore(self):
         if self.future is not None:
@@ -102,7 +144,7 @@ class BackupPage(QWidget):
         if QMessageBox.question(self,"Approve recovery extraction","Verify and extract database copies into a new folder? This does not replace active ARGUS data, and original credential keys are still required.")!=QMessageBox.StandardButton.Yes:
             return
         self.operation="restore"
-        for button in (self.button,self.encrypted_button,self.verify_button,self.restore_button):
+        for button in (self.button,self.encrypted_button,self.verify_button,self.restore_button,self.audit_button):
             button.setEnabled(False)
         self.info.setText("Verifying backup and extracting recovery copies…")
         self.future=self.runtime.tasks.submit(restore_encrypted_backup,path,password,parent,name,True) if encrypted else self.runtime.tasks.submit(restore_to_new_folder,path,parent,name,True)
@@ -111,9 +153,13 @@ class BackupPage(QWidget):
     def poll(self):
         if self.future is None or not self.future.done():
             return
+        self.timer.stop()
         try:
             count=self.future.result()
-            if self.operation=="encrypted":
+            if self.operation=="audit":
+                self.info.setText("Backup key compatibility check completed; review each result.")
+                self.show_audit(count)
+            elif self.operation=="encrypted":
                 self.info.setText(f"Encrypted backup created with {count} database(s). Keep passphrase and original vault keys safe.")
             elif self.operation=="restore":
                 self.info.setText(f"Extracted {count} verified database(s) into new recovery folder. Active workspace unchanged; keys not verified.")
@@ -124,7 +170,7 @@ class BackupPage(QWidget):
         except Exception:
             if self.operation=="restore":
                 self.info.setText("Recovery extraction failed. No existing files overwritten; inspect any newly created partial folder.")
-            elif self.operation=="verify":
+            elif self.operation in ("verify","audit"):
                 self.info.setText("Backup verification failed. Archive may be damaged, unsupported or the passphrase incorrect.")
             else:
                 self.info.setText("Backup failed. Select a new, writable ZIP file. Existing backups are not overwritten.")
@@ -132,5 +178,6 @@ class BackupPage(QWidget):
         self.timer.stop()
         self.button.setEnabled(True)
         self.encrypted_button.setEnabled(True)
+        self.audit_button.setEnabled(True)
         self.verify_button.setEnabled(True)
         self.restore_button.setEnabled(True)

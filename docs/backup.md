@@ -29,3 +29,7 @@ archive or proof that encryption keys are still available.
 ## Password-encrypted backups
 
 Settings also offers **Create password-encrypted backup** (.argusbackup). This adds AES-256-GCM authenticated encryption to the complete ZIP, with a random salt and nonce and a scrypt-derived key. A 12–256 character passphrase is required; use a strong unique passphrase. The compressed archive is limited to 128 MiB, and temporary local ZIP copies exist during creation or authenticated recovery and are removed afterwards (not guaranteed forensic deletion). Wrong passphrases and tampered files are rejected before parsing or extracting the ZIP. Existing files are never overwritten. Original Windows Credential Manager keys are still excluded and needed for personal-record recovery; the passphrase does not replace them. Both backup formats remain supported.
+
+## Verify original local keys without restoring
+
+**Check backup against original vault keys** authenticates recognised encrypted record tables against the existing local Windows Credential Manager keys. It reports per-database status and record counts only, creates no keys, changes no active data, and never displays or exports plaintext. Missing keys, wrong keys, unavailable schemas and verification limits are distinct results. For each database the check is bounded to 5,000 records, 16 MiB per ciphertext and 128 MiB aggregate; reaching a bound reports partial verification. A successful authentication check is not a full restore or migration test. This feature supports both backup formats.
