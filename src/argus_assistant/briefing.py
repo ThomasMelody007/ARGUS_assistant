@@ -1,5 +1,5 @@
 from datetime import datetime, timezone, timedelta
-from .recurring import potential_recurring
+from .recurring import subscription_candidates
 from .system_monitor import Sampler
 from .planner import event_on_date,event_time_label
 
@@ -64,7 +64,7 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             lines += capped([f"• {r['name']}: {r['currency']} {r['balance']:,.2f}" for r in balances]) or ["No accounts recorded."]
             start=now.date().isoformat()
             end=(now.date()+timedelta(days=7)).isoformat()
-            outflows=[r for r in potential_recurring(ledger.transactions(),ledger.accounts()) if start<=r["next_estimate"]<=end]
+            outflows=[r for r in subscription_candidates(ledger.transactions(),ledger.accounts(),now.date()) if start<=r["next_estimate"]<=end]
             lines += ["", "Estimated recurring outflows in the next seven days (not confirmed bills)"]
             lines += capped([f"• {r['next_estimate']} — {r['description']} · {r['currency']} {r['amount']:,.2f}" for r in outflows]) or ["No matching estimates from recorded data."]
         except Exception:

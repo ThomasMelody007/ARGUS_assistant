@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Recognise active-looking weekly, monthly and annual recurring-payment candidates using bounded cadence and amount tolerances, exclude future or ambiguous evidence, and let users explicitly review and save local commitments. Support weekly due dates and use conservative candidates in manual-finance briefings. Nothing is paid or bank-verified.
+
 - Refine the intelligence page based on actual Windows renders: top map/globe actions, compact source and tool groups, properly sized count and timestamp columns, lazy historical research workspace with idle timer elimination and lock-safe result clearing. Capture actual unified globe in visual regression.
 
 - Strengthen workspace lock for research, semantic search, coding and local Git: clear transient private previews, block new work, cancel queued operations, discard late results through unlock. Existing records and original files preserved; requests already sent may still complete.

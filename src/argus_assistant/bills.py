@@ -6,7 +6,7 @@ import json
 from .finance import money,CURRENCIES
 
 CATEGORY="confirmed-bill"
-CADENCES=("Once","Monthly","Yearly")
+CADENCES=("Once","Weekly","Monthly","Yearly")
 KINDS=("Bill","Subscription","Direct debit","Standing order")
 
 def _fields(name,currency,amount,due,cadence,kind,anchor=None):
@@ -20,6 +20,7 @@ def _fields(name,currency,amount,due,cadence,kind,anchor=None):
 
 def _advance(due,cadence,anchor):
     day=date.fromisoformat(due)
+    if cadence=="Weekly":return (day+timedelta(days=7)).isoformat()
     if cadence=="Monthly":
         year,month=(day.year+1,1) if day.month==12 else (day.year,day.month+1)
     elif cadence=="Yearly":

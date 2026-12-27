@@ -352,8 +352,8 @@ Develop the personal finance dashboard.
 - [x] Stage 11 — Monthly spending reports.
 - [x] Stage 12 — Budget management.
 - [x] Stage 13 — Savings goals.
-- [ ] Stage 14 — Subscription detection.
-- [ ] Stage 15 — Upcoming payments and direct debits.
+- [ ] Stage 14 — Subscription detection. (Weekly/monthly/yearly candidate patterns and reviewed local commitments implemented; Windows UI verification pending, no bank classification claim.)
+- [ ] Stage 15 — Upcoming payments and direct debits. (User-confirmed local commitments and reminders implemented; actual provider schedules remain unverified.)
 - [ ] Stage 16 — Unusual transaction notifications.
 - [x] Stage 17 — Cash flow forecasting.
 - [ ] Stage 18 — Conversational financial assistant.

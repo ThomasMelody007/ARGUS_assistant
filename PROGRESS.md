@@ -22,6 +22,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Expanded subscription/recurring-outflow candidate analysis to weekly/monthly/yearly patterns, excluded future, stale or ambiguous evidence, and added explicit human confirmation into local commitment register with duplicate warning, editable cadence and due date. Weekly commitment advancement, manual-finance briefing integration, targeted checks passed; Windows UI fixture pending.
+
 - Reviewed actual Windows 1280×800 previews from 52187432311: dashboard and finance usable, native globe rendered, but intelligence controls were too tall and timestamp header clipped. Grouped source/tools rows, prioritised unified map, resized count/time/coverage columns, made historical research lazy and preserved its results within the session except privacy lock. CI capture now renders unified globe with checkbox synchronised. Windows re-render pending.
 
 - Privacy lock clears local document/code/Git previews, web query/result and semantic query/results, cancels queued work and discards delayed results even after unlocking. Stored documents, memory drafts, approved encrypted vectors and previously sent provider requests are not erased/cancelled retroactively. Added cross-workspace Qt regression; Windows pending.

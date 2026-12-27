@@ -25,3 +25,12 @@ class BillsTests(unittest.TestCase):
             self.assertEqual(ledger.transactions(),[])
             book.remove(ident,True)
             self.assertEqual(book.list(),[])
+
+    def test_weekly_commitment_advances_across_month(self):
+        with TemporaryDirectory() as tmp:
+            ledger=Ledger(Path(tmp)/"finance.db",Vault())
+            book=BillBook(ledger)
+            ident=book.add("Weekly service","GBP",5,"2026-12-29","Weekly","Subscription",True)
+            book.mark_paid(ident,"2026-12-29",True)
+            self.assertEqual(book.list()[0]["due"],"2027-01-05")
+            self.assertEqual(ledger.transactions(),[])
