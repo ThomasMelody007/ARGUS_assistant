@@ -343,7 +343,7 @@ class MainWindow(QMainWindow):
                 external.setChecked(runtime.config.external_allowed())
                 external.toggled.connect(runtime.config.set_external_allowed)
                 body.addWidget(external)
-                body.addWidget(label("Off by default. New OpenAI, hosted OSIRIS, weather and public intelligence requests are blocked while disabled. Local services and already-started operations are unaffected."))
+                body.addWidget(label("Off by default. New cloud AI, hosted OSIRIS, weather and public intelligence requests are blocked while disabled. Local services and already-started operations are unaffected."))
                 body.addWidget(label("Saved-record local AI permissions"))
                 self.memory_controls={}
                 for scope,title in (("draft","Allow new saved-record context drafts"),("embeddings","Allow new memory embedding searches")):

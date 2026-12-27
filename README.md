@@ -55,7 +55,7 @@ If you need a Python-free launch, download the `ARGUS-Assistant-Windows` artifac
 
 - **Ollama:** install Ollama separately, disable its cloud features and install a
   local model suited to your detected hardware. See [Local AI](docs/local-ai.md).
-- **Cloud OpenAI:** supply your own supported API credentials and model ID.
+- **Cloud AI (OpenAI or Claude):** choose the provider, supply your own API credentials and exact model ID. Claude requires a workspace-scoped developer API key; organisation-scoped keys requiring a separate workspace header are not supported. Each provider has its own Windows Credential Manager entry, and every prompt requires confirmation. Claude transport is fixture-tested only; actual API credentials and live verification are still required. See [Claude API documentation](https://platform.claude.com/docs/en/api/overview).
   Enable optional external providers in Settings first. Every prompt requires explicit approval. API usage may incur separate costs.
   See [Cloud AI](docs/cloud-ai.md).
 - **GitHub:** public repository metadata works without a token; optional read-only authorized metadata uses a user-supplied fine-grained token in Windows Credential Manager. See [GitHub integration](docs/github-integration.md). Private live access remains unverified.
