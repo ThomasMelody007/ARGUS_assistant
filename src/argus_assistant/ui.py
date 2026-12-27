@@ -41,6 +41,7 @@ from .git_status_ui import GitStatusPage
 from .finance_ui import FinancePage
 from .budget_ui import BudgetPage
 from .recurring_ui import RecurringPage
+from .bills_ui import BillsPage
 from .finance_insights_ui import FinanceInsightsPage, CashFlowPage
 from .net_worth_ui import NetWorthPage
 from .investments import Portfolio
@@ -277,7 +278,8 @@ class MainWindow(QMainWindow):
                 finance_page = FinancePage(runtime,context_callback=self.use_saved_context)
                 finance_tabs.addTab(finance_page, "Accounts and transactions")
                 finance_tabs.addTab(BudgetPage(finance_page.service), "Budgets and goals")
-                finance_tabs.addTab(RecurringPage(finance_page.service), "Recurring payments")
+                finance_tabs.addTab(RecurringPage(finance_page.service), "Recurring estimates")
+                finance_tabs.addTab(BillsPage(finance_page.service), "Confirmed bills")
                 finance_tabs.addTab(FinanceInsightsPage(finance_page.service), "Spending review")
                 finance_tabs.addTab(CashFlowPage(finance_page.service), "Cash flow")
                 finance_tabs.addTab(NetWorthPage(finance_page.service, lambda: Portfolio(runtime.config.root / "investments.db", Credentials())), "Net worth")

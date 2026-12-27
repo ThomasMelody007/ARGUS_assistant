@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add encrypted confirmed local bill, subscription, direct debit and standing-order records with due dates, once/monthly/yearly recurrence, explicit manual paid markers, month-end preservation, overdue/upcoming review and optional finance briefing integration. Separate from heuristic estimates and bank balances; no payment or ledger transaction initiated.
+
 - Add optional TfL London Underground and road-corridor status previews, approved credentialed reads, 5-minute cached briefing freshness and official National Highways travel links. London scope only; actual provider credentials and local traffic/routing remain open.
 
 - Add topic-selected official GOV.UK news metadata, source links, licensing attribution, one-hour in-memory briefing freshness, persistent local topic preference and an actual-provider smoke job. No private searches or general media aggregation.

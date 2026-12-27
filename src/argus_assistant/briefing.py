@@ -69,6 +69,13 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             lines += capped([f"• {r['next_estimate']} — {r['description']} · {r['currency']} {r['amount']:,.2f}" for r in outflows]) or ["No matching estimates from recorded data."]
         except Exception:
             lines += ["", "Recorded balances or recurring estimates unavailable."]
+        try:
+            from .bills import BillBook,due_summary
+            upcoming=BillBook(ledger).upcoming(now.date())
+            lines += ["", "Confirmed local commitments · overdue and next seven days (not bank verified)"]
+            lines += capped([due_summary(row,now.date()) for row in upcoming]) or ["No confirmed local commitments due."]
+        except Exception:
+            lines.append("Confirmed local commitment register unavailable.")
     if portfolio is not None:
         try:
             totals=portfolio.totals()
