@@ -65,6 +65,7 @@ def test_actual_pdf_docx_xlsx_desktop_evidence(tmp_path,monkeypatch):
         page.review_dates()
         result=page.results.toPlainText()
         assert "threshold 365 days" in result
+        assert "SHA-256 of extracted input" in result
         assert "not publication date" in result
         assert all(f"source.{suffix}" in result for suffix in ("pdf","docx","xlsx"))
     finally:

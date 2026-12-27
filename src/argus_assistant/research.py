@@ -106,7 +106,10 @@ def evidence_report(passages,query,per_source=3):
             lines.append(f"File modified (UTC): {items[0].modified_at} (filesystem timestamp, not publication date)")
         if items[0].extracted_at:
             lines.append(f"Extracted (UTC): {items[0].extracted_at}")
-        if items[0].sha256:
+        digests={item.sha256 for item in items}
+        if len(digests)>1:
+            lines.append("Conflicting input digests for this source label; inspect original files separately.")
+        elif items[0].sha256:
             lines.append(f"SHA-256 of extracted input bytes: {items[0].sha256} (identity evidence, not authenticity)")
         if not matches:
             lines.append("No matching passage in extracted text.")

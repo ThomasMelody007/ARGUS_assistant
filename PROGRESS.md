@@ -236,3 +236,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added docs/github-integration.md and README guidance for public and authorized GitHub metadata access, least-privilege selection, credential storage and verification limitations. No user token needed for public provider.
 
 - Strengthened local research provenance: selected regular source files read once under byte cap with size/mtime check, exact SHA-256 of extracted bytes and same-memory parsing of PDF, Word, Excel and text. Evidence report shows digest and authenticity caveat; actual document backend tests passed. No claim of forensic acquisition certification. Windows regression pending.
+
+- Added digest-aware source date review and conflict detection for identical source labels with different input bytes. Actual multi-format Qt test now asserts SHA-256 display; backend source review and extraction regressions passed.
