@@ -41,6 +41,7 @@ class FinancePage(QWidget):
         account_form.addWidget(add)
         layout.addLayout(account_form)
         self.accounts = QComboBox()
+        self.accounts.setPlaceholderText("No recorded account loaded")
         self.accounts.currentIndexChanged.connect(self.show_transactions)
         layout.addWidget(self.accounts)
         self.summary = QLabel("No account selected")
@@ -105,6 +106,7 @@ class FinancePage(QWidget):
             index = self.accounts.findData(selected)
             if index >= 0:
                 self.accounts.setCurrentIndex(index)
+            elif rows:self.accounts.setCurrentIndex(0)
             self.accounts.blockSignals(False)
             summary = self.service().month(date.today().strftime("%Y-%m"))
             self.overview.set_totals(rows,summary)

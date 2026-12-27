@@ -95,6 +95,8 @@ def stylesheet(theme, font_family="Open Sans"):
     QLabel#heroTitle {{ font-size: 25px; font-weight: 700; }}
     QFrame#sidebar {{ background: {surface}; border: 1px solid {border}; border-radius: 12px; }}
     QFrame#sidebar QListWidget {{ border: none; background: transparent; }}
+    QFrame#sidebar QListWidget::item {{ padding: 6px 10px; }}
+    QLabel#dashboardValue {{ font-size: 19px; font-weight: 600; }}
     QPushButton#shortcut {{ background: {surface}; color: {fg}; border: 1px solid {border}; text-align: left; padding: 12px; }}
     QPushButton#shortcut:hover {{ border-color: #18a98c; }}
     QLabel {{ background: transparent; }}
@@ -230,11 +232,13 @@ class MainWindow(QMainWindow):
             body.addWidget(label(section, "title"))
             body.addWidget(label(description, "muted"))
             if section == "Dashboard":
+                body.setSpacing(10)
                 hero=QFrame()
                 hero.setObjectName("hero")
                 hero_row=QHBoxLayout(hero)
-                hero_row.setContentsMargins(20,14,20,14)
+                hero_row.setContentsMargins(16,9,16,9)
                 greeting=QVBoxLayout()
+                greeting.setSpacing(4)
                 self.greeting=label("Your workspace","heroTitle")
                 self.clock=label("","muted")
                 greeting.addWidget(self.greeting)
@@ -244,7 +248,8 @@ class MainWindow(QMainWindow):
                 hero_row.addWidget(Horizon())
                 body.addWidget(hero)
                 cards = QGridLayout()
-                cards.setSpacing(14)
+                cards.setSpacing(9)
+                self.dashboard_grid=cards
                 for index,(key,title,value,detail) in enumerate([
                     ("workspace","Application","Local workspace","Data stored on this device."),
                     ("ai","AI provider","Local Ollama","Find an installed local model in AI Chat."),
@@ -252,9 +257,15 @@ class MainWindow(QMainWindow):
                     ("system","System status","Sampling","Live CPU and memory utilisation."),
                 ]):
                     card=panel(title,value,detail)
+                    card.layout().setContentsMargins(13,10,13,10)
+                    card.layout().setSpacing(5)
+                    card.layout().setAlignment(Qt.AlignmentFlag.AlignTop)
+                    card.value_label.setObjectName("dashboardValue")
                     self.dashboard_cards[key]=card
                     if key=="system":
                         self.telemetry=TelemetryStrip()
+                        self.telemetry.setMinimumHeight(42)
+                        self.telemetry.setMaximumHeight(42)
                         card.layout().addWidget(self.telemetry)
                         card.layout().addWidget(label("CPU / teal · RAM / violet · recent samples","muted"))
                     cards.addWidget(card,index//2,index%2)
@@ -762,6 +773,14 @@ class MainWindow(QMainWindow):
 
     def resizeEvent(self,event):
         super().resizeEvent(event)
+        if hasattr(self,"dashboard_grid") and len(self.dashboard_cards)==4:
+            columns=4 if self.width()>=1180 else 2
+            if getattr(self,"_dashboard_columns",2)!=columns:
+                self._dashboard_columns=columns
+                for index,card in enumerate(self.dashboard_cards.values()):
+                    self.dashboard_grid.removeWidget(card)
+                    self.dashboard_grid.addWidget(card,index//columns,index%columns)
+                for index in range(4):self.dashboard_grid.setColumnStretch(index,1 if index<columns else 0)
         chat=getattr(self,"chat_page",None)
         if chat is not None:
             chat.transcript.setMaximumHeight(max(100,self.height()-(510 if self.height()<700 else 420)))

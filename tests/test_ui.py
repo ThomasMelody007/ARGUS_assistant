@@ -27,6 +27,8 @@ def test_navigation_and_theme(tmp_path):
         assert window.stack.currentIndex() == 0
         assert not window._quick.isVisible()
         window.resize(1280,800)
+        app.processEvents()
+        assert window._dashboard_columns==4
         window.open_section("AI Chat")
         app.processEvents()
         send=window.chat_page.send
@@ -35,6 +37,7 @@ def test_navigation_and_theme(tmp_path):
         assert send.mapTo(viewport,QPoint(0,0)).y()+send.height() <= viewport.height()
         window.resize(950,650)
         app.processEvents()
+        assert window._dashboard_columns==2
         assert send.mapTo(viewport,QPoint(0,0)).y()+send.height() <= viewport.height()
         window.chat_page.prompt.setPlainText("Existing unsent question")
         assert window.use_voice_text("New draft") is False

@@ -18,11 +18,19 @@ def main():
         try:
             window.resize(1280,800)
             window.show()
-            for section,name in [("Dashboard","dashboard"),("AI Chat","ai-chat"),("Finance","finance"),("System","system"),("Settings","settings")]:
+            for section,name in [("Dashboard","dashboard"),("AI Chat","ai-chat"),("Finance","finance"),("Voice Assistant","voice"),("Global Intelligence","global-intelligence"),("System","system"),("Settings","settings")]:
                 window.open_section(section)
                 app.processEvents()
                 if not window.grab().save(str(target/(name+".png"))):
                     raise RuntimeError("Failed to render "+section)
+            from argus_assistant.earthquake_map_ui import EarthquakeMapDialog
+            globe=EarthquakeMapDialog(runtime,window)
+            globe.canvas.set_globe(True)
+            globe.show()
+            app.processEvents()
+            if not globe.grab().save(str(target/"global-globe.png")):
+                raise RuntimeError("Failed to render local globe")
+            globe.close()
             window.theme.setCurrentText("light")
             window.open_section("Dashboard")
             app.processEvents()

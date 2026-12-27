@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Refine the first Windows-rendered dashboard design: compact navigation, adaptive four/two-column dashboard cards, smaller local telemetry strip and corrected brand illustration margins. Clear unloaded finance selector labels. Extend Windows preview captures to the voice, global intelligence and native globe workspaces.
+
 - Add declarative skill developer schema and command-line tooling to list allowed actions, create new validated JSON manifests without overwriting, and validate existing copies. Reject duplicate manifest JSON keys. CLI never installs, schedules or executes a workflow.
 
 - Add optional password-encrypted whole-archive backup with authenticated AES-256-GCM and scrypt key derivation, bounded 128 MiB archive, no overwrite, explicit recovery to a new folder, and wrong-passphrase/tamper rejection before extraction. Original vault keys are never exported.

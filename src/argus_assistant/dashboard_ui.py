@@ -54,8 +54,8 @@ class Horizon(QWidget):
     """A brand illustration, explicitly decorative; no simulated live data."""
     def __init__(self,parent=None):
         super().__init__(parent)
-        self.setMinimumSize(112,104)
-        self.setMaximumWidth(170)
+        self.setMinimumSize(104,83)
+        self.setMaximumWidth(132)
         self.setAccessibleName("ARGUS brand illustration")
 
     def paintEvent(self,event):
@@ -63,7 +63,7 @@ class Horizon(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing)
         w,h=self.width(),self.height()
         center=QPointF(w*.53,h*.54)
-        radius=min(w,h)*.39
+        radius=min(w,h)*.30
         p.setPen(Qt.PenStyle.NoPen)
         for i in range(4,0,-1):
             p.setBrush(QColor(89,102,219,15+i*3))
