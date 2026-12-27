@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose attributed Met Office warning headlines through a lazy dialog, explicit regional request consent and direct official article links with no intermediate page, archive or automatic alert.
+
 - Add opt-in official Met Office UK/Yorkshire RSS warning headline adapter, bounded XML parsing and direct official HTTPS links. Actual feed smoke and attributed desktop display pending.
 
 - Verify real local evidence-history consent, encrypted storage and deletion in a dedicated research UI regression; document test execution, local AI and historical research boundaries.

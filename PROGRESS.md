@@ -198,3 +198,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Windows 52113984355 (239), 52114121069 (240), 52114196546/52114269903 (241) passed including local environment overview, historical benchmark archive UI and key-dependent backup recovery. Real isolated code/summary inference smoke 52114539159 succeeded (no semantic accuracy assertion). Added dedicated real local evidence history UI save/reload/delete fixture and updated README boundaries.
 
 - Researched official Met Office RSS guidance (https://weather.metoffice.gov.uk/guides/rss), including explicit direct-link and attribution terms. Added fixed UK/Yorkshire HTTPS feed adapter, 512 KiB XML cap, DTD/entity rejection and strict official direct link checks. Two local parser tests passed; actual live feed and attributed display pending. No warning counts or emergency all-clear claims.
+
+- Added lazy attributed Met Office UK warning feed UI with region choice, explicit consent, direct links (no intermediate pages), failure state, retrieval time and no emergency/all-clear claims. Dedicated fixture consent/display test queued; live verification pending.

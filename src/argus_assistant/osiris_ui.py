@@ -54,12 +54,21 @@ class IntelligencePage(QWidget):
         economics=QPushButton("UK economic releases")
         economics.clicked.connect(self.open_economics)
         tools.addWidget(economics)
+        warnings=QPushButton("UK weather warnings")
+        warnings.clicked.connect(self.open_uk_warnings)
+        tools.addWidget(warnings)
         layout.addLayout(tools)
         layout.addWidget(QLabel("Historical financial research"))
         layout.addWidget(ForecastPage(runtime), 1)
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
+
+    def open_uk_warnings(self):
+        from .uk_weather_warnings_ui import UKWarningsDialog
+        dialog=UKWarningsDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_economics(self):
         from .economic_ui import EconomicDialog
