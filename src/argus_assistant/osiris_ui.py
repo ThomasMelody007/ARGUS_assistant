@@ -1,7 +1,7 @@
 import time
 from PySide6.QtCore import QTimer, QUrl
 from PySide6.QtGui import QDesktopServices
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView, QDialog
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPushButton, QTableWidget, QTableWidgetItem, QAbstractItemView, QDialog, QComboBox, QSpinBox, QMessageBox
 from .osiris import Osiris, ObservationStore
 from .forecast_ui import ForecastPage
 from .earthquakes import EarthquakeClient
@@ -9,9 +9,11 @@ from .cyber_catalog import CyberCatalogClient
 from .disasters import DisasterClient
 
 class IntelligencePage(QWidget):
-    def __init__(self,runtime):
+    def __init__(self,runtime,notify=None):
         super().__init__()
         self.runtime = runtime
+        self.notify=notify
+        self.watch=None
         self.future = None
         self.last_request = None
         self.last_usgs = None
@@ -47,6 +49,14 @@ class IntelligencePage(QWidget):
         self.detail = QLabel("Reported feed counts are not verified economic activity or market predictions.")
         self.detail.setWordWrap(True)
         layout.addWidget(self.detail)
+        if notify is not None:
+            self.watch_button=QPushButton("Configure session count-change alert")
+            self.watch_button.clicked.connect(self.configure_watch)
+            layout.addWidget(self.watch_button)
+            self.watch_status=QLabel("No session count-change watch enabled.")
+            self.watch_status.setWordWrap(True)
+            self.watch_status.setTextFormat(Qt.TextFormat.PlainText)
+            layout.addWidget(self.watch_status)
         link = QPushButton("Open OSIRIS interactive map in browser")
         link.clicked.connect(self.open_map)
         layout.addWidget(link)
@@ -77,6 +87,47 @@ class IntelligencePage(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
+
+    def clear_watch(self):
+        self.watch=None
+        if hasattr(self,"watch_status"):
+            self.watch_status.setText("No session count-change watch enabled.")
+            self.watch_button.setText("Configure session count-change alert")
+
+    def configure_watch(self):
+        if self.watch is not None:
+            self.clear_watch()
+            return
+        try:rows=ObservationStore(self.runtime.config.root/"osiris.db").latest(100)
+        except Exception:rows=[]
+        if not rows:
+            self.watch_status.setText("Collect a source snapshot before configuring a watch.")
+            return
+        dialog=QDialog(self)
+        dialog.setWindowTitle("ARGUS · Session source count-change watch")
+        layout=QVBoxLayout(dialog)
+        message=QLabel("Review one source's reported count each time you manually collect new snapshots. No background requests. Count changes may reflect feed coverage rather than real events.")
+        message.setWordWrap(True)
+        layout.addWidget(message)
+        choice=QComboBox()
+        for row in rows:choice.addItem(f"{row.metric} · {row.count} · {row.source}",row)
+        layout.addWidget(choice)
+        threshold=QSpinBox()
+        threshold.setRange(1,1_000_000)
+        threshold.setValue(10)
+        threshold.setPrefix("Absolute change ≥ ")
+        layout.addWidget(threshold)
+        approve=QPushButton("Enable this session watch")
+        approve.clicked.connect(dialog.accept)
+        layout.addWidget(approve)
+        if dialog.exec()!=QDialog.DialogCode.Accepted:
+            dialog.deleteLater()
+            return
+        from .intelligence_watch import ObservationWatch
+        self.watch=ObservationWatch(choice.currentData(),threshold.value())
+        self.watch_status.setText(f"Watching {self.watch.baseline.metric} · {self.watch.baseline.source} · absolute change ≥ {self.watch.threshold}. No background data collection.")
+        self.watch_button.setText("Stop session count-change alert")
+        dialog.deleteLater()
 
     def open_cyber_catalog(self):
         from .cyber_catalog_ui import CyberCatalogDialog
@@ -199,6 +250,9 @@ class IntelligencePage(QWidget):
                         item.setToolTip(row.source)
                         self.table.setItem(index,col,item)
                 self.status.setText(f"{len(values)} reported observations collected." + (" Unavailable: "+", ".join(failures) if failures else ""))
+                if self.watch is not None:
+                    message=self.watch.update(values)
+                    if message and self.notify is not None:self.notify(message)
             except Exception:
                 self.table.setRowCount(0)
                 self.status.setText("Intelligence collection failed; no fabricated counts shown.")

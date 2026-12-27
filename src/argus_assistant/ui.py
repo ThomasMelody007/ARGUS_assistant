@@ -311,7 +311,8 @@ class MainWindow(QMainWindow):
             elif section == "Integrations":
                 body.addWidget(IntegrationsPage(runtime, self.use_saved_context), 1)
             elif section == "Global Intelligence":
-                body.addWidget(IntelligencePage(runtime), 1)
+                self.intelligence_page=IntelligencePage(runtime,self.notify)
+                body.addWidget(self.intelligence_page, 1)
             elif section == "Investments":
                 invest_tabs = AdaptiveTabs()
                 invest_page = InvestmentsPage(runtime,context_callback=self.use_saved_context)
@@ -591,6 +592,7 @@ class MainWindow(QMainWindow):
             return
         self._locked=True
         self.today_panel.clear()
+        self.intelligence_page.clear_watch()
         self.agents_page.set_workspace_locked(True)
         for page in self.graph_pages:page.clear()
         if hasattr(self,"finance_insights_page"):self.finance_insights_page.pause_alerts()

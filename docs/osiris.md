@@ -59,3 +59,5 @@ Provider publication time may be unavailable. USGS and GDACS are distinct
 feeds; their earthquake counts must not be added together.
 
 The **Search CISA defensive vulnerability catalogue** dialog retrieves the public catalogue from the same fixed source and filters locally by CVE, vendor and product. It shows up to 200 matches, release/retrieval timestamps, CISA remediation text and federal due dates. It does not scan devices, find exploit code or infer compromise. Missing fields are explicitly marked; consult vendor guidance for affected versions.
+
+A session count-change watch can compare successive manually collected observations for one exact metric/source and an absolute count-change threshold. No additional collection, automatic background network access or alert persistence occurs. Clear/stop the watch or lock the workspace to disable it. A change in count may reflect provider coverage, timing or classification; these are descriptive review notices, not real-world incident or financial alerts.

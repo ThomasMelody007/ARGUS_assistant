@@ -16,6 +16,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Session intelligence source-count watch implemented; local test verifies source/timestamp isolation, threshold and duplicate rejection. No live background requests or trading alerts. Windows UI pending.
+
 - TrueLayer Data v3 single-balance preview implemented using official current endpoint docs; 2 backend tests passed for consent, fixed read-only request, sign/currency conversion and error handling. Existing authorised connection and token required; no live account, transaction sync or OAuth verification claim.
 
 - Local personal-data inventory and reviewed per-store deletion implemented; real SQLite tests verify denial, changed-record refusal, successful scoped deletion and key/other-store preservation. Windows UI verification pending; logical deletion only, restart for loaded views.
