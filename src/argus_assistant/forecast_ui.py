@@ -1,12 +1,13 @@
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QFileDialog,QTableWidget,QTableWidgetItem,QAbstractItemView
-from .forecast import load_series,evaluate
+from .forecast import evaluate_file
 
 class ForecastPage(QWidget):
     def __init__(self,runtime):
         super().__init__()
         self.runtime=runtime
         self.future=None
+        self.last_report=None
         layout=QVBoxLayout(self)
         self.status=QLabel("Research-only benchmark. Import chronological CSV with timestamp, feature and price. Each feature must have been available at its timestamp. No trading actions.")
         self.status.setWordWrap(True)
@@ -18,6 +19,9 @@ class ForecastPage(QWidget):
         anomalies=QPushButton("Historical anomalies")
         anomalies.clicked.connect(self.open_anomalies)
         actions.addWidget(anomalies)
+        history=QPushButton("Benchmark history")
+        history.clicked.connect(self.open_history)
+        actions.addWidget(history)
         layout.addLayout(actions)
         self.metrics=QLabel("No evaluated dataset")
         self.metrics.setWordWrap(True)
@@ -30,6 +34,15 @@ class ForecastPage(QWidget):
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(200)
+
+    def open_history(self):
+        from .forecast_history import ForecastHistory
+        from .forecast_history_ui import ForecastHistoryDialog
+        from .security import Credentials
+        history=ForecastHistory(self.runtime.config.root/"forecast.db",Credentials())
+        dialog=ForecastHistoryDialog(history,self.last_report,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_anomalies(self):
         from .anomalies_ui import AnomalyDialog
@@ -44,14 +57,16 @@ class ForecastPage(QWidget):
         path,_=QFileDialog.getOpenFileName(self,"Select historical research dataset","","CSV (*.csv)")
         if path:
             self.run_button.setEnabled(False)
+            self.last_report=None
             self.status.setText("Evaluating chronological holdout locally…")
-            self.future=self.runtime.tasks.submit(lambda:evaluate(load_series(path)))
+            self.future=self.runtime.tasks.submit(evaluate_file,path)
 
     def poll(self):
         if self.future is None or not self.future.done():
             return
         try:
             report=self.future.result()
+            self.last_report=report
             def corr(value):return "undefined" if value is None else f"{value:.3f}"
             self.metrics.setText(f"Train: {report['train_count']} · calibration: {report['calibration_count']} · holdout: {report['test_count']}\nModel MAE {report['mae']*100:.3f} percentage points · zero-return MAE {report['zero_return_mae']*100:.3f} · training-mean MAE {report['mean_return_mae']*100:.3f}\nFeature/next-return correlation: train {corr(report['train_correlation'])} · holdout {corr(report['test_correlation'])}\nEmpirical error band: ±{report['error_radius']*100:.2f} percentage points · 80% calibration target · observed holdout coverage {report['observed_coverage']:.0%}")
             rows=report["results"]

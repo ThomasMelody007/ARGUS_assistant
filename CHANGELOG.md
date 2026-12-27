@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose lazy encrypted benchmark history with explicit save/delete, exact source hash, date range and held-out accuracy/coverage. Failed/new evaluations cannot save stale results.
+
 - Add opt-in encrypted historical benchmark summaries with exact evaluated dataset SHA-256, methodology, date range, error/coverage metrics, duplicate detection and backup inclusion. No raw rows, filenames or trading signals retained.
 
 - Include development environment evidence in the asynchronous static project overview and record 233 verified Windows tests.

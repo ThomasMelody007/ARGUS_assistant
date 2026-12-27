@@ -180,3 +180,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Windows 52113426261 (232 tests) and 52113479384 (233) passed static project report backend and UI; checked bounded project indexing/analysis scope, not a full symbol graph. Added development environment snapshot to the report, including new Qt manifest assertion. Pending newer Windows runs.
 
 - Added historical benchmark summary history with exact bytes evaluated (bounded 5 MiB read), source digest, date window, method version and error/calibration metrics. Explicit save/removal, deduplication, 100-record cap, encrypted forecast.db backup coverage, no raw dataset rows or filenames. Local actual file and encryption test passed; UI pending; not future prediction history.
+
+- Wired historical benchmark archive into Research with explicit local save/delete, plaintext summary display and stale-report clearing on a new evaluation. Dedicated Qt regression queued. Future prediction and prospectively evaluated outcomes remain open.
