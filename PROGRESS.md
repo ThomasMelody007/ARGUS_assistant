@@ -186,3 +186,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Windows 52113619905 (233), 52113702811 (234), 52113789993 (236) and 52113842673 (237) passed. Actual pytest pass/fail/empty execution and protected chat draft handoffs verified, as well as coding-task draft UI. Local benchmark history backup/recovery roundtrip test now confirms original vault key is required; failed UI presentation clears any current saveable report.
 
 - Added local document source metadata freshness review, with explicit configurable age thresholds and conflicting/future/missing timestamp detection. Two deterministic tests passed. Metadata is not publication date or reliability certification; independent authorship/content verification remains open. Desktop action pending.
+
+- Added source-date review action to local Research and dedicated Windows desktop regression using actual generated PDF, Word and Excel documents, asserting per-format evidence locations and metadata caveats. Format extraction roadmap stages await this combined desktop run.

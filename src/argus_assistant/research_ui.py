@@ -1,7 +1,8 @@
 from PySide6.QtCore import QTimer
 from dataclasses import replace
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QFileDialog, QMessageBox
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QHBoxLayout, QLabel, QLineEdit, QPlainTextEdit, QPushButton, QFileDialog, QMessageBox, QInputDialog
 from .research import extract, search, evidence_report, summarisation_prompt
+from .source_review import review_sources
 from pathlib import Path
 from .semantic_ui import SemanticControl
 
@@ -30,7 +31,12 @@ class ResearchPage(QWidget):
         layout.addLayout(row)
         report=QPushButton("Compare documents / evidence report")
         report.clicked.connect(self.report)
-        layout.addWidget(report)
+        evidence=QHBoxLayout()
+        evidence.addWidget(report)
+        freshness=QPushButton("Review source dates")
+        freshness.clicked.connect(self.review_dates)
+        evidence.addWidget(freshness)
+        layout.addLayout(evidence)
         if local_chat:
             summary=QPushButton("Prepare local AI summary prompt")
             summary.clicked.connect(self.summarise)
@@ -90,6 +96,10 @@ class ResearchPage(QWidget):
             self.results.setPlainText(evidence_report(self.passages,self.query.text()))
         except ValueError:
             self.status.setText("Enter a research query of 1–300 characters.")
+
+    def review_dates(self):
+        days,ok=QInputDialog.getInt(self,"Review threshold","Flag file metadata older than how many days?",365,1,3650)
+        if ok:self.results.setPlainText(review_sources(self.passages,days))
 
     def summarise(self):
         try:

@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose source metadata age review with user-adjustable threshold and add real PDF/Word/Excel combined desktop extraction and evidence regression.
+
 - Add local source metadata freshness review with configurable age threshold, future/inconsistent/missing timestamp warnings and explicit distinction between file modification and publication/reliability.
 
 - Verify encrypted historical benchmark recovery using the original vault and reject missing-key recovery. Clear saveable summaries when report presentation fails; record successful 237-test Windows build.
