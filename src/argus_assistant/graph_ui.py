@@ -1,13 +1,14 @@
 from PySide6.QtCore import QTimer,Qt
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QLineEdit,QPushButton,QPlainTextEdit,QMessageBox
-from .graph_read import GraphClient
+from .graph_read import GraphClient,graph_summary_prompt
 
 class GraphPage(QWidget):
-    def __init__(self,runtime,kind,previews):
+    def __init__(self,runtime,kind,previews,local_chat=None):
         super().__init__()
         self.runtime=runtime
         self.kind=kind
         self.previews=previews
+        self.local_chat=local_chat
         self.future=None
         layout=QVBoxLayout(self)
         self.status=QLabel("Microsoft Graph read-only preview. A short-lived delegated access token is required. No token or returned data is saved.")
@@ -29,6 +30,10 @@ class GraphPage(QWidget):
         clear=QPushButton("Clear preview and token")
         clear.clicked.connect(self.clear)
         layout.addWidget(clear)
+        self.handoff_button=QPushButton("Prepare local AI metadata summary draft")
+        self.handoff_button.setEnabled(False)
+        self.handoff_button.clicked.connect(self.handoff)
+        if local_chat is not None:layout.addWidget(self.handoff_button)
         self.output=QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output,1)
@@ -62,6 +67,7 @@ class GraphPage(QWidget):
         self.token.clear()
         self.output.clear()
         self.previews.pop(self.kind,None)
+        self.handoff_button.setEnabled(False)
         self.status.setText("Preview cleared. No local credentials retained.")
 
     def poll(self):
@@ -72,8 +78,28 @@ class GraphPage(QWidget):
                 self.previews[self.kind]=preview
                 self.output.setPlainText(preview.summary())
                 self.status.setText("In-memory preview · not continuously synced")
+                self.handoff_button.setEnabled(bool(preview.rows) and self.local_chat is not None)
         except Exception:
             if not self.discard:self.status.setText("Graph preview unavailable. Check token expiry, permissions, network and account support.")
         self.future=None
         self.timer.stop()
         self.fetch.setEnabled(True)
+
+    def handoff(self):
+        if self.local_chat is None:return
+        preview=self.previews.get(self.kind)
+        if preview is None or not preview.rows:
+            self.status.setText("No metadata preview available.")
+            self.handoff_button.setEnabled(False)
+            return
+        if QMessageBox.question(self,"Approve local metadata draft",
+            "Copy the displayed metadata (including visible names and subjects) into an editable local AI draft? No message bodies or tokens are included. Review and redact before sending.",
+            QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        if preview is not self.previews.get(self.kind):return
+        try:prompt=graph_summary_prompt(preview,approved=True)
+        except ValueError:
+            self.status.setText("Preview expired or changed. Approve a fresh read.")
+            self.handoff_button.setEnabled(False)
+            return
+        if self.local_chat(prompt) is False:
+            self.status.setText("Local AI did not accept the draft; existing draft retained.")

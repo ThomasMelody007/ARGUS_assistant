@@ -365,7 +365,7 @@ class MainWindow(QMainWindow):
             elif section == "Email drafts":
                 email_tabs=AdaptiveTabs()
                 email_tabs.addTab(EmailDraftPage(runtime, self.use_voice_text), "Drafts and local files")
-                mail=GraphPage(runtime,"unread mail",self.graph_previews)
+                mail=GraphPage(runtime,"unread mail",self.graph_previews,self.use_voice_text)
                 self.graph_pages.append(mail)
                 email_tabs.addTab(mail,"Outlook unread mail")
                 body.addWidget(email_tabs, 1)
@@ -373,7 +373,7 @@ class MainWindow(QMainWindow):
                 calendar_tabs = AdaptiveTabs()
                 calendar_tabs.addTab(PlannerPage(runtime, "event",context_callback=self.use_saved_context), "Calendar")
                 calendar_tabs.addTab(TimetablePage(runtime), "Weekly timetable")
-                outlook=GraphPage(runtime,"calendar",self.graph_previews)
+                outlook=GraphPage(runtime,"calendar",self.graph_previews,self.use_voice_text)
                 self.graph_pages.append(outlook)
                 calendar_tabs.addTab(outlook,"Outlook read-only")
                 body.addWidget(calendar_tabs, 1)

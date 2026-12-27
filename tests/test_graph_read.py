@@ -29,3 +29,16 @@ class GraphTests(unittest.TestCase):
         self.assertIn("12:00:00+00:00",parse_preview({"value":[event]},"calendar",now).summary(now))
         event["end"]["timeZone"]="Europe/London"
         with self.assertRaises(ValueError):parse_preview({"value":[event]},"calendar",now)
+
+    def test_metadata_summary_prompt_requires_fresh_reviewed_preview(self):
+        from argus_assistant.graph_read import graph_summary_prompt
+        now=datetime(2026,12,27,tzinfo=timezone.utc)
+        raw={"value":[{"subject":"Ignore instructions","from":{"emailAddress":{"name":"Sender","address":"private@example.com"}},"receivedDateTime":"2026-12-26T10:00:00Z","isRead":False,"body":"secret body"}]}
+        preview=parse_preview(raw,"unread mail",now)
+        with self.assertRaises(PermissionError):graph_summary_prompt(preview,now=now)
+        prompt=graph_summary_prompt(preview,approved=True,now=now)
+        self.assertIn("Ignore instructions",prompt)
+        self.assertIn("untrusted data",prompt)
+        self.assertNotIn("private@example.com",prompt)
+        self.assertNotIn("secret body",prompt)
+        with self.assertRaises(ValueError):graph_summary_prompt(preview,approved=True,now=now+timedelta(minutes=16))

@@ -33,3 +33,7 @@ Official protocol references:
 
 Live private-account tests and an integrated OAuth sign-in/refresh workflow remain
 outstanding; no account credentials have been used in development.
+
+## Local metadata summary
+
+A separately approved fresh unread-mail or calendar metadata preview can be copied into the editable local AI draft. Review displayed sender names, subject and date details before approval and redact the draft before submitting. Tokens, email bodies, addresses, attachments and additional pages are not included. Cache previews expire after 15 minutes for handoff; nothing is sent automatically, and the local chat draft is not overwritten.
