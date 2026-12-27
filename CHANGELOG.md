@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add recent local commits button to Git tools, with separate tracked-status view and disabled controls during asynchronous inspection.
+
 - Add bounded read-only local Git HEAD history (30 commits) with explicit approval, disabled remote protocols/lazy fetch and no signature, notes or diff execution.
 
 - Include input digests in source review and flag conflicting digests under the same source label rather than attributing excerpts to the wrong file.

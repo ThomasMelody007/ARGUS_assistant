@@ -240,3 +240,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added digest-aware source date review and conflict detection for identical source labels with different input bytes. Actual multi-format Qt test now asserts SHA-256 display; backend source review and extraction regressions passed.
 
 - Local Git history backend: actual temporary repository with 32 commits returns the newest 30, requires explicit approval and leaves HEAD unchanged. Remote protocols and lazy fetch disabled for local Git inspection. Two local tests passed; desktop wiring and Windows CI pending.
+
+- Added asynchronous recent local commits view and desktop regression using actual temporary Git repository; Windows Qt result pending.
