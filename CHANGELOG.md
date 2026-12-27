@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add bounded reviewable coding task drafts for code generation, explanation, debugging, review and documentation, without executing source or sending prompts automatically.
+
 - Record 230 verified Windows tests, including local project creation and encrypted preferences, and add a real pytest subprocess regression in addition to unittest.
 
 - Protect existing unsent local AI drafts across passive handoffs from other tools; refuse handoff while busy/locked and require explicit Send.

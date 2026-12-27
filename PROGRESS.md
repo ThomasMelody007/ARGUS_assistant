@@ -170,3 +170,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Full available local unittest collection ran 167 tests (162 passed, 5 expected Windows/dependency skips; 35 dependency-limited modules reserved for CI). Fixed shared passive chat handoff across voice, research, memory, coding and email to preserve an existing different draft, decline while busy or locked and respect prompt bounds. Windows navigation regression expanded.
 
 - Windows 52113097303 (226), 52113185543 (227), 52113290575 (229) and 52113346515 (230) passed full builds, including generated-project test execution, confirmed creation and encrypted preference UI. Marked local starter creation and preference storage checked. Added actual pytest pass/fail/empty subprocess regression for Windows CI (pytest unavailable in scratch).
+
+- Added bounded coding-task prompt construction for five local-model workflows; explicitly treats selected source as data, refuses missing context/overlong prompts, makes no execution or correctness claims. Two prompt tests passed; desktop selector pending.
