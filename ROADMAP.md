@@ -139,7 +139,7 @@ Implement persistent personal intelligence.
 - [x] Stage 4 — Semantic knowledge store.
 - [x] Stage 5 — Relevant memory retrieval.
 - [ ] Stage 6 — Personalised AI responses.
-- [ ] Stage 7 — Important dates and personal goals.
+- [x] Stage 7 — Important dates and personal goals.
 - [ ] Stage 8 — Project and routine memory.
 - [x] Stage 9 — Memory management interface.
 - [x] Stage 10 — Memory search and editing.
@@ -147,6 +147,10 @@ Implement persistent personal intelligence.
 - [x] Stage 12 — Sensitive memory encryption.
 - [ ] Stage 13 — Memory permissions.
 - [ ] Stage 14 — Memory accuracy and privacy testing.
+
+### Verification notes
+
+Windows run [52117848593](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52117848593) passed 277 tests, including saved goal and calendar entry local-context handoff with explicit selection, consent, UTC dates and omission of notes/unsaved changes. The stored records are local encrypted data; automatic retrieval, broader personalization and memory permission review remain open.
 
 ### Completion requirements
 

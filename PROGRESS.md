@@ -1,7 +1,7 @@
 # Development progress — current checkpoint
 
 **Status:** Active development, development preview v0.1.0 (not v1.0.0).
-**Last verified Windows run:** [52117494622](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52117494622), commit `a21b1cc` — **271 tests passed**, source installation and packaged startup/removal passed. Includes authorized GitHub metadata fixture and local EML UI; live private GitHub verification requires user credentials. Exact document hashing, conflicting digest detection and actual local Git history UI and quiet notification controls also passed. Isolated actual local model email and coding/summary inference passed [52116844492](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52116844492) (nonempty output only, not accuracy). Ten public-feed/API jobs passed [52116287866](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52116287866) including Met Office empty RSS, NOAA Kp and public GitHub. Physical audio remains unverified.
+**Last verified Windows run:** [52117848593](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52117848593), commit `c5882a9` — **277 tests passed**, source installation and packaged startup/removal passed. Includes authorized GitHub metadata fixture and local EML UI; live private GitHub verification requires user credentials. Exact document hashing, conflicting digest detection and actual local Git history UI, quiet notification controls, saved goal/calendar draft consent and currency-separated allocation calculations also passed. Isolated actual local model email and coding/summary inference passed [52116844492](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52116844492) (nonempty output only, not accuracy). Ten public-feed/API jobs passed [52116287866](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52116287866) including Met Office empty RSS, NOAA Kp and public GitHub. Physical audio remains unverified.
 **Latest verified dependency scan:** [52014823852](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52014823852) — passed after adding Windows Pycaw; no known vulnerabilities reported. Optional voice dependencies passed 52014823783 (7 tests).
 **Visual verification:** actual Windows screenshots showed missing glyphs; bundled Apache-licensed Open Sans fonts corrected that issue. The redesigned dashboard and adaptive chat layout were inspected at 1280×800. Light theme inspected; compact screenshot revealed partially clipped Send controls despite the first geometry assertion passing. Strengthened assertion to the scroll viewport and adjusted label sizing; run 51980465214 passed and the rendered compact screenshot was visually checked. This is offscreen UI validation, not physical accessibility certification.
 
@@ -35,7 +35,7 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 1. Continue Windows computer control and productivity functionality. Windows model routing and DXGI runs passed. If the executor reconnects, reconcile the local checkout with the current GitHub main before writing; do not overwrite newer remote work.
 2. Continue unchecked core functionality: AI/provider model and voice capabilities, computer controls, productivity, independent public intelligence feeds and safe authorised integrations. Original UI redesign deferred until core functionality.
-3. Update ROADMAP only for tested scope; current checkpoint is 173 checked of 370 original stages after marking actual document-format extraction, exact-period market correlations, bounded static codebase analysis, project creation, personal preference storage, approved project test execution, historical anomaly detection, live multi-hazard monitoring and tested voice indicators/privacy/detection/push-to-talk controls. Remaining official-provider/hardware credentials and physical acceptance are genuine blockers, not fake complete features.
+3. Update ROADMAP only for tested scope; current checkpoint is 174 checked of 370 original stages after marking actual document-format extraction, exact-period market correlations, bounded static codebase analysis, project creation, personal preference storage, approved project test execution, historical anomaly detection, live multi-hazard monitoring and tested voice indicators/privacy/detection/push-to-talk controls. Remaining official-provider/hardware credentials and physical acceptance are genuine blockers, not fake complete features.
 4. Complete independent implementation and actual Windows verification, then audit specification and roadmap and only publish stable v1.0.0 after release gates pass.
 
 ## Verification rules
@@ -249,7 +249,7 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 - Saved goal/calendar/task/assignment context backend now emits only selected, typed, minimal fields; notes/IDs omitted, date and recorded progress retained. Actual encrypted fixture tests pass; UI consent wiring pending. Git history Windows packaging passed in 52117209656 (269 tests).
 
-- Added per-entry consent in goal, calendar, task and assignment pages and Windows regressions for declined/approved selected records and unsaved form exclusion; Windows results pending.
+- Added per-entry consent in goal, calendar, task and assignment pages and Windows regressions for declined/approved selected records and unsaved form exclusion; verified in 52117848593.
 
 - Added one-snapshot currency-separated asset type allocation calculations using exact Decimal values and explicit zero-total/unpriced handling; actual encrypted portfolio fixture tests passed, chart UI pending.
 
@@ -258,3 +258,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Routine schedule context emits saved one-time UTC or local weekday/time, never notification history. Local encrypted fixture test passed. Windows selection/consent test pending; quiet notification controls and package verified in 271-test build 52117494622.
 
 - Static project overview can save an explicitly named and previewed aggregate snapshot into encrypted Memory; paths, filenames, source text, dependencies and individual issues excluded. Backend tests pass; desktop persistence/denial tests pending.
+
+- Roadmap memory stage 7 checked after 277-test Windows package success: saved personal goals and calendar dates are now explicitly reviewable local AI context. Broader automated retrieval and project/routine workflow verification remain open.

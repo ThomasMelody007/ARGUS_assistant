@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record 277 verified Windows tests and mark scoped saved goal/important-date memory milestone verified; retain remaining automatic retrieval and permission stages.
+
 - Add individually approved, named minimal project snapshots to encrypted Memory from static analysis. Save timestamp and aggregate counts only, not paths, source, dependency details or diagnostics.
 
 - Add individually confirmed local-AI context for saved alarms and weekly routines, excluding notification history and identifying local wall-clock schedules and in-app delivery limitations. Default to declining all new saved-record context prompts.
