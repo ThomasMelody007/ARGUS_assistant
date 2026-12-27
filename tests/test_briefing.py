@@ -103,3 +103,17 @@ class EconomicBriefingTests(unittest.TestCase):
             self.assertIn("GDP: no stored ONS release",text)
             self.assertIn("Historical values may be revised",text)
             self.assertNotIn("UK economic intelligence",build_briefing(sections=set(),economics=store))
+
+class BenchmarkBriefingTests(unittest.TestCase):
+    def test_explicit_stored_benchmark_summary_and_unavailable(self):
+        class History:
+            def list(self):
+                return [{"saved_at":"2026-01-02T00:00:00+00:00","input_start":"2025-01-01","input_end":"2026-01-01","dataset_sha256":"a"*64,"mae":.02,"zero_return_mae":.03,"observed_coverage":.75,"test_count":10}]
+        text=build_briefing(sections={"benchmark"},benchmark=History())
+        self.assertIn("2.000 percentage points",text)
+        self.assertIn("75.0%",text)
+        self.assertIn("not live or a forecast",text)
+        self.assertNotIn("benchmark",build_briefing(sections=set(),benchmark=History()))
+        class Unavailable:
+            def list(self):raise RuntimeError("missing key")
+        self.assertIn("Encrypted benchmark history unavailable",build_briefing(sections={"benchmark"},benchmark=Unavailable()))

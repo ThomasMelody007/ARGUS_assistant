@@ -2,11 +2,11 @@ from datetime import datetime, timezone, timedelta
 from .recurring import potential_recurring
 from .system_monitor import Sampler
 
-BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics"))
+BRIEFING_SECTIONS = frozenset(("planner", "timetable", "system", "weather", "unavailable", "intelligence", "economics", "benchmark"))
 
 EXTERNAL_SECTIONS = ("Weather", "Email", "News", "Travel", "Banking", "Investments", "Fitness", "Global intelligence")
 
-def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None, economics=None):
+def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=None, portfolio=None, timetable=None, sections=None, compact=False, intelligence=None, economics=None, benchmark=None):
     sections = BRIEFING_SECTIONS if sections is None else frozenset(sections)
     if not sections.issubset(BRIEFING_SECTIONS):
         raise ValueError("Unknown briefing section")
@@ -101,6 +101,19 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
             except Exception:
                 lines.append(f"• {key}: stored release unavailable.")
         lines.append(ATTRIBUTION+" Historical values may be revised.")
+    if "benchmark" in sections and benchmark is not None:
+        lines += ["", "Historical research benchmark · explicitly retained summary (not live or a forecast)"]
+        try:
+            rows=benchmark.list()
+            if not rows:
+                lines.append("No saved benchmark summaries. Evaluate and save a historical dataset first.")
+            else:
+                row=rows[0]
+                lines.append(f"• Saved {row['saved_at']} · input window {row['input_start']} to {row['input_end']} · dataset SHA-256 {row['dataset_sha256']}")
+                lines.append(f"• Holdout MAE {row['mae']*100:.3f} percentage points · zero-return baseline {row['zero_return_mae']*100:.3f} · observed coverage {row['observed_coverage']:.1%} · {row['test_count']} held-out outcomes")
+                lines.append("Source availability is user-supplied. Historical accuracy does not establish future performance.")
+        except Exception:
+            lines.append("Encrypted benchmark history unavailable.")
     if "unavailable" in sections:
         lines += ["", "Not connected or implemented in this build:"]
         lines += [f"• {section}" for section in EXTERNAL_SECTIONS if (section != "Weather" or ("weather" in sections and weather is None)) and (section != "Banking" or ledger is None) and (section != "Investments" or portfolio is None) and (section != "Global intelligence" or intelligence is None or "intelligence" not in sections)]
