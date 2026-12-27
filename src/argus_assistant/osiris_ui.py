@@ -86,6 +86,9 @@ class IntelligencePage(QWidget):
         space=QPushButton("Space weather (NOAA)")
         space.clicked.connect(self.open_space_weather)
         weather_tools.addWidget(space)
+        satellite=QPushButton("Earth imagery (NASA EPIC)")
+        satellite.clicked.connect(self.open_satellite)
+        weather_tools.addWidget(satellite)
         layout.addLayout(weather_tools)
         layout.addWidget(QLabel("Historical financial research"))
         layout.addWidget(ForecastPage(runtime), 1)
@@ -155,6 +158,12 @@ class IntelligencePage(QWidget):
     def open_earthquake_map(self):
         from .earthquake_map_ui import EarthquakeMapDialog
         dialog = EarthquakeMapDialog(self.runtime, self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def open_satellite(self):
+        from .satellite_ui import SatelliteDialog
+        dialog=SatelliteDialog(self.runtime,self)
         dialog.exec()
         dialog.deleteLater()
 

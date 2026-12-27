@@ -418,7 +418,7 @@ Integrate global situational awareness into ARGUS Assistant.
 - [x] Stage 8 — Aggregate aviation intelligence.
 - [x] Stage 9 — Maritime and shipping intelligence.
 - [ ] Stage 10 — Port congestion monitoring.
-- [ ] Stage 11 — Satellite imagery integration.
+- [ ] Stage 11 — Satellite imagery integration. (NASA EPIC archived full-disc natural-colour image viewer implemented; live metadata/image and Windows rendering verification pending, not live video or georegistered layers.)
 - [x] Stage 12 — Natural disaster monitoring.
 - [x] Stage 13 — Severe weather intelligence.
 - [ ] Stage 14 — Geopolitical event monitoring.

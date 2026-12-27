@@ -17,6 +17,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- NASA EPIC full-disc archival natural-colour imagery: current official API and image-use policy reviewed (https://epic.gsfc.nasa.gov/about/api and /about); separately approved catalogue/image requests, bounded validated JPEG display and source timestamps. Three local backend tests passed. Actual public-feed and Windows Qt verification queued.
+
 - Unified natural hazard map combines independently approved USGS/GDACS source snapshots, mapped-point counts, distinct coverage/omissions, source-specific filtering and click details; shared globe/flat map supports selection of overlapping reports. Syntax verified; Windows Qt fixture pending.
 
 - Banking preview Windows build 52185858613 succeeded. Count watch builds 52185997642 and 52186228183 failed MainWindow startup with missing Qt import; corrected the import and queued regression. Do not use those failed builds.
