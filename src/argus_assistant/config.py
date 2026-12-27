@@ -74,3 +74,10 @@ class Config:
     def set_microphone_allowed(self,enabled):
         if type(enabled) is not bool:raise ValueError("Invalid microphone permission")
         set_setting(self.database,"microphone_allowed","true" if enabled else "false")
+
+    def camera_allowed(self):
+        return get_setting(self.database,"camera_allowed","false")=="true"
+
+    def set_camera_allowed(self,enabled):
+        if type(enabled) is not bool:raise ValueError("Invalid camera permission")
+        set_setting(self.database,"camera_allowed","true" if enabled else "false")

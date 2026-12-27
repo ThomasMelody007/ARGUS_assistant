@@ -413,6 +413,10 @@ class MainWindow(QMainWindow):
                 self.microphone_permission.setChecked(runtime.config.microphone_allowed())
                 self.microphone_permission.toggled.connect(self.set_microphone_permission)
                 body.addWidget(self.microphone_permission)
+                self.camera_permission=QCheckBox("Allow individually approved camera stills")
+                self.camera_permission.setChecked(runtime.config.camera_allowed())
+                self.camera_permission.toggled.connect(self.set_camera_permission)
+                body.addWidget(self.camera_permission)
                 self.sensor_status=label("Microphone: no ARGUS capture requested. Camera: off; explicit one-still capture available.")
                 body.addWidget(self.sensor_status)
                 inspect_sensors=QPushButton("Refresh ARGUS sensor activity")
@@ -668,6 +672,20 @@ class MainWindow(QMainWindow):
             else:
                 self.voice_page.microphone_blocked=False
                 self.voice_page.buttons()
+        self.refresh_sensor_status()
+
+    def set_camera_permission(self,enabled):
+        try:self.runtime.config.set_camera_allowed(enabled)
+        except Exception:
+            self.camera_permission.blockSignals(True)
+            self.camera_permission.setChecked(False)
+            self.camera_permission.setEnabled(False)
+            self.camera_permission.blockSignals(False)
+            enabled=False
+            self.statusBar().showMessage("Camera preference unavailable. No new capture will be allowed.",10000)
+        if self.voice_page is not None:
+            self.voice_page.camera_blocked=not enabled
+            if not enabled:self.voice_page.stop_camera()
         self.refresh_sensor_status()
 
     def refresh_sensor_status(self):

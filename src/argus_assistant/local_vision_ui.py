@@ -55,13 +55,14 @@ def normalise_image(image):
 
 
 class LocalVisionDialog(QDialog):
-    def __init__(self,runtime,parent=None,provider=None,camera_enabled=False):
+    def __init__(self,runtime,parent=None,provider=None,camera_enabled=False,camera_allowed=lambda:False):
         super().__init__(parent)
         self.runtime=runtime
         self.provider=provider or LocalVision()
         self.future=self.png=None
         self.camera_dialog=None
         self.camera_button=None
+        self.camera_allowed=camera_allowed
         self.setWindowTitle("ARGUS · Local image intelligence")
         self.resize(690,660)
         layout=QVBoxLayout(self)
@@ -114,8 +115,13 @@ class LocalVisionDialog(QDialog):
 
     def select_camera(self):
         if self.future is not None or self.camera_dialog is not None:return
+        try:allowed=self.camera_allowed()
+        except Exception:allowed=False
+        if not allowed:
+            self.status.setText("Camera permission disabled. Enable camera stills in Settings first; image files remain available.")
+            return
         from .camera_ui import CameraStillDialog
-        dialog=CameraStillDialog(self)
+        dialog=CameraStillDialog(self,allowed=self.camera_allowed)
         self.camera_dialog=dialog
         try:
             if dialog.exec()!=QDialog.DialogCode.Accepted or dialog.image is None:return

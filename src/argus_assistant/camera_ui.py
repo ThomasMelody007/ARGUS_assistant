@@ -4,11 +4,12 @@ from PySide6.QtWidgets import QDialog,QVBoxLayout,QLabel,QComboBox,QPushButton,Q
 
 
 class CameraStillDialog(QDialog):
-    def __init__(self,parent=None,media=None):
+    def __init__(self,parent=None,media=None,allowed=lambda:False):
         super().__init__(parent)
         self.setWindowTitle("ARGUS · One camera still")
         self.resize(470,220)
         self.media=media
+        self.allowed=allowed
         self.devices=[]
         self.camera=self.session=self.capture=None
         self.image=None
@@ -54,9 +55,19 @@ class CameraStillDialog(QDialog):
     def start(self):
         index=self.device.currentIndex()
         if self.active or not 0<=index<len(self.devices):return
+        try:allowed=self.allowed()
+        except Exception:allowed=False
+        if not allowed:
+            self.status.setText("Camera permission disabled in ARGUS Settings.")
+            return
         if QMessageBox.question(self,"Approve one camera image",
             "Turn on the selected camera for at most 15 seconds and take one still image into memory? No audio, saved file or AI submission. Review the resulting image separately.",
             QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:return
+        try:allowed=self.allowed()
+        except Exception:allowed=False
+        if not allowed:
+            self.status.setText("Camera permission disabled in ARGUS Settings.")
+            return
         try:
             self.requested=False
             self.active=True

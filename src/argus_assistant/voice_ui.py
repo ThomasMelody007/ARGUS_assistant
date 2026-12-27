@@ -22,6 +22,7 @@ class VoicePage(QWidget):
         self.vision_dialog=None
         self.workspace_locked=False
         self.microphone_blocked=False
+        self.camera_blocked=False
         self.ptt_active=False
         self.wake_active=False
         self.discard_result=False
@@ -221,7 +222,7 @@ class VoicePage(QWidget):
         if self.workspace_locked or self.future is not None or self.vision_dialog is not None:return
         from .local_vision_ui import LocalVisionDialog
         self.stop_speech()
-        dialog=LocalVisionDialog(self.runtime,self,camera_enabled=True)
+        dialog=LocalVisionDialog(self.runtime,self,camera_enabled=True,camera_allowed=lambda:not self.workspace_locked and not self.camera_blocked and self.runtime.config.camera_allowed())
         self.vision_dialog=dialog
         try:dialog.exec()
         finally:
