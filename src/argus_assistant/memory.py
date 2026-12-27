@@ -52,6 +52,13 @@ class MemoryStore:
         return {"id": memory_id or uuid4().hex, "title": title, "content": content,
                 "category": category, "updated": datetime.now(timezone.utc).isoformat()}
 
+    @staticmethod
+    def _invalidate_semantics(db):
+        # An index is derived sensitive data. Invalidate it atomically on any
+        # source record mutation so deleted/edited memories cannot survive in it.
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='semantic_cache'").fetchone():
+            db.execute("DELETE FROM semantic_cache")
+
     def save(self, title, content, category="Personal", memory_id=None):
         item = self._item(title, content, category, memory_id)
         with self.session() as (db, cipher):
@@ -59,6 +66,7 @@ class MemoryStore:
                 raise ValueError("Memory no longer exists")
             db.execute("INSERT INTO memories VALUES (?,?) ON CONFLICT(id) DO UPDATE SET ciphertext=excluded.ciphertext",
                        (item["id"], self._encode(cipher, item)))
+            self._invalidate_semantics(db)
         return item["id"]
 
     def insert_batch(self, entries, unique_key):
@@ -80,6 +88,7 @@ class MemoryStore:
                 if key is not None:
                     seen.add(key)
                 added += 1
+            if added:self._invalidate_semantics(db)
         return added, skipped
 
     def list(self, query=""):
@@ -91,7 +100,9 @@ class MemoryStore:
 
     def delete(self, memory_id):
         with self.session() as (db, _):
-            return db.execute("DELETE FROM memories WHERE id=?", (memory_id,)).rowcount == 1
+            removed=db.execute("DELETE FROM memories WHERE id=?", (memory_id,)).rowcount == 1
+            if removed:self._invalidate_semantics(db)
+            return removed
 
     def export(self):
         return json.dumps(self.list(), ensure_ascii=False, indent=2)

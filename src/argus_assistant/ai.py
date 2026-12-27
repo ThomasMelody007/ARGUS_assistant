@@ -1,6 +1,7 @@
 """Local-only Ollama transport. No tool execution or external HTTP forwarding."""
 import http.client
 import json
+import re
 from threading import Event
 
 class ProviderError(RuntimeError):
@@ -41,7 +42,18 @@ class Ollama:
             if len(raw) > 1024 * 1024:
                 raise ProviderError("Model list exceeded limit")
             result = json.loads(raw)
-            return [{"name":m["name"],"size":m["size"]} for m in result.get("models", []) if isinstance(m, dict) and local_model(m)]
+            catalog=[]
+            for m in result.get("models",[]):
+                if not isinstance(m,dict) or not local_model(m):continue
+                row={"name":m["name"],"size":m["size"]}
+                digest=m.get("digest")
+                if isinstance(digest,str) and re.fullmatch(r"(?:sha256:)?[0-9a-fA-F]{64}",digest):
+                    row["digest"]=digest.lower()
+                details=m.get("details")
+                if isinstance(details,dict) and isinstance(details.get("family"),str):
+                    row["family"]=details["family"][:80]
+                catalog.append(row)
+            return catalog
         except (OSError, ValueError, http.client.HTTPException) as exc:
             raise ProviderError("Local Ollama is unavailable or returned invalid data") from exc
         finally:

@@ -22,6 +22,6 @@ class InstalledModelTests(unittest.TestCase):
     def test_recommendation_keeps_headroom(self):
         from argus_assistant.hardware import Hardware,GIB,recommend_installed
         hardware=Hardware("fixture",4,16*GIB,8*GIB,())
-        models=[{"name":"small","size":2*GIB},{"name":"large","size":6*GIB},{"name":"embedding-model","size":3*GIB}]
+        models=[{"name":"small","size":2*GIB},{"name":"large","size":6*GIB},{"name":"embedding-model","size":3*GIB},{"name":"all-minilm:22m","size":3*GIB},{"name":"custom","size":3*GIB,"family":"bert"}]
         self.assertEqual(recommend_installed(models,hardware),"small")
         self.assertIsNone(recommend_installed([{"name":"large","size":6*GIB}],hardware))

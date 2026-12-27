@@ -33,7 +33,7 @@ def route_model(catalog,hardware,prompt):
         if not isinstance(name,str) or not name or type(size) is not int or not 0<size<=budget:
             continue
         low=name.casefold()
-        if any(hint in low for hint in ("embed","rerank","whisper",":cloud","-cloud")) or row.get("remote_host") or row.get("remote_model"):
+        if any(hint in low for hint in ("embed","all-minilm","rerank","whisper",":cloud","-cloud")) or str(row.get("family","")).casefold() in ("bert","nomic-bert") or row.get("remote_host") or row.get("remote_model"):
             continue
         coding=any(hint in low for hint in ("coder","codegemma","codellama","starcoder","codestral","deepseek-coder"))
         chat=any(hint in low for hint in ("instruct","chat","llama","qwen","gemma","mistral","smollm","phi","deepseek","granite"))

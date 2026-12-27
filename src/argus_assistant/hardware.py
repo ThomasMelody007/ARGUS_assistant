@@ -102,5 +102,6 @@ def recommend_installed(catalog,hardware):
     vram_budget=max((gpu.vram_mib*1024**2*0.6 for gpu in hardware.gpus),default=0)
     budget=max(ram_budget,vram_budget if hardware.available_ram_bytes>=2*GIB else 0)
     fits=[m for m in catalog if isinstance(m.get("name"),str) and type(m.get("size")) is int
-          and 0<m["size"]<=budget and "embed" not in m["name"].casefold()]
+          and 0<m["size"]<=budget and not any(hint in m["name"].casefold() for hint in ("embed","all-minilm","rerank","whisper"))
+          and str(m.get("family","")).casefold() not in ("bert","nomic-bert")]
     return max(fits,key=lambda m:m["size"])["name"] if fits else None
