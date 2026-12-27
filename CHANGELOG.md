@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add official NOAA SWPC three-hour observed planetary Kp snapshots, fractional values, station evidence, timestamp validation, bounded history and stale labeling. Actual provider smoke and desktop display pending.
+
 - Handle actual Met Office RSS HTTP redirect using bounded official HTTPS-only redirects; reject cross-domain destinations. Record verified 247-test Windows document and correlation milestones.
 
 - Expose attributed Met Office warning headlines through a lazy dialog, explicit regional request consent and direct official article links with no intermediate page, archive or automatic alert.
