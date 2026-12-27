@@ -3,9 +3,10 @@ from .portfolio_risk import analyse,KINDS
 
 
 class PortfolioRiskPage(QWidget):
-    def __init__(self,service):
+    def __init__(self,service,runtime=None):
         super().__init__()
         self.service=service
+        self.runtime=runtime
         layout=QVBoxLayout(self)
         note=QLabel("Recorded price concentration and hypothetical price change by asset type, not a risk rating, market forecast or investment recommendation. Unpriced holdings and underlying fund exposure are excluded; currencies are not converted.")
         note.setWordWrap(True)
@@ -24,9 +25,19 @@ class PortfolioRiskPage(QWidget):
         run=QPushButton("Calculate concentration and scenario")
         run.clicked.connect(self.refresh)
         layout.addWidget(run)
+        if runtime is not None:
+            historical=QPushButton("Historical scenario risk (local CSV)")
+            historical.clicked.connect(self.open_historical)
+            layout.addWidget(historical)
         self.output=QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output,1)
+
+    def open_historical(self):
+        from .historical_risk_ui import HistoricalRiskDialog
+        dialog=HistoricalRiskDialog(self,self.runtime)
+        dialog.exec()
+        dialog.deleteLater()
 
     def refresh(self):
         try:

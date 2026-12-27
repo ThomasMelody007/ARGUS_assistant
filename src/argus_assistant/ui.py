@@ -271,7 +271,7 @@ class MainWindow(QMainWindow):
                 invest_page = InvestmentsPage(runtime,context_callback=self.use_saved_context)
                 invest_tabs.addTab(invest_page, "Portfolio and projections")
                 invest_tabs.addTab(PortfolioTrackingPage(invest_page.service), "Watchlist and history")
-                invest_tabs.addTab(PortfolioRiskPage(invest_page.service), "Concentration and scenarios")
+                invest_tabs.addTab(PortfolioRiskPage(invest_page.service,runtime), "Concentration and scenarios")
                 body.addWidget(invest_tabs, 1)
             elif section == "Finance":
                 finance_tabs = AdaptiveTabs()

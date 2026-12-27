@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add a local 1–5 asset historical scenario risk calculator using exact aligned price-return periods and explicitly entered constant weights. Report per-period sample volatility, worst observed return, empirical fifth percentile (100+ observations), and drawdown only with contiguous matching data. No actual portfolio performance or future-loss claim.
+
 - Add optional per-message saved-context review for local chat: bounded lexical retrieval of matching encrypted memories and saved preferences, unchecked excerpts, explicit review, permission recheck and draft preservation on cancellation. No automatic retrieval on later messages. Included excerpts are visible in the conversation.
 
 - Add current-user/current-session running application review and explicitly approved normal window-close requests, rechecking process creation time and ownership before use. No forced termination; unavailable or changed processes are rejected.
