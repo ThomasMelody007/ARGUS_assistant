@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add local trailing-window robust anomaly research for imported feature observations and realized returns. Each score uses only twenty earlier observations, reports undefined zero-dispersion windows, and makes no price predictions or trading decisions.
+
 - Add optional stored ONS CPI and GDP release summaries to local morning briefings, with official release/retrieval timestamps, source attribution and no automatic network calls. Live public-feed run 52112016373 verified both ONS series and all six prior feeds; UI/build tests pending.
 
 - Expose UK economic releases in a lazy Intelligence dialog, showing exact published periods, percentages, release/retrieval provenance and attribution. External requests are explicit and default-off; failures retain visibly labelled cached data.

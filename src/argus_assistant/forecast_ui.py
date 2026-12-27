@@ -1,5 +1,5 @@
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QWidget,QVBoxLayout,QLabel,QPushButton,QFileDialog,QTableWidget,QTableWidgetItem,QAbstractItemView
+from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QPushButton,QFileDialog,QTableWidget,QTableWidgetItem,QAbstractItemView
 from .forecast import load_series,evaluate
 
 class ForecastPage(QWidget):
@@ -13,7 +13,12 @@ class ForecastPage(QWidget):
         layout.addWidget(self.status)
         self.run_button=QPushButton("Evaluate historical CSV")
         self.run_button.clicked.connect(self.run)
-        layout.addWidget(self.run_button)
+        actions=QHBoxLayout()
+        actions.addWidget(self.run_button)
+        anomalies=QPushButton("Historical anomalies")
+        anomalies.clicked.connect(self.open_anomalies)
+        actions.addWidget(anomalies)
+        layout.addLayout(actions)
         self.metrics=QLabel("No evaluated dataset")
         self.metrics.setWordWrap(True)
         layout.addWidget(self.metrics)
@@ -25,6 +30,13 @@ class ForecastPage(QWidget):
         self.timer=QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(200)
+
+    def open_anomalies(self):
+        from .anomalies_ui import AnomalyDialog
+        dialog=AnomalyDialog(self.runtime,self)
+        dialog.exec()
+        dialog.timer.stop()
+        dialog.deleteLater()
 
     def run(self):
         if self.future is not None:
