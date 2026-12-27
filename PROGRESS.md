@@ -23,6 +23,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Added independent opt-in Council of the EU / European Council press releases from its documented English RSS, source-specific publication timestamp, fixed official links, bounded recent metadata, explicit institutional perspective and selected cached briefing. This provides a separate source while GDELT returns 429, not a substitute independent global media index. Source and reuse rules https://www.consilium.europa.eu/en/about-site/rss/ and https://www.consilium.europa.eu/about-site/copyright/ . Targeted tests and live smoke added; actual RSS and Windows pending.
+
 - User-reviewed stock sector classification stored in the existing encrypted holding, preserved across price updates; currency-separated direct-company/sector value allocation and deterministic selected-sector shock with unpriced and unknown fund exposure stated. No automatic issuer or constituent mapping, forecast or transaction execution. Targeted local tests and desktop fixture added; Windows verification pending.
 
 - Skill marketplace optional signed local manifest verification implemented: actual Ed25519 checks reject changed bytes, wrong fingerprint and non-allowlisted action even when signed. SDK and desktop review path added, Qt fixture pending. No retained publisher provenance, online marketplace or arbitrary Python execution.

@@ -18,6 +18,8 @@ on:
       - 'src/argus_assistant/exchange_rates.py'
       - 'src/argus_assistant/international_news.py'
       - 'src/argus_assistant/commodities.py'
+      - 'src/argus_assistant/trade_history.py'
+      - 'src/argus_assistant/council_news.py'
       - '.github/workflows/public-feed-smoke.yml'
 permissions:
   contents: read
@@ -374,4 +376,23 @@ jobs:
               history=TradeClient().fetch("WLD", indicator, approved=True)
               assert len(history.observations)>=5
               print(f"{indicator}: {len(history.observations)} observations, latest {history.observations[-1].year}")
+          PY
+
+  council-news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate official Council RSS metadata
+        env:
+          PYTHONPATH: src
+        run: |
+          python - <<'PY'
+          from argus_assistant.council_news import CouncilClient
+          preview=CouncilClient().fetch(approved=True)
+          assert preview.headlines, "No supported recent Council release links"
+          print(f"Council verified {len(preview.headlines)} release links; {preview.omitted} omitted")
           PY

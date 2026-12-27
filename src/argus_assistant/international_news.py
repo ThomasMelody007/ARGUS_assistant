@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import http.client
 import json
 import re
+from .council_news import CouncilClient, TOPIC as COUNCIL_TOPIC
 from urllib.parse import urlencode, urlsplit
 
 HOST="api.gdeltproject.org"
@@ -97,6 +98,7 @@ def parse_articles(data,topic,now=None):
 class InternationalNewsClient:
     def fetch(self,topic,*,approved=False):
         if approved is not True:raise PermissionError("Explicit international news request approval required")
+        if topic == COUNCIL_TOPIC:return CouncilClient().fetch(approved=True)
         if topic not in TOPICS:raise ValueError("Select a fixed public topic")
         query=urlencode({"query":TOPICS[topic],"mode":"ArtList","format":"json","maxrecords":MAX_ARTICLES,"timespan":"24h","sort":"DateDesc"})
         connection=http.client.HTTPSConnection(HOST,timeout=20)

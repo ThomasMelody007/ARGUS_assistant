@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add a separately approved EU Council official press-release RSS choice to international intelligence and its cached briefing. Explicit institutional source and publication times, no automatic fallback or article-body collection; separate per-provider cooldowns.
+
 - Add reviewed encrypted user classification of direct stock holdings by sector, currency-separated company/sector exposure and explicit partial user-defined sector shock calculations; unknown fund exposure is never inferred. Preserve classifications across price updates.
 
 - Add exact-byte detached Ed25519 verification for declarative local skill manifests, with separately supplied public-key fingerprint, strict parser, SDK verify command and independently approved local catalogue copy. No executable code, trust-chain or automatic activation.
