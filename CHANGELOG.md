@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add persistent quiet mode and live-refreshing session notification history. Quiet mode suppresses status/tray alerts, not due-item records; lock suppression remains independent.
+
 - Add recent local commits button to Git tools, with separate tracked-status view and disabled controls during asynchronous inspection.
 
 - Add bounded read-only local Git HEAD history (30 commits) with explicit approval, disabled remote protocols/lazy fetch and no signature, notes or diff execution.

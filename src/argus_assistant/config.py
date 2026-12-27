@@ -46,3 +46,12 @@ class Config:
         if type(enabled) is not bool:
             raise ValueError("Invalid privacy lock preference")
         set_setting(self.database,"privacy_lock_enabled","true" if enabled else "false")
+
+
+    def notification_quiet(self):
+        return get_setting(self.database,"notification_quiet","false")=="true"
+
+    def set_notification_quiet(self,enabled):
+        if type(enabled) is not bool:
+            raise ValueError("Invalid quiet notification preference")
+        set_setting(self.database,"notification_quiet","true" if enabled else "false")

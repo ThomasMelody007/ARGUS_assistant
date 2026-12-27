@@ -396,6 +396,11 @@ class MainWindow(QMainWindow):
         self.notifications.add(message)
         if self._locked:
             return
+        try:
+            if self.runtime.config.notification_quiet():
+                return
+        except Exception:
+            return  # Do not reveal notifications if the preference is unavailable.
         self.statusBar().showMessage(message, 15000)
         if self._tray is not None and QSystemTrayIcon.supportsMessages():
             self._tray.showMessage("ARGUS Assistant", message)
@@ -407,17 +412,42 @@ class MainWindow(QMainWindow):
         dialog.setWindowTitle("ARGUS · Session notifications")
         dialog.resize(600,350)
         layout=QVBoxLayout(dialog)
-        layout.addWidget(label("Notifications are retained only until ARGUS closes."))
+        layout.addWidget(label("Notifications are retained only until ARGUS closes. Quiet mode suppresses status and tray alerts, not in-app reminders or session history."))
+        quiet=QCheckBox("Quiet mode")
+        feedback=label("")
+        try:
+            quiet.setChecked(self.runtime.config.notification_quiet())
+        except Exception:
+            quiet.setEnabled(False)
+            feedback.setText("Notification preference unavailable; alerts suppressed.")
+        def set_quiet(enabled):
+            try:
+                self.runtime.config.set_notification_quiet(enabled)
+                if enabled:self.statusBar().clearMessage()
+                feedback.setText("Quiet mode saved." if enabled else "Alerts enabled.")
+            except Exception:
+                quiet.blockSignals(True)
+                quiet.setChecked(not enabled)
+                quiet.blockSignals(False)
+                feedback.setText("Could not save notification preference.")
+        quiet.toggled.connect(set_quiet)
+        layout.addWidget(quiet)
+        layout.addWidget(feedback)
         output=QPlainTextEdit()
         output.setReadOnly(True)
         def refresh():
-            output.setPlainText("\n\n".join(f"{at} · {message}" for at,message in self.notifications.items()) or "No notifications this session.")
+            report="\n\n".join(f"{at} · {message}" for at,message in self.notifications.items()) or "No notifications this session."
+            if report!=output.toPlainText():output.setPlainText(report)
         refresh()
         layout.addWidget(output,1)
         clear=QPushButton("Clear session notifications")
         clear.clicked.connect(lambda: (self.notifications.clear(),refresh()))
         layout.addWidget(clear)
+        timer=QTimer(dialog)
+        timer.timeout.connect(refresh)
+        timer.start(1000)
         dialog.exec()
+        timer.stop()
         dialog.deleteLater()
 
     def setup_tray(self):

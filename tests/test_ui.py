@@ -52,3 +52,37 @@ def test_navigation_and_theme(tmp_path):
     finally:
         window.close()
         runtime.close()
+
+def test_session_notification_quiet_mode(tmp_path,monkeypatch):
+    from PySide6.QtWidgets import QDialog,QCheckBox,QPlainTextEdit
+    runtime=Runtime.start(Config(tmp_path))
+    window=MainWindow(runtime)
+    try:
+        window.notify("Visible fixture")
+        assert window.statusBar().currentMessage()=="Visible fixture"
+        def inspect_dialog(dialog):
+            quiet=next(box for box in dialog.findChildren(QCheckBox) if box.text()=="Quiet mode")
+            output=dialog.findChild(QPlainTextEdit)
+            assert "Visible fixture" in output.toPlainText()
+            assert not quiet.isChecked()
+            quiet.setChecked(True)
+            assert runtime.config.notification_quiet()
+            assert not window.statusBar().currentMessage()
+            window.notify("Quiet fixture")
+            assert not window.statusBar().currentMessage()
+            assert window.notifications.items()[0][1]=="Quiet fixture"
+            quiet.setChecked(False)
+            assert not runtime.config.notification_quiet()
+            return 0
+        monkeypatch.setattr(QDialog,"exec",inspect_dialog)
+        window.show_notifications()
+        window.notify("Visible again")
+        assert window.statusBar().currentMessage()=="Visible again"
+        window._locked=True
+        window.statusBar().clearMessage()
+        window.notify("Locked fixture")
+        assert not window.statusBar().currentMessage()
+        window._locked=False
+    finally:
+        window.close()
+        runtime.close()
