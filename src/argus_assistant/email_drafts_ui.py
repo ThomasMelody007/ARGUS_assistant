@@ -14,6 +14,9 @@ class EmailDraftPage(QWidget):
         self.status=QLabel("Local email drafts only. No mailbox connected; ARGUS cannot send email.")
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
+        preview=QPushButton("Read local email (.eml)")
+        preview.clicked.connect(self.open_email)
+        layout.addWidget(preview)
         self.rows=QListWidget()
         self.rows.setAccessibleName("Saved local email drafts")
         self.rows.currentItemChanged.connect(self.select)
@@ -44,6 +47,12 @@ class EmailDraftPage(QWidget):
         copy=QPushButton("Copy draft subject and body")
         copy.clicked.connect(self.copy)
         layout.addWidget(copy)
+
+    def open_email(self):
+        from .email_import_ui import EmailImportDialog
+        dialog=EmailImportDialog(self.runtime,self.local_chat,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def service(self):
         if self.drafts is None:

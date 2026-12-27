@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Expose lazy local EML reader and individually reviewed editable summary/reply draft handoff; preserve existing unsent chat and never automatically store or send the selected email.
+
 - Add explicit bounded local EML plaintext preview and reviewable email-summary/action-item prompt. HTML rendering, remote images, attachment extraction, sender/date prompt headers and sending are excluded.
 
 - Add separate authorized GitHub metadata dialog with explicit fine-grained-token save/remove in Windows Credential Manager and per-request confirmation. No token read before approval or automatic repository changes.
