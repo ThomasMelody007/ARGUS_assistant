@@ -1,7 +1,7 @@
 """Explainable local-only task routing. Never downloads or invokes a provider."""
 from dataclasses import dataclass
 import re
-from .hardware import GIB
+from .hardware import model_memory_budget
 
 @dataclass(frozen=True)
 class Route:
@@ -22,9 +22,7 @@ def route_model(catalog,hardware,prompt):
     Name hints are not capability guarantees. Unknown models remain manual choices.
     """
     task=model_task(prompt)
-    ram=hardware.available_ram_bytes*0.5
-    vram=max((gpu.vram_mib*1024**2*0.6 for gpu in hardware.gpus),default=0)
-    budget=max(ram,vram if hardware.available_ram_bytes>=2*GIB else 0)
+    budget=model_memory_budget(hardware)
     candidates=[]
     for row in catalog:
         if not isinstance(row,dict):

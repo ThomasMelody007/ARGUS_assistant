@@ -25,3 +25,16 @@ class InstalledModelTests(unittest.TestCase):
         models=[{"name":"small","size":2*GIB},{"name":"large","size":6*GIB},{"name":"embedding-model","size":3*GIB},{"name":"all-minilm:22m","size":3*GIB},{"name":"custom","size":3*GIB,"family":"bert"}]
         self.assertEqual(recommend_installed(models,hardware),"small")
         self.assertIsNone(recommend_installed([{"name":"large","size":6*GIB}],hardware))
+
+    def test_free_vram_limits_model_budget_and_route(self):
+        from argus_assistant.hardware import recommend_installed,model_memory_budget
+        from argus_assistant.model_routing import route_model
+        gpu,=parse_nvidia("Busy GPU, 16384, 99, 70, 1024")
+        self.assertEqual(gpu.free_mib,1024)
+        hardware=Hardware("fixture",4,16*GIB,4*GIB,(gpu,))
+        self.assertEqual(model_memory_budget(hardware),2*GIB)
+        models=[{"name":"qwen-small","size":GIB},{"name":"qwen-large","size":6*GIB},{"name":"qwen:cloud","size":2*GIB},{"name":"qwen-remote","size":2*GIB,"remote_host":"provider.invalid"}]
+        self.assertEqual(recommend_installed(models,hardware),"qwen-small")
+        self.assertEqual(route_model(models,hardware,"general question").name,"qwen-small")
+        self.assertIsNone(parse_nvidia("GPU, 1024, 101, N/A, 2048")[0].free_mib)
+        self.assertIsNone(parse_nvidia("GPU, 1024, 101, N/A, 2048")[0].usage_percent)

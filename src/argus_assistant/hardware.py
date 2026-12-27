@@ -16,6 +16,7 @@ class GPU:
     temperature_c: int | None = None
     source: str = "NVIDIA SMI"
     shared_mib: int | None = None
+    free_mib: int | None = None
 
 @dataclass(frozen=True)
 class Hardware:
@@ -34,12 +35,16 @@ def _integer(value):
 def parse_nvidia(output):
     result = []
     for row in csv.reader(output.splitlines()):
-        if len(row) != 4:
+        if len(row) not in (4,5):
             continue
         memory = _integer(row[1])
         if memory is None or memory < 0:
             continue
-        result.append(GPU(row[0].strip(), memory, _integer(row[2]), _integer(row[3])))
+        usage,temperature=_integer(row[2]),_integer(row[3])
+        free=_integer(row[4]) if len(row)==5 else None
+        if usage is not None and not 0<=usage<=100:usage=None
+        if free is not None and not 0<=free<=memory:free=None
+        result.append(GPU(row[0].strip(),memory,usage,temperature,free_mib=free))
     return tuple(result)
 
 def merge_adapters(telemetry, adapters):
@@ -53,7 +58,7 @@ def merge_adapters(telemetry, adapters):
         if match is not None:
             used.add(match)
             gpu=output[match]
-            output[match]=GPU(gpu.name,gpu.vram_mib,gpu.usage_percent,gpu.temperature_c,"NVIDIA SMI + DXGI",shared)
+            output[match]=GPU(gpu.name,gpu.vram_mib,gpu.usage_percent,gpu.temperature_c,"NVIDIA SMI + DXGI",shared,gpu.free_mib)
         else:
             output.append(GPU(name,adapter.dedicated_bytes//1024**2,source="Windows DXGI",shared_mib=shared))
     return tuple(output)
@@ -64,7 +69,7 @@ def detect_hardware():
     if nvidia:
         try:
             process = subprocess.run(
-                [nvidia, "--query-gpu=name,memory.total,utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits"],
+                [nvidia, "--query-gpu=name,memory.total,utilization.gpu,temperature.gpu,memory.free", "--format=csv,noheader,nounits"],
                 capture_output=True, text=True, timeout=4, check=True,
                 creationflags=subprocess.CREATE_NO_WINDOW if os.name == "nt" else 0,
             )
@@ -81,9 +86,20 @@ def detect_hardware():
     return Hardware(platform.processor() or platform.machine(), os.cpu_count() or 1,
                     memory.total, memory.available, gpus)
 
+def usable_vram_mib(gpu):
+    """Current reported free VRAM when available; total otherwise is inventory only."""
+    return gpu.vram_mib if gpu.free_mib is None else min(gpu.vram_mib,max(0,gpu.free_mib))
+
+
+def model_memory_budget(hardware):
+    ram_budget=hardware.available_ram_bytes*0.5
+    vram_budget=max((usable_vram_mib(gpu)*1024**2*0.6 for gpu in hardware.gpus),default=0)
+    return max(ram_budget,vram_budget if hardware.available_ram_bytes>=2*GIB else 0)
+
+
 def recommend_size(hardware):
     """Conservative approximate quantised-model starting point, not a guarantee."""
-    vram = max((gpu.vram_mib / 1024 for gpu in hardware.gpus), default=0)
+    vram = max((usable_vram_mib(gpu) / 1024 for gpu in hardware.gpus), default=0)
     available = hardware.available_ram_bytes / GIB
     if vram >= 12 and available >= 8:
         return "7–8B quantised or smaller; start with a short context."
@@ -98,10 +114,9 @@ def recommend_size(hardware):
 
 def recommend_installed(catalog,hardware):
     """File-size heuristic with memory headroom; not an inference benchmark."""
-    ram_budget=hardware.available_ram_bytes*0.5
-    vram_budget=max((gpu.vram_mib*1024**2*0.6 for gpu in hardware.gpus),default=0)
-    budget=max(ram_budget,vram_budget if hardware.available_ram_bytes>=2*GIB else 0)
-    fits=[m for m in catalog if isinstance(m.get("name"),str) and type(m.get("size")) is int
-          and 0<m["size"]<=budget and not any(hint in m["name"].casefold() for hint in ("embed","all-minilm","rerank","whisper"))
+    budget=model_memory_budget(hardware)
+    fits=[m for m in catalog if isinstance(m,dict) and isinstance(m.get("name"),str) and type(m.get("size")) is int
+          and 0<m["size"]<=budget and not any(hint in m["name"].casefold() for hint in ("embed","all-minilm","rerank","whisper",":cloud","-cloud"))
+          and not m.get("remote_host") and not m.get("remote_model")
           and str(m.get("family","")).casefold() not in ("bert","nomic-bert")]
     return max(fits,key=lambda m:m["size"])["name"] if fits else None

@@ -23,6 +23,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- NVIDIA free VRAM telemetry and consistent local AI model headroom added; known free memory limits recommendation/routing, remote-labelled models excluded from local suggestions. Hardware/routing/system and adapter tests passed locally (native DXGI skipped). Driver/GPU availability and physical inference performance remain unverified.
+
 - World Bank WDI annual supply-chain indicators: UNCTAD container port traffic (TEU) and WTO/World Bank merchandise trade (% of GDP), selected public economies, previous 10 completed calendar years, bounded JSON and identity/coverage checks. Sources https://data.worldbank.org/indicator/IS.SHP.GOOD.TU and https://data.worldbank.org/indicator/TG.VAL.TOTL.GD.ZS ; API https://datahelpdesk.worldbank.org/knowledgebase/articles/898581-api-basic-call-structures . No current congestion or shipment count claim. Targeted fixtures and public/Windows smoke added; actual checks pending.
 
 - Microsoft Graph preview can now prepare a local AI metadata-only draft after explicit review, using 15-minute freshness, bounded prompt and untrusted-data labels. Three backend tests passed; Qt fixture pending. Actual account authorisation and email bodies remain unverified.

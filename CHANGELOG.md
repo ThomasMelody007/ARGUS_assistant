@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Use observed NVIDIA free VRAM when available in installed-model recommendations and task routing, share the conservative memory budget, reject remote-labelled models in local recommendations, show free VRAM separately from dedicated total.
+
 - Add individually approved World Bank annual container port throughput and merchandise trade/GDP previews for selected economies, with exact source-year comparisons and explicit missing years. No live congestion, shipment or risk-score claims. Close commodity and trade dialogs on workspace lock.
 
 - Add separately approved local AI metadata-summary drafts from fresh Outlook unread-mail/calendar previews, without tokens, body data, automatic sending or model invocation.
