@@ -45,6 +45,9 @@ class PortfolioTrackingPage(QWidget):
         chart=QPushButton("View asset allocation chart")
         chart.clicked.connect(self.show_allocation)
         layout.addWidget(chart)
+        history=QPushButton("Recorded portfolio valuation history")
+        history.clicked.connect(self.show_history)
+        layout.addWidget(history)
         self.allocation=QPlainTextEdit()
         self.allocation.setReadOnly(True)
         layout.addWidget(self.allocation,1)
@@ -103,5 +106,16 @@ class PortfolioTrackingPage(QWidget):
             self.status.setText("Encrypted portfolio unavailable.")
             return
         dialog=AllocationDialog(portfolio,self)
+        dialog.exec()
+        dialog.deleteLater()
+
+    def show_history(self):
+        from .portfolio_history_ui import PortfolioHistoryDialog
+        try:
+            portfolio=self.service()
+        except Exception:
+            self.status.setText("Encrypted portfolio unavailable.")
+            return
+        dialog=PortfolioHistoryDialog(portfolio,self)
         dialog.exec()
         dialog.deleteLater()

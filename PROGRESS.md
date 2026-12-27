@@ -262,3 +262,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Roadmap memory stage 7 checked after 277-test Windows package success: saved personal goals and calendar dates are now explicitly reviewable local AI context. Broader automated retrieval and project/routine workflow verification remain open.
 
 - Portfolio-only encrypted valuation history backend captures one approved holdings snapshot, separate currencies and partial valuation counts. Actual encrypted record tests pass, desktop controls pending; snapshots are not investment returns.
+
+- Added portfolio valuation history dialog with default-decline capture/deletion, selection and partial valuation labels; backend deletion refuses holding IDs, local tests pass. Windows UI regression pending.

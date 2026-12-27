@@ -42,3 +42,15 @@ def valuation_history(portfolio):
         if record["category"]==CATEGORY:
             rows.append({"id":record["id"],**json.loads(record["content"])})
     return sorted(rows,key=lambda r:r["captured_at"],reverse=True)
+
+
+def delete_valuation(portfolio, ident, approved=False):
+    if approved is not True:
+        raise PermissionError("Deleting portfolio history requires explicit approval.")
+    with portfolio.store.session() as (db,cipher):
+        row=db.execute("SELECT ciphertext FROM memories WHERE id=?",(ident,)).fetchone()
+        if row is None or portfolio.store._decode(cipher,row[0])["category"]!=CATEGORY:
+            return False
+        db.execute("DELETE FROM memories WHERE id=?",(ident,))
+        portfolio.store._invalidate_semantics(db)
+        return True
