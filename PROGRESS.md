@@ -162,3 +162,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Windows 52112911014 passed 223 tests including the consent review dialog and actual test-process backend; checked bounded trusted project test execution only. Added explicit typed encrypted preference CRUD using existing atomic memory storage and semantic cache invalidation. Two local tests passed; dedicated UI pending.
 
 - Added lazy personal preference dialog with editable selected values, explicit save/clear, and confirmed local draft handoff. No automatic AI submission or inferred preference creation. Dedicated Qt regression queued.
+
+- Added bounded static project analysis over selected inventory. Counts languages and reports Python syntax issues while showing file/byte omissions. Two real temporary-project backend tests passed, including proof that source is not executed. Desktop report pending.
