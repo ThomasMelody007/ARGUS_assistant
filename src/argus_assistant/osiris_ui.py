@@ -33,6 +33,9 @@ class IntelligencePage(QWidget):
         self.cyber = QPushButton("Collect CISA defensive vulnerability counts")
         self.cyber.clicked.connect(self.collect_cyber)
         layout.addWidget(self.cyber)
+        catalog=QPushButton("Search CISA defensive vulnerability catalogue")
+        catalog.clicked.connect(self.open_cyber_catalog)
+        layout.addWidget(catalog)
         self.disaster=QPushButton("Collect GDACS natural hazard counts")
         self.disaster.clicked.connect(self.collect_disaster)
         layout.addWidget(self.disaster)
@@ -74,6 +77,12 @@ class IntelligencePage(QWidget):
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.poll)
         self.timer.start(500)
+
+    def open_cyber_catalog(self):
+        from .cyber_catalog_ui import CyberCatalogDialog
+        dialog=CyberCatalogDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def open_hazards_map(self):
         from .disaster_map_ui import DisasterMapDialog

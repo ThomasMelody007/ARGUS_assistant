@@ -32,3 +32,17 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(mock.return_value.request.call_args.args[:2],("GET",PATH))
             response.read.return_value=b"{}"
             with self.assertRaises(IntelligenceUnavailable):CyberCatalogClient().fetch(approved=True)
+
+
+def test_catalog_remediation_filter():
+    from argus_assistant.cyber_catalog import parse_details,filter_catalog
+    from datetime import datetime,timezone
+    data={"catalogVersion":"test","dateReleased":"2026-12-27T00:00:00Z","count":2,"vulnerabilities":[
+        {"cveID":"CVE-2024-1234","dateAdded":"2026-12-26","vendorProject":"Fixture Vendor","product":"Test Software","requiredAction":"Apply vendor updates.","dueDate":"2027-01-15","knownRansomwareCampaignUse":"Unknown"},
+        {"cveID":"CVE-2024-5678","dateAdded":"2026-12-27","vendorProject":"Another Vendor","product":"Tool"}]}
+    snapshot=parse_details(data,datetime(2026,12,27,12,tzinfo=timezone.utc))
+    assert len(snapshot.rows)==2 and snapshot.rows[0].ident=="CVE-2024-5678"
+    matches=filter_catalog(snapshot,"fixture software")
+    assert len(matches)==1 and matches[0].remediation=="Apply vendor updates."
+    assert matches[0].due=="2027-01-15"
+    assert not filter_catalog(snapshot,"nonexistent")

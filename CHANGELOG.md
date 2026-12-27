@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add opt-in defensive CISA KEV catalogue lookup with local CVE/vendor/product filtering, official remediation guidance and source dates, bounded result display and no device scanning or external search-term submission. Expand actual public smoke to verify remediation metadata.
+
 - Add separately approved local AI synthesis drafts from completed specialist reports, with bounded evidence, explicit untrusted-data instructions and no automatic model submission. Cancel and clear specialist reports on privacy lock.
 
 - Refine the first Windows-rendered dashboard design: compact navigation, adaptive four/two-column dashboard cards, smaller local telemetry strip and corrected brand illustration margins. Clear unloaded finance selector labels. Extend Windows preview captures to the voice, global intelligence and native globe workspaces.

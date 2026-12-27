@@ -1,4 +1,5 @@
 """Aggregate CISA KEV catalog monitoring for defensive patch prioritisation."""
+from dataclasses import dataclass
 from datetime import datetime, timezone, date, timedelta
 import http.client
 import json
@@ -46,7 +47,7 @@ def parse_catalog(data, now=None):
 
 
 class CyberCatalogClient:
-    def fetch(self,*,approved=False):
+    def _read(self,*,approved=False):
         if approved is not True:
             raise PermissionError("Public catalog lookup requires approval")
         connection=http.client.HTTPSConnection(HOST,timeout=15)
@@ -59,8 +60,63 @@ class CyberCatalogClient:
             payload=response.read(limit+1)
             if len(payload)>limit:
                 raise IntelligenceUnavailable("CISA catalog exceeded response limit")
-            return parse_catalog(json.loads(payload))
+            return json.loads(payload)
         except (ValueError,TypeError,KeyError,OSError,http.client.HTTPException) as exc:
             raise IntelligenceUnavailable("CISA catalog unreachable or invalid") from exc
         finally:
             connection.close()
+
+
+    def fetch(self,*,approved=False):
+        try:return parse_catalog(self._read(approved=approved))
+        except (ValueError,TypeError,KeyError) as exc:
+            raise IntelligenceUnavailable("CISA catalog invalid") from exc
+
+    def details(self,*,approved=False):
+        try:return parse_details(self._read(approved=approved))
+        except (ValueError,TypeError,KeyError) as exc:
+            raise IntelligenceUnavailable("CISA catalog invalid") from exc
+
+
+@dataclass(frozen=True)
+class CatalogEntry:
+    ident:str
+    vendor:str
+    product:str
+    added:str
+    remediation:str
+    due:str
+    ransomware:str
+
+
+@dataclass(frozen=True)
+class CatalogDetails:
+    rows:tuple
+    provider_at:str
+    retrieved_at:str
+    quality:str
+
+
+def parse_details(data,now=None):
+    observations=parse_catalog(data,now)
+    def text(row,key,limit=200):
+        value=row.get(key)
+        return value.strip()[:limit] if isinstance(value,str) and value.strip() else "Not reported"
+    rows=[]
+    for row in data["vulnerabilities"]:
+        due=text(row,"dueDate",10)
+        if due!="Not reported":
+            try:date.fromisoformat(due)
+            except ValueError:due="Not reported"
+        ransomware=text(row,"knownRansomwareCampaignUse",60)
+        rows.append(CatalogEntry(row["cveID"],text(row,"vendorProject"),text(row,"product"),
+                    row["dateAdded"],text(row,"requiredAction",1000),due,ransomware))
+    rows.sort(key=lambda r:(r.added,r.ident),reverse=True)
+    first=observations[0]
+    return CatalogDetails(tuple(rows),first.provider_at,first.retrieved_at,first.quality)
+
+
+def filter_catalog(snapshot,query):
+    if not isinstance(query,str) or len(query)>120:raise ValueError("Enter up to 120 characters.")
+    terms=query.casefold().split()
+    return tuple(r for r in snapshot.rows if all(t in " ".join((r.ident,r.vendor,r.product)).casefold() for t in terms))

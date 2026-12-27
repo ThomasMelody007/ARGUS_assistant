@@ -51,10 +51,13 @@ jobs:
           PYTHONPATH: src
         run: |
           python - <<'PY'
-          from argus_assistant.cyber_catalog import CyberCatalogClient
+          from argus_assistant.cyber_catalog import CyberCatalogClient,filter_catalog
           rows = CyberCatalogClient().fetch(approved=True)
           assert len(rows) == 2 and rows[0].count >= rows[1].count >= 0
-          print("CISA live catalog passed schema validation")
+          details = CyberCatalogClient().details(approved=True)
+          assert len(details.rows)>0 and any(r.remediation!="Not reported" for r in details.rows)
+          assert len(filter_catalog(details,details.rows[0].ident))==1
+          print("CISA live catalog passed aggregate and remediation schema validation")
           PY
 
   osiris:

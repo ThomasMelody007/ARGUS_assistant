@@ -57,3 +57,5 @@ retain the highest returned alert and unsupported geometry is omitted.
 Counts reflect the returned supported events, not global completeness.
 Provider publication time may be unavailable. USGS and GDACS are distinct
 feeds; their earthquake counts must not be added together.
+
+The **Search CISA defensive vulnerability catalogue** dialog retrieves the public catalogue from the same fixed source and filters locally by CVE, vendor and product. It shows up to 200 matches, release/retrieval timestamps, CISA remediation text and federal due dates. It does not scan devices, find exploit code or infer compromise. Missing fields are explicitly marked; consult vendor guidance for affected versions.
