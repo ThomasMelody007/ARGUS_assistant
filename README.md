@@ -34,11 +34,12 @@ The build also includes optional user-level PowerShell installation/removal scri
 | Email drafts | Encrypted local draft editor and optional local AI prompt handoff; no mailbox or sending |
 | Calendar/Tasks | Encrypted events, weekly timetable, tasks, university assignments, personal goals, notes, daily habits, bounded timed ICS recurrence import, opt-in task reminders and encrypted one-time/weekly in-app alarms (while running) |
 | Daily Briefing | Local calendar, timetable, due tasks/assignments and system summary; approved recent weather and manual finance summaries; optional last-stored intelligence counts and economic releases; daily generation while app stays open; explicitly saved encrypted history; local weekly review with opt-in Sunday evening schedule |
-| Memory | Encrypted user-managed records, keyword search, live-verified local embeddings with opt-in encrypted vector index, edit, export and deletion |
+| Memory | Encrypted user-managed records, keyword search, live-verified local embeddings with opt-in encrypted vector index, explicit typed response preferences and local draft handoff, edit, export and deletion |
 | Finance | Encrypted manual accounts, CSV transaction imports, balances, monthly spending, budgets, saving goals, estimated recurring outflows, opt-in categorisation, unusual payment review, recorded cash flow and combined valuation snapshots |
 | Investments | Manual holdings, manual or explicitly saved public crypto quotes, valuations, P&L, watchlists, dividends, manual price history, allocations, mathematical projections, descriptive concentration and hypothetical asset-type price changes |
-| Research/Coding | Selected-file extraction, cited evidence reports and explicitly saved encrypted local evidence history, local embeddings, optional public web research; read-only source inventory and Git status |
-| Global Intelligence | OSIRIS aggregate API adapter, USGS earthquake, GDACS multi-hazard and CISA KEV public aggregate feeds, source-filtered observation history dialog, external map link, official UK ONS economic release snapshots and historical CSV alignment/export and forecast benchmark with empirical calibration |
+| Research | Selected-file PDF/Word/Excel/text extraction, cited evidence reports and explicitly saved encrypted local evidence history, source-date metadata review, local embeddings, optional public web research and local summary drafts |
+| Coding | Read-only bounded source inventory, static Python analysis, local project/environment overview, confirmed new Python starter creation, local AI coding drafts, read-only Git status, approved trusted-project unittest/pytest execution |
+| Global Intelligence | OSIRIS aggregate API adapter, USGS earthquake, GDACS multi-hazard and CISA KEV public aggregate feeds, source-filtered observation history dialog, external map link, official UK ONS economic release snapshots and historical CSV alignment/export and forecast benchmark with empirical calibration, anomaly and aligned market-return correlation research, and opt-in encrypted historical benchmark summaries |
 | Integrations | ARGUS System telemetry export import; proposed aggregate schemas for other ARGUS products |
 | Agents/Automations | Fixed local summaries, deterministic specialist suggestions, individual sensitive-action consent, allowlisted daily system summary |
 | Skills Marketplace | Local declarative manifest installation/removal; no downloaded executable extensions |
@@ -64,6 +65,12 @@ If you need a Python-free launch, download the `ARGUS-Assistant-Windows` artifac
   map. Hosted requests require optional external providers to be enabled. Hosted OSIRIS stats, commercial aviation and maritime access passed actual public smoke tests; self-hosted instance, licensing, data coverage and full reliability remain unverified.
 - **Public intelligence:** USGS, GDACS and CISA public feed smoke tests passed against actual services. Collection requires enabling external connections and clicking the corresponding button; neither needs an API key. See [source details](docs/osiris.md).
 - **Banking/brokerage:** no live bank or broker accounts are connected. Accounts, quantities and transaction records are manual/imported. Optional public cryptocurrency last-trade snapshots and completed hourly history use Coinbase Exchange without account access. See [public market prices](docs/market-data.md). No trades or transactions are executed.
+
+## Coding and historical research boundaries
+
+- The test runner executes real trusted project code with your user permissions. It is not a sandbox. Review the exact command, choose an interpreter with dependencies installed and approve each run. It limits wait time and captured output; tests can still modify files or use the network.
+- Coding drafts are sent only when you choose Send in Local AI. Model output is not automatically executed, installed or written to files. A network-isolated smoke verifies inference, not coding accuracy.
+- Historical benchmarks and correlations are descriptive research. They use user-supplied dated observations and do not predict guaranteed returns or execute trades. Source-date review uses file metadata, not proof of publication or factual reliability.
 
 ## Data and privacy
 

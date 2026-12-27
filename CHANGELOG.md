@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Verify real local evidence-history consent, encrypted storage and deletion in a dedicated research UI regression; document test execution, local AI and historical research boundaries.
+
 - Expose asynchronous local market-return correlation with two selected CSVs and exact hourly/daily cadence; bound the underlying price CSV read itself to 5 MiB.
 
 - Add descriptive two-series return correlation using exact matching UTC hourly/24-hour interval boundaries, no imputation, minimum overlap and undefined constant-series states.
