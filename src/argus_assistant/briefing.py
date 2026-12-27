@@ -47,7 +47,10 @@ def build_briefing(planner=None, sampler=None, now=None, weather=None, ledger=No
         except Exception:
             lines += ["", "System: readings unavailable"]
     if "weather" in sections and weather is not None:
-        lines += ["", weather.summary()]
+        if weather.fresh(now):lines += ["",weather.summary()]
+        else:
+            lines += ["","Weather: stored forecast expired or has invalid timestamps. Approve a new lookup."]
+            weather=None
     if ledger is not None:
         try:
             amounts=ledger.month(now.strftime("%Y-%m"))

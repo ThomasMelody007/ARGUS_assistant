@@ -117,3 +117,32 @@ class BenchmarkBriefingTests(unittest.TestCase):
         class Unavailable:
             def list(self):raise RuntimeError("missing key")
         self.assertIn("Encrypted benchmark history unavailable",build_briefing(sections={"benchmark"},benchmark=Unavailable()))
+
+class ActualLocalBriefingTests(unittest.TestCase):
+    def test_encrypted_calendar_timetable_and_weather_freshness(self):
+        from datetime import date,timedelta
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        from argus_assistant.planner import Planner
+        from argus_assistant.timetable import Timetable
+        from argus_assistant.weather import Weather
+        from test_goals import Vault
+        now=datetime(2026,12,28,9,tzinfo=timezone.utc)
+        with TemporaryDirectory() as d:
+            root=Path(d);vault=Vault()
+            planner=Planner(root/"planner.db",vault)
+            table=Timetable(root/"timetable.db",vault)
+            planner.add("event","Local appointment",now+timedelta(hours=1))
+            planner.add_all_day("All day event",date(2026,12,28))
+            table.add("Monday lecture",now.weekday(),"09:00","10:00")
+            table.add("Other day",1,"11:00","12:00")
+            weather=Weather(now.isoformat(),5,4,10,0,6,2,20,now.isoformat(),"2026-12-28")
+            output=build_briefing(planner,now=now,timetable=table,weather=weather,sections={"planner","timetable","weather"})
+            self.assertIn("Local appointment",output)
+            self.assertIn("All day — All day event",output)
+            self.assertIn("Monday lecture",output)
+            self.assertNotIn("Other day",output)
+            self.assertIn("UTC forecast day 2026-12-28",output)
+            stale=build_briefing(now=now+timedelta(minutes=31),weather=weather,sections={"weather"})
+            self.assertIn("forecast expired",stale)
+            self.assertNotIn("5 °C",stale)

@@ -102,7 +102,8 @@ class BriefingPage(QWidget):
         except (ValueError,TypeError):
             self.weather_status.setText("Enter valid approximate coordinates.")
             return
-        if QMessageBox.question(self,"Approve weather lookup",f"Send approximate coordinates {lat}, {lon} to Open-Meteo?")==QMessageBox.StandardButton.Yes:
+        if QMessageBox.question(self,"Approve weather lookup",f"Send approximate coordinates {lat}, {lon} to Open-Meteo?",QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)==QMessageBox.StandardButton.Yes:
+            if not self.runtime.config.external_allowed():return
             self.weather_button.setEnabled(False)
             self.weather_status.setText("Fetching weather…")
             self.weather_future=self.runtime.tasks.submit(WeatherClient().fetch,lat,lon,True)
@@ -129,8 +130,6 @@ class BriefingPage(QWidget):
         if include_benchmark:sections.add("benchmark")
         compact=self.compact.isChecked()
         weather=self.weather if "weather" in sections else None
-        if weather is not None and datetime.now(timezone.utc)-datetime.fromisoformat(weather.fetched_at)>timedelta(minutes=30):
-            weather=None
         def work():
             try:
                 planner = Planner(self.runtime.config.root / "planner.db", Credentials()) if "planner" in sections else None

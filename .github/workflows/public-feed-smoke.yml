@@ -127,6 +127,8 @@ jobs:
           weather=WeatherClient().fetch(0,0,approved=True)
           assert weather.low<=weather.high
           assert 0<=weather.rain_probability<=100
+          assert weather.fresh()
+          assert weather.forecast_day in weather.current_time
           print("Open-Meteo live forecast passed schema validation.")
           PY
 

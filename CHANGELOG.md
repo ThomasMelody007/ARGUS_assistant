@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Harden briefing weather date/freshness handling centrally: UTC model and forecast-day labels, source attribution, reject mismatched days and invalid extrema, omit stale/future retrieval times. Add real encrypted calendar/timetable briefing fixture.
+
 - Expose independent OpenAI and Claude cloud selection, isolated native key entries, default-decline provider-specific request confirmation before reading the selected vault key, and cleared partial text on Claude refusal. Actual Claude API access still requires user credentials.
 
 - Add optional Claude Messages text-stream transport using documented API version 2026-10-21, explicit request approval, bounded single prompt, no tools/automatic context, refusal and incomplete-stream handling. Fixture-tested only; actual account API call not verified.

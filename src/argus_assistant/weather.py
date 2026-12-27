@@ -1,6 +1,6 @@
 """Explicit, coarse-location weather forecast from Open-Meteo."""
 from dataclasses import dataclass
-from datetime import datetime,timezone
+from datetime import date,datetime,timezone,timedelta
 import http.client,json,math
 from urllib.parse import urlencode
 
@@ -15,12 +15,25 @@ class Weather:
     low:float
     rain_probability:float
     fetched_at:str
+    forecast_day:str
+
+    def fresh(self,now=None):
+        now=now or datetime.now(timezone.utc)
+        if now.tzinfo is None or now.utcoffset() is None:return False
+        try:
+            fetched=datetime.fromisoformat(self.fetched_at)
+            model=datetime.fromisoformat(self.current_time)
+            if fetched.tzinfo is None or model.tzinfo is None:return False
+            age=now.astimezone(timezone.utc)-fetched.astimezone(timezone.utc)
+            model_age=now.astimezone(timezone.utc)-model.astimezone(timezone.utc)
+            return timedelta(0)<=age<=timedelta(minutes=30) and abs(model_age)<=timedelta(hours=2)
+        except (TypeError,ValueError):return False
 
     def summary(self):
         return (f"Weather · Open-Meteo model forecast\nCurrent: {self.temperature:g} °C (feels {self.feels_like:g} °C), "
                 f"wind {self.wind_kmh:g} km/h, precipitation {self.precipitation_mm:g} mm\n"
-                f"Today: {self.low:g}–{self.high:g} °C · maximum precipitation probability {self.rain_probability:g}%\n"
-                f"Model time (UTC): {self.current_time} · retrieved: {self.fetched_at}")
+                f"UTC forecast day {self.forecast_day}: {self.low:g}–{self.high:g} °C · maximum precipitation probability {self.rain_probability:g}%\n"
+                f"Model time (UTC): {self.current_time} · retrieved: {self.fetched_at}\nSource: https://open-meteo.com/")
 
 def coordinates(lat,lon):
     lat,lon=float(lat),float(lon)
@@ -32,12 +45,17 @@ def coordinates(lat,lon):
 def parse_weather(data):
     current=data["current"]
     daily=data["daily"]
-    current_time=datetime.fromisoformat(current["time"]).isoformat()
+    model=datetime.fromisoformat(current["time"])
+    if model.tzinfo is None:model=model.replace(tzinfo=timezone.utc)
+    elif model.utcoffset()!=timedelta(0):raise ValueError("Weather model time must be UTC")
+    current_time=model.isoformat()
+    forecast_day=date.fromisoformat(daily["time"][0])
+    if forecast_day!=model.date():raise ValueError("Forecast day does not match model date")
     def metric(value,lower,upper):
         if type(value) not in (int,float) or not math.isfinite(value) or not lower<=value<=upper:
             raise ValueError("Missing or invalid weather reading")
         return float(value)
-    return Weather(current_time,
+    weather=Weather(current_time,
         metric(current["temperature_2m"],-100,100),
         metric(current["apparent_temperature"],-150,150),
         metric(current["wind_speed_10m"],0,500),
@@ -45,7 +63,9 @@ def parse_weather(data):
         metric(daily["temperature_2m_max"][0],-100,100),
         metric(daily["temperature_2m_min"][0],-100,100),
         metric(daily["precipitation_probability_max"][0],0,100),
-        datetime.now(timezone.utc).isoformat())
+        datetime.now(timezone.utc).isoformat(),forecast_day.isoformat())
+    if weather.low>weather.high:raise ValueError("Weather maximum below minimum")
+    return weather
 
 class WeatherClient:
     def fetch(self,lat,lon,approved=False):

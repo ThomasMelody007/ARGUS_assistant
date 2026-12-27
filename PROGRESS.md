@@ -286,3 +286,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Added Claude Messages API transport (2026-10-21) using direct fixed HTTPS endpoint and workspace-scoped developer-key bearer authentication; only manually approved text prompt, bounded response, no tools. Local protocol fixtures pass; UI and real credential-dependent verification pending. Official docs: https://platform.claude.com/docs/en/api/overview and https://platform.claude.com/docs/en/build-with-claude/streaming.
 
 - Optional cloud page now selects OpenAI or Claude, with separate native Credential Manager slots and default-decline confirmation before key retrieval. Provider switching clears key/model/output fields but preserves unsent prompt. Actual API costs/retention apply; Claude UI fixture pending and live verification requires user key.
+
+- Weather model UTC date checked against provider daily date; briefing uses central 30-minute retrieval and bounded model-time freshness gate, rejects future retrieval timestamps and labels source/UTC dates. Actual encrypted calendar, timetable and weather fixture briefing test passes locally. Updated public weather smoke queued.
