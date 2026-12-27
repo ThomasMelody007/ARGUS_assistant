@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add optional one-shot local camera capture, device detection without opening a stream, approval before each bounded 15-second capture, in-memory still only, camera stop on completion/cancel/error/lock, metadata-free preview and separate local inference approval. Physical camera acceptance remains pending.
+
 - Add a currency-separated finance overview with recorded balance, monthly income, outflows and net flow, using the existing explicitly loaded encrypted ledger. Unknown data remains blank, future-dated entries and transfer limitations are disclosed, and no bank connection is implied.
 
 - Add an original animated ARGUS voice core to the voice workspace and bounded conversation dialog, driven by actual recognition, processing, speech and lock states. No simulated audio waveform; animation stops when idle or hidden.

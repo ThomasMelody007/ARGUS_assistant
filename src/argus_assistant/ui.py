@@ -413,12 +413,12 @@ class MainWindow(QMainWindow):
                 self.microphone_permission.setChecked(runtime.config.microphone_allowed())
                 self.microphone_permission.toggled.connect(self.set_microphone_permission)
                 body.addWidget(self.microphone_permission)
-                self.sensor_status=label("Microphone: no ARGUS capture requested. Camera: no capture implementation.")
+                self.sensor_status=label("Microphone: no ARGUS capture requested. Camera: off; explicit one-still capture available.")
                 body.addWidget(self.sensor_status)
                 inspect_sensors=QPushButton("Refresh ARGUS sensor activity")
                 inspect_sensors.clicked.connect(self.refresh_sensor_status)
                 body.addWidget(inspect_sensors)
-                stop_sensors=QPushButton("Stop ARGUS voice activity")
+                stop_sensors=QPushButton("Stop ARGUS microphone, speech and camera activity")
                 stop_sensors.clicked.connect(self.stop_voice_activity)
                 body.addWidget(stop_sensors)
                 body.addWidget(label("Status describes ARGUS requests, not physical device state or other apps. Selected local images are processed only on individual approval. Local AI requires confirmation that Ollama cloud features are disabled."))
@@ -677,10 +677,11 @@ class MainWindow(QMainWindow):
         speech=getattr(page,"speaking",False)
         self.sensor_status.setText(("Voice operation active or pending" if active else "No ARGUS recognition operation pending")
                                    +(" · speech active" if speech else " · no main speech output")
-                                   +" · Camera: no capture implementation.")
+                                   +(" · Camera: capture requested" if page.camera_active() else " · Camera: off."))
 
     def stop_voice_activity(self):
         if self.voice_page is not None:
+            self.voice_page.stop_camera()
             if self.voice_page.session_dialog is not None:self.voice_page.session_dialog.reject()
             self.voice_page.discard_result=True
             self.voice_page.stop_recording()
@@ -745,6 +746,7 @@ class MainWindow(QMainWindow):
         self.automation_page.cancel.set()
         if self.voice_page is not None:
             if self.voice_page.session_dialog is not None:self.voice_page.session_dialog.reject()
+            self.voice_page.stop_camera()
             self.voice_page.cancel.set()
             self.voice_page.stop_speech()
         if self.chat_page is not None:

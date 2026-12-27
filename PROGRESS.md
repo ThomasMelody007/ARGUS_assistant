@@ -13,6 +13,8 @@ Full chronological implementation and verification records: [docs/progress-histo
 
 ## Working preview and verification boundaries
 
+- Optional camera still capture implemented via Qt Multimedia with explicit per-capture approval, timeout, cleanup, lock/cancel handling and separate image analysis consent; no saved video/audio. Fixture and real-device Windows verification pending. Qt APIs: https://doc.qt.io/qtforpython-6/PySide6/QtMultimedia/QImageCapture.html and QMediaCaptureSession.
+
 - Finance overview visual pass implemented using actual loaded per-currency ledger aggregates, with no mixed-currency totals. Windows regression pending.
 
 - Reference-inspired voice activity visualisation implemented for main voice page and bounded conversation; state-driven, not amplitude. Added Qt regression; Windows pending.

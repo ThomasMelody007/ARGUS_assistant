@@ -29,6 +29,14 @@ def prepare_image(path):
     image=reader.read()
     if image.isNull():
         raise ValueError("Image could not be decoded.")
+    return normalise_image(image)
+
+
+def normalise_image(image):
+    if image.isNull() or image.width()*image.height()>24_000_000:
+        raise ValueError("Invalid image dimensions.")
+    if max(image.width(),image.height())>1600:
+        image=image.scaled(1600,1600,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation)
     # Paint to a fresh pixel buffer without EXIF/text/colour metadata.
     from PySide6.QtGui import QPainter
     clean=QImage(image.size(),QImage.Format.Format_RGB32)
@@ -47,11 +55,13 @@ def prepare_image(path):
 
 
 class LocalVisionDialog(QDialog):
-    def __init__(self,runtime,parent=None,provider=None):
+    def __init__(self,runtime,parent=None,provider=None,camera_enabled=False):
         super().__init__(parent)
         self.runtime=runtime
         self.provider=provider or LocalVision()
         self.future=self.png=None
+        self.camera_dialog=None
+        self.camera_button=None
         self.setWindowTitle("ARGUS · Local image intelligence")
         self.resize(690,660)
         layout=QVBoxLayout(self)
@@ -62,6 +72,10 @@ class LocalVisionDialog(QDialog):
         self.choose=QPushButton("Select PNG or JPEG")
         self.choose.clicked.connect(self.select_file)
         layout.addWidget(self.choose)
+        if camera_enabled:
+            self.camera_button=QPushButton("Capture one approved camera still")
+            self.camera_button.clicked.connect(self.select_camera)
+            layout.addWidget(self.camera_button)
         self.preview=QLabel("No image selected")
         self.preview.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.preview.setMinimumHeight(160)
@@ -98,6 +112,27 @@ class LocalVisionDialog(QDialog):
         except Exception:
             self.status.setText("Image could not be safely prepared. Select a smaller valid PNG or JPEG.")
 
+    def select_camera(self):
+        if self.future is not None or self.camera_dialog is not None:return
+        from .camera_ui import CameraStillDialog
+        dialog=CameraStillDialog(self)
+        self.camera_dialog=dialog
+        try:
+            if dialog.exec()!=QDialog.DialogCode.Accepted or dialog.image is None:return
+            self.png=None
+            self.preview.clear()
+            self.output.clear()
+            try:
+                image,self.png=normalise_image(dialog.image)
+                self.preview.setPixmap(QPixmap.fromImage(image).scaled(380,200,Qt.AspectRatioMode.KeepAspectRatio,Qt.TransformationMode.SmoothTransformation))
+                self.status.setText("Camera off. One still prepared in memory; review before separate local analysis approval.")
+            except Exception:
+                self.status.setText("Camera off. Captured image could not be prepared.")
+        finally:
+            dialog.image=None
+            self.camera_dialog=None
+            dialog.deleteLater()
+
     def start(self):
         if self.future is not None:return
         model=self.model.text().strip()
@@ -109,6 +144,7 @@ class LocalVisionDialog(QDialog):
         self.output.clear()
         self.status.setText("Analysing locally…")
         self.choose.setEnabled(False)
+        if self.camera_button is not None:self.camera_button.setEnabled(False)
         self.run.setEnabled(False)
         self.future=self.runtime.tasks.submit(self.provider.analyse,model,self.png,question,approved=True)
         self.timer.start()
@@ -123,9 +159,11 @@ class LocalVisionDialog(QDialog):
         self.future=None
         self.timer.stop()
         self.choose.setEnabled(True)
+        if self.camera_button is not None:self.camera_button.setEnabled(True)
         self.run.setEnabled(True)
 
     def done(self,result):
+        if self.camera_dialog is not None:self.camera_dialog.reject()
         self.png=None
         self.preview.clear()
         self.output.clear()

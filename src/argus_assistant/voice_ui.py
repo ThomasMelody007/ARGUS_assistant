@@ -19,6 +19,7 @@ class VoicePage(QWidget):
         self.utility_callback=utility_callback
         self.speaker = None
         self.session_dialog=None
+        self.vision_dialog=None
         self.workspace_locked=False
         self.microphone_blocked=False
         self.ptt_active=False
@@ -85,6 +86,9 @@ class VoicePage(QWidget):
         self.session_button=QPushButton("Start bounded local voice conversation")
         self.session_button.clicked.connect(self.open_session)
         layout.addWidget(self.session_button)
+        self.camera_button=QPushButton("Local camera / image intelligence")
+        self.camera_button.clicked.connect(self.open_camera)
+        layout.addWidget(self.camera_button)
         self.text = QPlainTextEdit()
         self.text.setPlaceholderText("Transcript or text to speak")
         layout.addWidget(self.text)
@@ -141,6 +145,7 @@ class VoicePage(QWidget):
         self.record.setEnabled(ready and supported)
         self.wake_button.setEnabled(ready and supported)
         self.session_button.setEnabled(ready and supported)
+        self.camera_button.setEnabled(not self.workspace_locked and self.future is None and self.session_dialog is None)
         self.wake_phrase.setEnabled(ready and supported)
         self.ptt.setEnabled(not self.workspace_locked and (self.ptt_active or (ready and supported)))
         self.file.setEnabled(ready)
@@ -211,6 +216,23 @@ class VoicePage(QWidget):
         if self.future is not None:
             self.status.setText("Stopping local recognition…")
         self.buttons()
+
+    def open_camera(self):
+        if self.workspace_locked or self.future is not None or self.vision_dialog is not None:return
+        from .local_vision_ui import LocalVisionDialog
+        self.stop_speech()
+        dialog=LocalVisionDialog(self.runtime,self,camera_enabled=True)
+        self.vision_dialog=dialog
+        try:dialog.exec()
+        finally:
+            self.vision_dialog=None
+            dialog.deleteLater()
+
+    def stop_camera(self):
+        if self.vision_dialog is not None:self.vision_dialog.reject()
+
+    def camera_active(self):
+        return bool(self.vision_dialog is not None and self.vision_dialog.camera_dialog is not None and self.vision_dialog.camera_dialog.active)
 
     def open_session(self):
         if not self.session_button.isEnabled() or not self.microphone_allowed():return
@@ -365,6 +387,7 @@ class VoicePage(QWidget):
     def set_workspace_locked(self,locked):
         self.workspace_locked=locked
         if locked:
+            self.stop_camera()
             if self.session_dialog is not None:self.session_dialog.reject()
             self.discard_result=True
             self.stop_recording()

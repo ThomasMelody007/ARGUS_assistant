@@ -104,3 +104,7 @@ executable and saves the artifact. The latest workflow also checks temporary use
 hardware, external account or production-security verification.
 
 Latest verified test and dependency-scan results are in [PROGRESS.md](PROGRESS.md).
+
+### Optional camera stills
+
+In Voice Assistant, open **Local camera / image intelligence** and select **Capture one approved camera still**, detect devices, choose a camera, then approve one still (15-second timeout). Camera access depends on Windows permissions and hardware. ARGUS does not save the captured image to disk, record audio/video or send it automatically. Review the memory-only image and separately approve local Ollama inference if desired. The preview is not proof of physical camera compatibility; actual hardware acceptance is pending.
