@@ -280,7 +280,8 @@ class MainWindow(QMainWindow):
                 finance_tabs.addTab(BudgetPage(finance_page.service), "Budgets and goals")
                 finance_tabs.addTab(RecurringPage(finance_page.service), "Recurring estimates")
                 finance_tabs.addTab(BillsPage(finance_page.service), "Confirmed bills")
-                finance_tabs.addTab(FinanceInsightsPage(finance_page.service), "Spending review")
+                self.finance_insights_page=FinanceInsightsPage(finance_page.service,runtime,self.notify,lambda:not self._locked)
+                finance_tabs.addTab(self.finance_insights_page, "Spending review")
                 finance_tabs.addTab(CashFlowPage(finance_page.service), "Cash flow")
                 finance_tabs.addTab(NetWorthPage(finance_page.service, lambda: Portfolio(runtime.config.root / "investments.db", Credentials())), "Net worth")
                 body.addWidget(finance_tabs, 1)
@@ -509,6 +510,7 @@ class MainWindow(QMainWindow):
             return
         self._locked=True
         for page in self.graph_pages:page.clear()
+        if hasattr(self,"finance_insights_page"):self.finance_insights_page.pause_alerts()
         self.statusBar().clearMessage()
         if self.voice_page is not None:
             self.voice_page.set_workspace_locked(True)

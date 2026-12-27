@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicitly enabled session-only five-minute recorded-payment review, generic deduplicated notifications, and automatic disable on privacy lock. No merchant, account or amount in notification text; no bank connection or fraud detection.
+
 - Support existing ARGUS Identity Windows inventory and ARGUS Performance device-local full-backup schemas, retaining only inventory field counts and import-week workout aggregates with explicit coverage. Reject synthetic identity records and avoid reading account-specific fitness data. Source adapters verified against repository code and local fixtures, not live accounts.
 
 - Add approved bounded three-turn local voice conversations with separate transient history, a required wake phrase per question, local inference, optional SAPI speech, microphone off during response/speech and stop/cancel on lock or dialog closure. No background listening or commands. Physical microphone and speech acceptance remain pending.

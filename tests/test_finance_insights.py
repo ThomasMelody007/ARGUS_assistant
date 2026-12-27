@@ -70,3 +70,12 @@ class CashFlowTests(unittest.TestCase):
         self.assertEqual(result["income"],Decimal("0.98"))
         self.assertEqual(result["projected"],Decimal("3.98"))
         self.assertIsNone(cash_flow_projection(rows[:-1],accounts,date(2027,1,1))[0]["projected"])
+
+class SpendingAlertTests(unittest.TestCase):
+    def test_session_dedup(self):
+        from argus_assistant.finance_insights import SpendingAlertTracker
+        tracker=SpendingAlertTracker()
+        self.assertEqual(tracker.check([{"alert_key":"one"}]),1)
+        self.assertEqual(tracker.check([{"alert_key":"one"},{"alert_key":"two"}]),1)
+        self.assertEqual(tracker.check([]),0)
+        self.assertEqual(tracker.check([{"alert_key":"one"}]),0)

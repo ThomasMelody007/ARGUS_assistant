@@ -1,11 +1,15 @@
-from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QPlainTextEdit
-from .finance_insights import unusual_spending
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QWidget, QVBoxLayout, QLabel, QPushButton, QPlainTextEdit, QCheckBox, QMessageBox
+from .finance_insights import unusual_spending, SpendingAlertTracker
 
 
 class FinanceInsightsPage(QWidget):
-    def __init__(self, service):
+    def __init__(self, service, runtime=None, notify=None, unlocked=lambda:True):
         super().__init__()
         self.service = service
+        self.runtime,self.notify,self.unlocked=runtime,notify,unlocked
+        self.alert_future=None
+        self.alert_tracker=SpendingAlertTracker()
         layout = QVBoxLayout(self)
         self.status = QLabel("Review unusual recorded spending in the last 30 days. Flags compare each payment with at least three earlier dates for the same merchant and account. This is not fraud detection or a bank alert.")
         self.status.setWordWrap(True)
@@ -13,9 +17,57 @@ class FinanceInsightsPage(QWidget):
         self.button = QPushButton("Review recent recorded payments")
         self.button.clicked.connect(self.refresh)
         layout.addWidget(self.button)
+        if runtime is not None and notify is not None:
+            self.alerts=QCheckBox("Review recorded payments every 5 minutes this session")
+            self.alerts.toggled.connect(self.toggle_alerts)
+            layout.addWidget(self.alerts)
+            self.alert_timer=QTimer(self)
+            self.alert_timer.setInterval(300000)
+            self.alert_timer.timeout.connect(self.check_alerts)
+            self.alert_poll=QTimer(self)
+            self.alert_poll.setInterval(200)
+            self.alert_poll.timeout.connect(self.poll_alerts)
         self.output = QPlainTextEdit()
         self.output.setReadOnly(True)
         layout.addWidget(self.output, 1)
+
+    def toggle_alerts(self,enabled):
+        if not enabled:
+            self.alert_timer.stop()
+            if self.alert_future is not None:self.alert_future.cancel()
+            return
+        if QMessageBox.question(self,"Approve session spending reviews",
+                                "Read recorded encrypted transactions now and every five minutes while ARGUS is unlocked? Only a generic count of newly flagged items will appear in session notifications. No bank connection or fraud detection.",
+                                QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)!=QMessageBox.StandardButton.Yes:
+            self.alerts.blockSignals(True)
+            self.alerts.setChecked(False)
+            self.alerts.blockSignals(False)
+            return
+        self.alert_timer.start()
+        self.check_alerts()
+
+    def check_alerts(self):
+        if self.alert_future is not None or not self.alerts.isChecked() or not self.unlocked():return
+        def work():
+            ledger=self.service()
+            return unusual_spending(ledger.transactions(),ledger.accounts())
+        self.alert_future=self.runtime.tasks.submit(work)
+        self.alert_poll.start()
+
+    def poll_alerts(self):
+        if self.alert_future is None or not self.alert_future.done():return
+        future,self.alert_future=self.alert_future,None
+        self.alert_poll.stop()
+        if not self.alerts.isChecked() or not self.unlocked():return
+        try:
+            count=self.alert_tracker.check(future.result())
+            if count:self.notify(f"{count} new recorded-payment review item(s). Open Finance → Spending review. Not a bank alert.")
+        except Exception:
+            self.status.setText("Scheduled recorded-payment review unavailable. No alert inferred.")
+
+    def pause_alerts(self):
+        if hasattr(self,"alerts"):
+            self.alerts.setChecked(False)
 
     def refresh(self):
         try:
