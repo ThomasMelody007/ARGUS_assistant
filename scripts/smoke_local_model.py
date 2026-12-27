@@ -4,6 +4,7 @@ from argus_assistant.ai import Ollama
 from argus_assistant.semantic import LocalEmbeddings,rank_texts
 from argus_assistant.coding_prompts import prepare_coding_task
 from argus_assistant.research import Passage,summarisation_prompt
+from argus_assistant.email_import import LocalEmail,email_summary_prompt
 
 MODELS = ("smollm2:135m-instruct-q3_K_S", "smollm2:135m-instruct-q2_K")
 
@@ -34,6 +35,7 @@ def main():
     tasks=(
         ("coding draft",prepare_coding_task("Generate new code","Draft a Python function that adds two integers. Keep the answer short.")),
         ("document summary",summarisation_prompt([Passage("synthetic.txt","line 1","The test library opens on Tuesday.")],"library")),
+        ("email summary",email_summary_prompt(LocalEmail("Synthetic meeting","not-sent@example.test","","Please attend the synthetic meeting on Tuesday.",0,False))),
     )
     for label,prompt in tasks:
         response="".join(client.stream(MODELS[0],[{"role":"user","content":prompt}]))

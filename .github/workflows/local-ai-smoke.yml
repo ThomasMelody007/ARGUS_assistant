@@ -7,6 +7,7 @@ on:
       - 'src/argus_assistant/semantic.py'
       - 'src/argus_assistant/coding_prompts.py'
       - 'src/argus_assistant/research.py'
+      - 'src/argus_assistant/email_import.py'
       - 'scripts/smoke_local_model.py'
       - '.github/workflows/local-ai-smoke.yml'
 permissions:

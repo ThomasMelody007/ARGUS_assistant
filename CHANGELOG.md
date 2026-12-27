@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Extend actual network-isolated local AI smoke with synthetic email-summary prompt. Verify inference only, not semantic accuracy or mailbox connectivity.
+
 - Expose lazy local EML reader and individually reviewed editable summary/reply draft handoff; preserve existing unsent chat and never automatically store or send the selected email.
 
 - Add explicit bounded local EML plaintext preview and reviewable email-summary/action-item prompt. HTML rendering, remote images, attachment extraction, sender/date prompt headers and sending are excluded.
