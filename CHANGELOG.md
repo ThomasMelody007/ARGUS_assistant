@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add actual encrypted historical benchmark briefing regression proving scheduled and declined runs never access the vault; confirmed manual runs include source provenance.
+
 - Add per-run approved historical benchmark briefing section with retained source fingerprint, date range, baseline comparison and observed accuracy/coverage. Never automatically included in scheduled briefings.
 
 - Correct weather-dialog test setup to exercise actual persisted external consent instead of mutating frozen Config. Actual nine-job public feed run passed including NOAA Kp and Met Office RSS; empty RSS does not establish all-clear or nonempty live link behavior.

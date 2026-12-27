@@ -29,3 +29,7 @@ Read SPECIFICATION.md, ROADMAP.md and PROGRESS.md before changing code. Implemen
   layout regresses Windows startup. Do not suppress a failing native test.
 - User requested functional completion before a fuller original visual
   redesign; preserve the saved visual direction for that later phase.
+
+- For settings-dependent UI regressions, use the real isolated Config database
+  setters instead of monkeypatching a frozen Config instance. Keep approval
+  and denied-state assertions intact.
