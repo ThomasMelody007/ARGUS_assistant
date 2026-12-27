@@ -167,7 +167,7 @@ jobs:
           python - <<'PY'
           from argus_assistant.economic_data import EconomicClient
           client=EconomicClient()
-          for key in ("CPI","GDP"):
+          for key in ("CPI","GDP","ENERGY_CPI","UNEMPLOYMENT"):
               rows=client.fetch(key,approved=True)
               assert 1<=len(rows)<=24
               print(f"ONS {key}: {len(rows)} validated periods, latest {rows[-1].period}; release {rows[-1].release_at}")

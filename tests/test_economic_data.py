@@ -31,3 +31,10 @@ class EconomicsTests(unittest.TestCase):
     def test_quarterly_frequency(self):
         data={"description":{"cdid":"IHYQ","unit":"%","releaseDate":"2026-12-22T00:00:00Z"},"quarters":[{"label":"2026 Q3","value":"0.2"},{"label":"2026 Q2","value":"-0.1"}]}
         self.assertEqual([r.value for r in parse_series("GDP",data,self.now)],["-0.1","0.2"])
+
+    def test_energy_and_labour_series(self):
+        energy={"description":{"cdid":"D7GT","unit":"%","releaseDate":"2026-12-16T00:00:00Z"},"months":[{"label":"2026 NOV","value":"1.5"}]}
+        labour={"description":{"cdid":"MGSX","unit":"%","releaseDate":"2026-12-15T00:00:00Z"},"quarters":[{"label":"2026 Q3","value":"4.9"}]}
+        self.assertEqual(parse_series("ENERGY_CPI",energy,self.now)[0].value,"1.5")
+        self.assertEqual(parse_series("UNEMPLOYMENT",labour,self.now)[0].period,"2026 Q3")
+        with self.assertRaises(ValueError):parse_series("ENERGY_CPI",labour,self.now)

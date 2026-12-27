@@ -9,6 +9,8 @@ HOST="www.ons.gov.uk"
 SERIES={
     "CPI":("D7G7","UK CPI annual inflation","months","/economy/inflationandpriceindices/timeseries/d7g7/mm23/data"),
     "GDP":("IHYQ","UK real GDP quarter-on-quarter growth","quarters","/economy/grossdomesticproductgdp/timeseries/ihyq/ukea/data"),
+    "ENERGY_CPI":("D7GT","UK electricity, gas and other fuels CPI annual rate","months","/economy/inflationandpriceindices/timeseries/d7gt/mm23/data"),
+    "UNEMPLOYMENT":("MGSX","UK unemployment rate (16+, seasonally adjusted, quarterly)","quarters","/employmentandlabourmarket/peoplenotinwork/unemployment/timeseries/mgsx/lms/data"),
 }
 MONTHS=("JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC")
 ATTRIBUTION="Source: Office for National Statistics (ONS), Open Government Licence v3.0."
