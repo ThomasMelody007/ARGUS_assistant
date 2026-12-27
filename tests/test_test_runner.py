@@ -28,6 +28,11 @@ class ProjectRunnerTests(unittest.TestCase):
             result=run_tests(root,sys.executable,"unittest",True)
             self.assertEqual(result.status,"output_limit")
             self.assertLessEqual(len(result.output),OUTPUT_LIMIT+100)
+    def test_no_tests(self):
+        with tempfile.TemporaryDirectory() as d:
+            root=Path(d).resolve();(root/"tests").mkdir()
+            result=run_tests(root,sys.executable,"unittest",True)
+            self.assertEqual(result.status,"no_tests",result.output)
     def test_env_and_command_scope(self):
         from argus_assistant.test_runner import reduced_environment
         with patch.dict(os.environ,{"EXAMPLE_API_KEY":"secret","OPENAI_API_KEY":"secret","SAFE_TEST_VALUE":"safe"}):

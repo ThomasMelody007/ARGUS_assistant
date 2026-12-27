@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Distinguish empty test discovery from success, and make interpreter dependency requirements clear. Verified 219-test Windows build and marked historical anomaly research checked.
+
 - Wire the explicit trusted-project test runner into Coding. Show exact project, interpreter, fixed unittest/pytest command and unsandboxed-execution warning before consent; display bounded exit status and output without automatically running model text.
 
 - Add explicit trusted-project unittest/pytest execution backend with fixed argv, selected local Python, scoped tests directory, reduced credential environment, bounded output and timeout. Executes real project test code; not a sandbox. Test process cleanup is limited to the tracked process and known descendants. Local real passing/failing/timeout/output-limit tests passed.

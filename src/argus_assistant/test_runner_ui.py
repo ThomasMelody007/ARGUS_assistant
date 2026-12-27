@@ -12,7 +12,7 @@ class ProjectTestsDialog(QDialog):
         self.setWindowTitle("Run trusted local project tests")
         self.resize(720,520)
         layout=QVBoxLayout(self)
-        self.status=QLabel("Tests execute project code with your user permissions. Only run code you trust. This is not a sandbox; tests may access local files or the network.")
+        self.status=QLabel("Tests execute project code with your user permissions. Install project/test dependencies in the selected interpreter first. Only run code you trust. This is not a sandbox; tests may access local files or the network.")
         self.status.setTextFormat(Qt.TextFormat.PlainText)
         self.status.setWordWrap(True)
         layout.addWidget(self.status)
@@ -75,7 +75,7 @@ class ProjectTestsDialog(QDialog):
         try:
             result=self.future.result()
             self.output.setPlainText(result.output)
-            codes={"completed":"Tests exited successfully","failed":"Tests returned a nonzero exit code","timed_out":"Test time limit reached","output_limit":"Test output limit reached"}
+            codes={"completed":"Tests exited successfully","failed":"Tests returned a nonzero exit code","timed_out":"Test time limit reached","output_limit":"Test output limit reached","no_tests":"No tests discovered"}
             self.status.setText(f"{codes.get(result.status,result.status)} · exit {result.exit_code} · {result.elapsed_seconds:.1f}s."+(" Cleanup could not be fully verified; inspect any remaining test processes." if result.cleanup_uncertain else "")+" Output stays in this session.")
         except Exception:
             self.status.setText("Could not execute approved tests. Verify interpreter, installed test dependencies and project permissions.")

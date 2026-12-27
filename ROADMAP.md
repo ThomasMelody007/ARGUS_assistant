@@ -445,7 +445,7 @@ Develop the advanced financial prediction and global economic analysis engine.
 - [ ] Stage 4 — Economic event classification.
 - [ ] Stage 5 — Market correlation analysis.
 - [x] Stage 6 — Statistical benchmark models.
-- [ ] Stage 7 — Anomaly detection.
+- [x] Stage 7 — Anomaly detection.
 - [ ] Stage 8 — Feature engineering.
 - [ ] Stage 9 — Machine learning forecasting models.
 - [ ] Stage 10 — Short-term economic scenarios.
