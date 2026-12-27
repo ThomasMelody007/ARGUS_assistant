@@ -38,7 +38,7 @@ This roadmap defines the implementation order and development milestones.
 
 Features awaiting external verification must be explicitly labelled.
 
-**Preview checkpoint:** Windows CI run [52007937652](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52007937652) passed 132 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
+**Preview checkpoint:** Windows CI run [52153177306](https://github.com/ThomasMelody007/ARGUS_assistant/actions/runs/52153177306) passed 333 automated tests and executable smoke tests. Checked stages denote implemented local/fixture-tested scope only; any broader live, external or production requirements remain open. See PROGRESS.md for precise limits.
 
 ---
 
@@ -85,7 +85,7 @@ Develop the main ARGUS Assistant interface.
 - [x] Stage 6 — Dark and light themes.
 - [x] Stage 7 — Settings interface.
 - [x] Stage 8 — Notification system.
-- [ ] Stage 9 — Loading and startup experience.
+- [x] Stage 9 — Loading and startup experience. (Branded real initialization status; Windows startup/launcher checks passed.)
 - [ ] Stage 10 — System tray integration.
 - [x] Stage 11 — Keyboard shortcuts.
 - [x] Stage 12 — Compact floating assistant.
@@ -138,7 +138,7 @@ Implement persistent personal intelligence.
 - [x] Stage 3 — Personal preference storage.
 - [x] Stage 4 — Semantic knowledge store.
 - [x] Stage 5 — Relevant memory retrieval.
-- [ ] Stage 6 — Personalised AI responses.
+- [x] Stage 6 — Personalised AI responses. (Local per-message reviewed saved context; model response quality remains unverified.)
 - [x] Stage 7 — Important dates and personal goals.
 - [x] Stage 8 — Project and routine memory.
 - [x] Stage 9 — Memory management interface.
@@ -170,7 +170,7 @@ Develop the JARVIS-inspired voice assistant.
 - [x] Stage 4 — Push-to-talk mode.
 - [ ] Stage 5 — Custom wake word detection.
 - [ ] Stage 6 — "Hey ARGUS" activation.
-- [ ] Stage 7 — Continuous conversational mode.
+- [x] Stage 7 — Continuous conversational mode. (Bounded three-turn wake-activated local flow; physical audio acceptance remains open.)
 - [ ] Stage 8 — Voice interruption support.
 - [x] Stage 9 — Voice speed and volume controls.
 - [ ] Stage 10 — Voice selection.
@@ -201,7 +201,7 @@ Enable ARGUS to interact with Windows safely.
 - [x] Stage 5 — Website launching.
 - [ ] Stage 6 — System volume controls.
 - [ ] Stage 7 — Supported Windows settings controls.
-- [ ] Stage 8 — Running process management.
+- [x] Stage 8 — Running process management. (Same-user/session normal-close review only; no forced termination.)
 - [x] Stage 9 — CPU and RAM monitoring.
 - [ ] Stage 10 — GPU monitoring.
 - [ ] Stage 11 — Temperature monitoring.
@@ -294,7 +294,7 @@ Develop advanced research capabilities.
 - [x] Stage 9 — Multiple-document comparison.
 - [ ] Stage 10 — Local semantic document indexing.
 - [x] Stage 11 — Personal knowledge base search.
-- [ ] Stage 12 — Image analysis.
+- [x] Stage 12 — Image analysis. (Selected local image preview and Ollama transport checked; actual vision model accuracy remains open.)
 - [x] Stage 13 — Research report generation.
 - [x] Stage 14 — Research history.
 - [ ] Stage 15 — Source reliability and freshness assessment.
@@ -469,7 +469,7 @@ Develop the advanced financial prediction and global economic analysis engine.
 - [x] Stage 22 — Forecast uncertainty and calibration.
 - [ ] Stage 23 — Model performance deterioration detection.
 - [x] Stage 24 — Portfolio diversification analysis.
-- [ ] Stage 25 — Portfolio risk assessment.
+- [x] Stage 25 — Portfolio risk assessment. (Descriptive constant-weight historical scenarios and recorded concentration only.)
 - [x] Stage 26 — Scenario-based portfolio impact estimates.
 - [ ] Stage 27 — Personalised financial intelligence alerts.
 - [ ] Stage 28 — Evidence-based forecast explanations.
@@ -494,10 +494,10 @@ Uncertainty, limitations and unsuccessful predictions must be displayed. No prof
 
 Connect ARGUS Assistant to the wider ARGUS ecosystem.
 
-- [ ] Stage 1 — Standardised ARGUS integration protocol.
+- [x] Stage 1 — Standardised ARGUS integration protocol. (Signed loopback snapshot contract and actual reference exchange.)
 - [ ] Stage 2 — Application availability detection.
 - [x] Stage 3 — Integration configuration interface.
-- [ ] Stage 4 — Authentication and permission framework.
+- [x] Stage 4 — Authentication and permission framework. (Local shared-key authentication; actual partner deployments remain open.)
 - [ ] Stage 5 — ARGUS System integration.
 - [ ] Stage 6 — ARGUS Sentinel integration.
 - [ ] Stage 7 — ARGUS Vision integration.

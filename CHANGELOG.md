@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Record verified 333-test Windows build, startup launcher regression and all 11 public provider jobs, including actual ONS energy and unemployment releases. Mark eight newly verified scoped roadmap stages; full physical, provider and partner verification remains open.
+
 - Add a native GDACS multi-hazard map with six independent event layers, provider alert-coloured markers, reported/omitted counts, and no fabricated polygon centroids. Actual public point-geometry smoke queued. USGS and GDACS remain separate sources.
 
 - Expand official ONS economic intelligence with energy consumer-price inflation and seasonally adjusted quarterly unemployment series, preserved release provenance, stored briefing coverage and live provider smoke assertions. Not commodity spot prices or forecasts.
