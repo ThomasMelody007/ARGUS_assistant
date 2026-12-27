@@ -2,9 +2,10 @@ from PySide6.QtCore import Qt,QDate
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QLineEdit,QComboBox,QDateEdit,QPushButton,QListWidget,QListWidgetItem,QPlainTextEdit,QMessageBox
 
 class PortfolioTrackingPage(QWidget):
-    def __init__(self,service):
+    def __init__(self,service,runtime=None):
         super().__init__()
         self.service=service
+        self.runtime=runtime
         layout=QVBoxLayout(self)
         self.status=QLabel("Manual records only. Allocation excludes unpriced holdings; dividends are not included in unrealised P&L.")
         self.status.setWordWrap(True)
@@ -48,9 +49,19 @@ class PortfolioTrackingPage(QWidget):
         history=QPushButton("Recorded portfolio valuation history")
         history.clicked.connect(self.show_history)
         layout.addWidget(history)
+        if runtime is not None:
+            sec=QPushButton("Official company filings (SEC)")
+            sec.clicked.connect(self.open_filings)
+            layout.addWidget(sec)
         self.allocation=QPlainTextEdit()
         self.allocation.setReadOnly(True)
         layout.addWidget(self.allocation,1)
+
+    def open_filings(self):
+        from .sec_filings_ui import SecFilingsDialog
+        dialog=SecFilingsDialog(self.runtime,self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def watch(self):
         try:

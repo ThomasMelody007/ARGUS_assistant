@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add an explicitly approved SEC company-disclosure metadata preview for user-selected CIKs, form categories and official filing index links. Contact email is transmitted only as SEC fair-access identification and not saved. No inference about disclosure contents, brokerage or trading; live verification pending appropriate contact header.
+
 - Add explicitly enabled session-only five-minute recorded-payment review, generic deduplicated notifications, and automatic disable on privacy lock. No merchant, account or amount in notification text; no bank connection or fraud detection.
 
 - Support existing ARGUS Identity Windows inventory and ARGUS Performance device-local full-backup schemas, retaining only inventory field counts and import-week workout aggregates with explicit coverage. Reject synthetic identity records and avoid reading account-specific fitness data. Source adapters verified against repository code and local fixtures, not live accounts.

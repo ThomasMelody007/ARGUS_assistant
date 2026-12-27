@@ -28,3 +28,18 @@ Actual completed hourly price retrieval also passed in [public CI run 5201197557
 be available. Coinbase [market data terms](https://docs.cdp.coinbase.com/exchange/introduction/welcome)
 apply; do not assume redistribution rights. No continuous polling, stock/ETF
 provider, broker account connection, advice or trading functionality is included.
+
+## SEC company disclosures
+
+Investments → Watchlist and history → Official company filings (SEC). Enter
+a company's CIK and an appropriate contact email, then approve each request.
+The app sends only the CIK and contact header to the fixed data.sec.gov
+submissions endpoint, without API keys or portfolio records. The email is
+not saved. Retrieve at most once per minute per open dialog. View the
+latest 30 relevant periodic/current filing index links (including amendments).
+The preview contains dates and form categories, not analysis of disclosure
+contents, trading signals, or promises of complete international coverage.
+
+Official docs: [EDGAR API](https://www.sec.gov/search-filings/edgar-application-programming-interfaces)
+and [fair access](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data).
+Live verification awaits an appropriate contact header.
