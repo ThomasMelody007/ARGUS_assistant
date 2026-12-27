@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Strengthen local document evidence provenance by hashing exact bounded input bytes used for extraction, rejecting changed files and reparse paths, and parsing PDF/Word/Excel/text from the same snapshot. SHA-256 identifies bytes; it is not proof of authenticity.
+
 - Document read-only public/authorized GitHub workflows, metadata-only PAT permissions, local vault handling, individual consent, actual public verification and missing private live verification.
 
 - Extend actual network-isolated local AI smoke with synthetic email-summary prompt. Verify inference only, not semantic accuracy or mailbox connectivity.

@@ -1,4 +1,4 @@
-import tempfile
+import hashlib,tempfile
 import unittest
 from pathlib import Path
 from argus_assistant.research import extract, search
@@ -11,6 +11,7 @@ class ResearchTests(unittest.TestCase):
             result = search(extract(path), "research")
             self.assertEqual(result[0].source, "example.txt")
             self.assertEqual(result[0].location, "line 2")
+            self.assertEqual(result[0].sha256,hashlib.sha256(path.read_bytes()).hexdigest())
     def test_docx_and_xlsx(self):
         from docx import Document
         from openpyxl import Workbook
@@ -58,6 +59,8 @@ class PDFResearchTests(unittest.TestCase):
             from argus_assistant.research import evidence_report
             report=evidence_report(result,"evidence")
             self.assertIn("filesystem timestamp, not publication date",report)
+            self.assertIn(hashlib.sha256(path.read_bytes()).hexdigest(),report)
+            self.assertIn("not authenticity",report)
             encrypted=Path(tmp)/"locked.pdf"
             writer.encrypt("test-password")
             writer.write(encrypted)

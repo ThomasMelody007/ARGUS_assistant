@@ -234,3 +234,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Windows 52115611839 (257), 52115808134 (258), 52115914958 (259), 52116105045 (261) and 52116166831 (262) passed full builds including benchmark briefing, new fixed specialists and public GitHub viewer. Actual unauthenticated GitHub metadata verified in ten-job live runs 52116105012/52116287866. Extended isolated AI smoke using synthetic EML summary prompt, no actual mail data or accuracy assertion.
 
 - Added docs/github-integration.md and README guidance for public and authorized GitHub metadata access, least-privilege selection, credential storage and verification limitations. No user token needed for public provider.
+
+- Strengthened local research provenance: selected regular source files read once under byte cap with size/mtime check, exact SHA-256 of extracted bytes and same-memory parsing of PDF, Word, Excel and text. Evidence report shows digest and authenticity caveat; actual document backend tests passed. No claim of forensic acquisition certification. Windows regression pending.

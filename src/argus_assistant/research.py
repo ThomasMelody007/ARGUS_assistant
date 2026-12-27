@@ -2,7 +2,8 @@
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-import zipfile
+import hashlib,io,os,zipfile
+from .file_management import _regular_path
 
 MAX_FILE = 20 * 1024 * 1024
 MAX_TEXT = 200000
@@ -14,32 +15,39 @@ class Passage:
     text: str
     modified_at: str | None = None
     extracted_at: str | None = None
+    sha256: str | None = None
 
 def extract(path):
-    path = Path(path)
-    if not path.is_file() or path.stat().st_size > MAX_FILE:
-        raise ValueError("Select a regular document smaller than 20 MiB")
-    modified_at = datetime.fromtimestamp(path.stat().st_mtime, timezone.utc).isoformat()
-    extracted_at = datetime.now(timezone.utc).isoformat()
-    suffix = path.suffix.casefold()
-    if suffix in (".docx", ".xlsx"):
-        with zipfile.ZipFile(path) as archive:
-            if sum(member.file_size for member in archive.infolist()) > MAX_FILE * 4:
+    path=_regular_path(path)
+    with path.open("rb") as stream:
+        initial=os.fstat(stream.fileno())
+        if initial.st_size>MAX_FILE:raise ValueError("Select a regular document smaller than 20 MiB")
+        payload=stream.read(MAX_FILE+1)
+        final=os.fstat(stream.fileno())
+        if len(payload)>MAX_FILE or len(payload)!=initial.st_size or initial.st_mtime_ns!=final.st_mtime_ns or initial.st_size!=final.st_size:
+            raise ValueError("Document exceeded limit or changed during extraction")
+    digest=hashlib.sha256(payload).hexdigest()
+    modified_at=datetime.fromtimestamp(initial.st_mtime,timezone.utc).isoformat()
+    extracted_at=datetime.now(timezone.utc).isoformat()
+    suffix=path.suffix.casefold()
+    if suffix in (".docx",".xlsx"):
+        with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+            if sum(member.file_size for member in archive.infolist())>MAX_FILE*4:
                 raise ValueError("Expanded document is too large")
     rows = []
     if suffix in (".txt", ".md", ".csv", ".log"):
-        for index, line in enumerate(path.read_text(encoding="utf-8", errors="replace").splitlines()[:5000], 1):
+        for index, line in enumerate(payload.decode("utf-8",errors="replace").splitlines()[:5000], 1):
             rows.append((f"line {index}", line))
     elif suffix == ".pdf":
         from pypdf import PdfReader
-        reader = PdfReader(path)
+        reader = PdfReader(io.BytesIO(payload))
         if reader.is_encrypted:
             raise ValueError("Encrypted PDF is not supported")
         for index, page in enumerate(reader.pages[:100], 1):
             rows.append((f"page {index}", page.extract_text() or ""))
     elif suffix == ".docx":
         from docx import Document
-        document = Document(path)
+        document = Document(io.BytesIO(payload))
         for index, paragraph in enumerate(document.paragraphs[:3000], 1):
             rows.append((f"paragraph {index}", paragraph.text))
         for ti, table in enumerate(document.tables[:50], 1):
@@ -47,7 +55,7 @@ def extract(path):
                 rows.append((f"table {ti}, row {ri}", " | ".join(cell.text for cell in row.cells[:30])))
     elif suffix == ".xlsx":
         from openpyxl import load_workbook
-        workbook = load_workbook(path, read_only=True, data_only=True, keep_links=False)
+        workbook = load_workbook(io.BytesIO(payload), read_only=True, data_only=True, keep_links=False)
         try:
             for sheet in workbook.worksheets[:20]:
                 max_row, max_col = min(sheet.max_row or 500, 500), min(sheet.max_column or 30, 30)
@@ -62,7 +70,7 @@ def extract(path):
     for location, text in rows:
         text = text.strip()[:remaining]
         if text:
-            result.append(Passage(path.name, location, text, modified_at, extracted_at))
+            result.append(Passage(path.name, location, text, modified_at, extracted_at,digest))
             remaining -= len(text)
         if remaining <= 0:
             break
@@ -98,6 +106,8 @@ def evidence_report(passages,query,per_source=3):
             lines.append(f"File modified (UTC): {items[0].modified_at} (filesystem timestamp, not publication date)")
         if items[0].extracted_at:
             lines.append(f"Extracted (UTC): {items[0].extracted_at}")
+        if items[0].sha256:
+            lines.append(f"SHA-256 of extracted input bytes: {items[0].sha256} (identity evidence, not authenticity)")
         if not matches:
             lines.append("No matching passage in extracted text.")
         for passage in matches:
