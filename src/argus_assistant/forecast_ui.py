@@ -66,7 +66,6 @@ class ForecastPage(QWidget):
             return
         try:
             report=self.future.result()
-            self.last_report=report
             def corr(value):return "undefined" if value is None else f"{value:.3f}"
             self.metrics.setText(f"Train: {report['train_count']} · calibration: {report['calibration_count']} · holdout: {report['test_count']}\nModel MAE {report['mae']*100:.3f} percentage points · zero-return MAE {report['zero_return_mae']*100:.3f} · training-mean MAE {report['mean_return_mae']*100:.3f}\nFeature/next-return correlation: train {corr(report['train_correlation'])} · holdout {corr(report['test_correlation'])}\nEmpirical error band: ±{report['error_radius']*100:.2f} percentage points · 80% calibration target · observed holdout coverage {report['observed_coverage']:.0%}")
             rows=report["results"]
@@ -74,8 +73,10 @@ class ForecastPage(QWidget):
             for index,row in enumerate(rows):
                 for col,value in enumerate((row["feature_at"],row["outcome_at"],f"{row['prediction']:.3%}",f"{row['actual']:.3%}",f"{row['low']:.3%}",f"{row['high']:.3%}")):
                     self.table.setItem(index,col,QTableWidgetItem(value))
+            self.last_report=report
             self.status.setText("Historical evaluation only. The app cannot verify when imported features were actually available. Error bands use earlier calibration data; historical coverage is not a guarantee of future coverage or performance.")
         except Exception:
+            self.last_report=None
             self.metrics.setText("No valid evaluated dataset")
             self.table.setRowCount(0)
             self.status.setText("Evaluation failed. Require at least 31 unique chronological rows, finite values, valid time zones and variable training features.")

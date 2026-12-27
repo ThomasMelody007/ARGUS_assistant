@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Verify encrypted historical benchmark recovery using the original vault and reject missing-key recovery. Clear saveable summaries when report presentation fails; record successful 237-test Windows build.
+
 - Expose lazy encrypted benchmark history with explicit save/delete, exact source hash, date range and held-out accuracy/coverage. Failed/new evaluations cannot save stale results.
 
 - Add opt-in encrypted historical benchmark summaries with exact evaluated dataset SHA-256, methodology, date range, error/coverage metrics, duplicate detection and backup inclusion. No raw rows, filenames or trading signals retained.

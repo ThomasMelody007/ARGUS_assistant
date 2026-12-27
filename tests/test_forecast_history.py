@@ -3,6 +3,8 @@ from pathlib import Path
 from datetime import datetime,timedelta,timezone
 from argus_assistant.forecast import evaluate_file
 from argus_assistant.forecast_history import ForecastHistory
+from argus_assistant.backup import create_backup,restore_to_new_folder
+from argus_assistant.memory import MemoryUnavailable
 from test_preferences import FakeVault
 
 class ForecastHistoryTests(unittest.TestCase):
@@ -22,6 +24,13 @@ class ForecastHistoryTests(unittest.TestCase):
             self.assertNotIn("results",record)
             self.assertNotIn("dataset.csv",str(record))
             self.assertNotIn(report["dataset_sha256"].encode(),(root/"forecast.db").read_bytes())
+            backup=root/"backup.zip"
+            self.assertEqual(create_backup(root,backup),1)
+            self.assertEqual(restore_to_new_folder(backup,root.resolve(),"recovery",True),1)
+            restored=root/"recovery"/"forecast.db"
+            self.assertEqual(ForecastHistory(restored,vault).list()[0]["dataset_sha256"],report["dataset_sha256"])
+            with self.assertRaises(MemoryUnavailable):
+                ForecastHistory(restored,FakeVault()).list()
             with self.assertRaises(PermissionError):history.remove(record["id"])
             self.assertTrue(history.remove(record["id"],True))
             self.assertEqual(history.list(),[])
