@@ -91,6 +91,6 @@ def run_tests(root,interpreter,framework,approved=False,timeout=60):
     if status=="completed" and proc.returncode!=0:status="failed"
     output=b"".join(chunks).decode("utf-8",errors="replace")
     if framework=="pytest" and status=="failed" and proc.returncode==5:status="no_tests"
-    if framework=="unittest" and status=="completed" and re.search(r"(?m)^Ran 0 tests in [0-9.]+s\r?$",output):status="no_tests"
+    if framework=="unittest" and status in ("completed","failed") and proc.returncode in (0,5) and re.search(r"(?m)^Ran 0 tests in [0-9.]+s\r?$",output):status="no_tests"
     if overflow.is_set():output+="\n[Output truncated at 128 KiB.]"
     return TestResult(status,proc.returncode,time.monotonic()-started,output,uncertain)
