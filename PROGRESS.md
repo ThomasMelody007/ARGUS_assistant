@@ -184,3 +184,5 @@ Full chronological implementation and verification records: [docs/progress-histo
 - Wired historical benchmark archive into Research with explicit local save/delete, plaintext summary display and stale-report clearing on a new evaluation. Dedicated Qt regression queued. Future prediction and prospectively evaluated outcomes remain open.
 
 - Windows 52113619905 (233), 52113702811 (234), 52113789993 (236) and 52113842673 (237) passed. Actual pytest pass/fail/empty execution and protected chat draft handoffs verified, as well as coding-task draft UI. Local benchmark history backup/recovery roundtrip test now confirms original vault key is required; failed UI presentation clears any current saveable report.
+
+- Added local document source metadata freshness review, with explicit configurable age thresholds and conflicting/future/missing timestamp detection. Two deterministic tests passed. Metadata is not publication date or reliability certification; independent authorship/content verification remains open. Desktop action pending.
