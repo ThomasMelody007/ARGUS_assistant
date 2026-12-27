@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Add explicitly approved encrypted portfolio-only valuation snapshots, preserving currency-separated recorded values, priced cost basis, unrealised P&L and unpriced counts. Not an investment-return calculation; no trades, FX or price refresh.
+
 - Record 277 verified Windows tests and mark scoped saved goal/important-date memory milestone verified; retain remaining automatic retrieval and permission stages.
 
 - Add individually approved, named minimal project snapshots to encrypted Memory from static analysis. Save timestamp and aggregate counts only, not paths, source, dependency details or diagnostics.
