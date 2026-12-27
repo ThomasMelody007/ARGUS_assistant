@@ -16,7 +16,9 @@ ALLOWED_METRICS={
 }
 COUNTS={"observed_devices","alerts","connected_cameras","active_cameras","sessions","inventory_entries"}
 LIMIT=5*1024*1024
-MODES={"Imported telemetry export","Imported protocol snapshot; source unverified"}
+IDENTITY_MODE="Imported Windows inventory snapshot (field count only)"
+PERFORMANCE_MODE="Imported device-local fitness backup (import-week totals; account data excluded)"
+MODES={"Imported telemetry export","Imported protocol snapshot; source unverified",IDENTITY_MODE,PERFORMANCE_MODE}
 
 @dataclass(frozen=True)
 class Snapshot:
@@ -67,6 +69,12 @@ def load_snapshot(path, application):
             except (OverflowError,OSError,ValueError):
                 pass
         return Snapshot(application,timestamp,metrics,"Imported telemetry export",received)
+    if application=="ARGUS Identity" and data.get("kind")=="argus-inventory-snapshot":
+        from .partner_exports import identity_export
+        return Snapshot(application,_timestamp(data.get("created")),identity_export(data),IDENTITY_MODE,received)
+    if application=="ARGUS Performance" and data.get("format")=="ARGUS Performance backup":
+        from .partner_exports import performance_export
+        return Snapshot(application,None,clean_metrics(application,performance_export(data,datetime.fromisoformat(received).date())),PERFORMANCE_MODE,received)
     if data.get("schema")!="argus.snapshot.v1" or data.get("application")!=application or not isinstance(data.get("metrics"),dict):
         raise ValueError("Export format unsupported for this application")
     return Snapshot(application,_timestamp(data.get("timestamp")),clean_metrics(application,data["metrics"]),"Imported protocol snapshot; source unverified",received)
@@ -79,7 +87,13 @@ def describe(snapshot,now=None):
         seconds=(now-datetime.fromisoformat(snapshot.timestamp)).total_seconds()
         age="Source clock ahead" if seconds<0 else f"Source age: {int(seconds//60)} min" if seconds<86400 else f"Source age: {int(seconds//86400)} days"
     details=", ".join(f"{key.replace('_',' ')}: {value}" for key,value in snapshot.metrics.items()) or "No valid supported metrics"
-    return f"{snapshot.application} · imported, not live; source unverified\n{details}\nSource: {snapshot.timestamp or 'Unknown'} · {age}\nImported: {snapshot.imported_at or 'Unknown'}"
+    scope=""
+    if snapshot.mode==PERFORMANCE_MODE and snapshot.imported_at:
+        from datetime import timedelta
+        imported=datetime.fromisoformat(snapshot.imported_at).date()
+        week=imported-timedelta(days=imported.weekday())
+        scope=f"\nWorkout dates {week.isoformat()} through {imported.isoformat()} (not a complete or current account history)."
+    return f"{snapshot.application} · imported, not live; source unverified\n{snapshot.mode}\n{details}{scope}\nSource: {snapshot.timestamp or 'Unknown'} · {age}\nImported: {snapshot.imported_at or 'Unknown'}"
 
 class SnapshotArchive:
     """One encrypted latest approved import per partner. Never polls partners."""

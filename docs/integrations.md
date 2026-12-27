@@ -23,3 +23,26 @@ Select a partner and import its JSON file. Import is read-only, limited to 5 MiB
 - **Briefing:** include the saved partner metrics for a single manually approved briefing. Scheduled runs never read this vault.
 
 The Assistant's side of the file protocol is implemented. Actual partner-side exports, live availability, authenticated communication and alerts remain separate work.
+
+## Existing partner export adapters
+
+- **ARGUS Identity:** select a Windows inventory JSON snapshot (not a Demo or
+  Synthetic source). The adapter recognizes the existing
+  `argus-inventory-snapshot` schema 1, uses only its field-entry count and
+  creation time, and discards all identifiers, values, key IDs and tokens.
+  The count represents inventory fields, not devices. Source inspected:
+  [identity.py](https://github.com/ThomasMelody007/ARGUS_Identity/blob/main/identity.py)
+  (blob 5857a12176ca449f47fa55cf998039dc44cc8980).
+- **ARGUS Performance:** choose a device-local full backup (format
+  `ARGUS Performance backup`, version 1). Read only the three device
+  workout/legacy running/rowing lists; apply the app's legacy deduplication
+  tolerance (10 seconds and 0.05 km) and calculate totals from the Monday
+  of the UTC import date through that date, using the stored calendar
+  dates. Import date is not backup creation time. Account-specific cloud
+  records, other backup fields and individual activity details are excluded.
+  Missing lists are not proof of no workouts in other accounts. Source:
+  [app.js](https://github.com/ThomasMelody007/ARGUS_Performance/blob/main/app.js)
+  (blob bb4f061f53d5b7ecd58bc4e4df3db82e3794215b).
+
+These are actual source-schema adapters checked with synthetic records, not
+live feeds or verified user's personal exports.

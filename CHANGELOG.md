@@ -2,6 +2,8 @@
 
 ## Unreleased — v0.1.0 foundations
 
+- Support existing ARGUS Identity Windows inventory and ARGUS Performance device-local full-backup schemas, retaining only inventory field counts and import-week workout aggregates with explicit coverage. Reject synthetic identity records and avoid reading account-specific fitness data. Source adapters verified against repository code and local fixtures, not live accounts.
+
 - Add approved bounded three-turn local voice conversations with separate transient history, a required wake phrase per question, local inference, optional SAPI speech, microphone off during response/speech and stop/cancel on lock or dialog closure. No background listening or commands. Physical microphone and speech acceptance remain pending.
 
 - Add explicitly approved on-device PNG/JPEG image analysis and transcription through an installed local Ollama vision model. Bounded decoding and re-encoding, preview, metadata removal and fixed loopback transport; no automatic capture, storage or image-driven actions. Real model accuracy and physical camera support remain unverified.
